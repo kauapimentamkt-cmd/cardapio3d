@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio 3D — estrutura</title>
+<style>
+/* VOICE: estrutura funcional, neutra — o design vem depois
+   IDEA: cardápio de mesa que vira app: cliente de um lado, painel do dono do outro
+   PICTURE: o próprio prato em 3D girando no detalhe do item
+   COLOUR and TYPE: branco/grafite com um acento só; Inter
+   LAYOUT: barra de visões no topo; cardápio em coluna única; painel em lista */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--card:light-dark(#f4f4f5,#1b1c1f);--line:light-dark(#e4e4e7,#2a2b30);--ink:light-dark(#18181b,#f4f4f5);--mute:light-dark(#6b6b74,#a1a1aa);--ac:#e4572e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px max(4vw,12px);background:var(--bg);border-bottom:1px solid var(--line)}
+.top b{margin-right:auto;font-size:14px;color:var(--mute);font-weight:600}
+.top button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<nav class="top">
+  <b>Estrutura v0.1</b>
+  <button data-view="menu" aria-pressed="true">Cardápio</button>
+  <button data-view="painel" aria-pressed="false">Painel</button>
+</nav>
+
+<!-- ============ CARDÁPIO (cliente) ============ -->
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 120px}
+.rest h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:8px 0 4px;text-wrap:balance}
+.rest p{margin:0;color:var(--mute)}
+.status{display:inline-block;margin-top:8px;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--card)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px 0 8px;scroll-snap-type:x mandatory}
+.cats button{flex:none;scroll-snap-align:start}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat h2{font-size:20px;margin:24px 0 8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-radius:0;border-inline:0;border-top:0;text-align:left;width:100%;min-height:0}
+.item h3{margin:0;font-size:17px}
+.item p{margin:2px 0 6px;color:var(--mute);font-size:14px}
+.item .pr{font-weight:600;white-space:nowrap}
+.thumb{aspect-ratio:1;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:12px;color:var(--mute);text-align:center;padding:6px}
+.thumb.has3d{border:1px solid var(--ac);color:var(--ac);font-weight:600}
+.off{opacity:.45}
+.cartbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:center;z-index:6}
+</style>
+<main id="v-menu" class="wrap">
+  <header class="rest" id="rest"></header>
+  <div class="cats" id="cats" role="tablist" aria-label="Categorias"></div>
+  <div id="list"></div>
+  <p style="font-size:13px;color:var(--mute);margin-top:24px">Restaurante, pratos e preços de exemplo, só para testar a estrutura.</p>
+</main>
+<button class="pri cartbar hide" id="cartbar"><span id="cartN"></span><span id="cartT"></span></button>
+
+<!-- ============ GAVETA (detalhe do item / carrinho) ============ -->
+<style>
+.sheet{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--bg);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px max(4vw,16px) 24px}
+.panel .x{float:right}
+model-viewer,.no3d{width:100%;height:clamp(240px,48vh,420px);background:var(--card);border-radius:14px;margin:8px 0 12px}
+.no3d{display:grid;place-items:center;color:var(--mute);font-size:14px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty span{min-width:2ch;text-align:center;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line small{display:block;color:var(--mute)}
+.seg{display:flex;gap:8px;margin:12px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.msg{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font-size:14px}
+</style>
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+
+<!-- ============ PAINEL (dono do restaurante) ============ -->
+<style>
+.pgrid{display:grid;gap:12px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-radius:12px}
+.prow small{color:var(--mute);display:block}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px;padding:16px;border:1px dashed var(--line);border-radius:14px;margin-top:12px}
+.form .full{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 20px}
+.stats div{background:var(--card);border-radius:12px;padding:12px}
+.stats b{display:block;font-size:24px}
+.stats small{color:var(--mute)}
+</style>
+<main id="v-painel" class="wrap hide">
+  <h1 style="font-size:32px;margin:8px 0">Painel do restaurante</h1>
+  <p style="color:var(--mute);margin:0">Aqui o dono edita o cardápio. Por enquanto os dados ficam só nesta tela; o próximo passo é salvar no Supabase.</p>
+  <div class="stats" id="stats"></div>
+  <div class="row"><h2 style="margin:0;font-size:20px">Itens do cardápio</h2><button class="pri" id="novo">+ Novo item</button></div>
+  <div id="form" class="hide"></div>
+  <div class="pgrid" id="plist" style="margin-top:12px"></div>
+</main>
+
+<script src="models/embutidos.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script>
+{
+/* ---- Dados de exemplo no mesmo formato das futuras tabelas do Supabase ---- */
+const restaurante={id:'r1',nome:'Restaurante Exemplo',slug:'exemplo',descricao:'Cozinha contemporânea · Angra dos Reis',whatsapp:'5524999999999',aberto:true};
+const categorias=[{id:'c1',nome:'Entradas',ordem:1},{id:'c2',nome:'Pratos principais',ordem:2},{id:'c3',nome:'Bebidas',ordem:3}];
+let itens=[
+ {id:'i1',categoria_id:'c1',nome:'Guacamole da casa',descricao:'Abacate, limão, coentro e tortilhas crocantes.',preco:32,modelo_3d:'models/guacamole.glb',disponivel:true,destaque:true},
+ {id:'i2',categoria_id:'c1',nome:'Bruschetta de tomate',descricao:'Pão de fermentação natural, tomate e manjericão.',preco:28,modelo_3d:null,disponivel:true},
+ {id:'i3',categoria_id:'c2',nome:'Risoto de camarão',descricao:'Arbóreo, camarão grelhado e limão-siciliano.',preco:78,modelo_3d:null,disponivel:true},
+ {id:'i4',categoria_id:'c2',nome:'Filé ao molho de vinho',descricao:'Filé mignon, purê rústico e redução de vinho.',preco:89,modelo_3d:null,disponivel:false},
+ {id:'i5',categoria_id:'c3',nome:'Suco natural',descricao:'Laranja, abacaxi com hortelã ou maracujá.',preco:12,modelo_3d:null,disponivel:true}
+];
+/* Prévia: troca o caminho do .glb por um blob local quando o modelo vem embutido */
+const urlModelo=p=>{const e=window.MODELOS_EMBUTIDOS?.[p];if(!e)return p;if(!urlModelo.c)urlModelo.c={};
+  if(!urlModelo.c[p]){const bin=atob(e),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);urlModelo.c[p]=URL.createObjectURL(new Blob([u],{type:'model/gltf-binary'}));}
+  return urlModelo.c[p];};
+let carrinho=[]; let tipoPedido='mesa'; let catAtiva=categorias[0].id; let editando=null;
+const views={abertos3d:0};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+/* ---- Navegação Cardápio / Painel ---- */
+function show(v){
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  $('#v-menu').classList.toggle('hide',v!=='menu');
+  $('#v-painel').classList.toggle('hide',v!=='painel');
+  $('#cartbar').classList.toggle('hide',v!=='menu'||!carrinho.length);
+  if(v==='painel')renderPainel(); else renderMenu();
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+
+/* ---- Cardápio ---- */
+function renderMenu(){
+  $('#rest').innerHTML=`<h1>${esc(restaurante.nome)}</h1><p>${esc(restaurante.descricao)}</p><span class="status">${restaurante.aberto?'Aberto agora':'Fechado'}</span>`;
+  $('#cats').innerHTML=categorias.map(c=>`<button role="tab" data-cat="${c.id}" aria-pressed="${c.id===catAtiva}">${esc(c.nome)}</button>`).join('');
+  $('#list').innerHTML=categorias.map(c=>{
+    const its=itens.filter(i=>i.categoria_id===c.id);
+    if(!its.length)return'';
+    return `<section class="cat" id="cat-${c.id}"><h2>${esc(c.nome)}</h2>${its.map(i=>`
+      <button class="item ${i.disponivel?'':'off'}" data-item="${i.id}" ${i.disponivel?'':'aria-disabled="true"'}>
+        <div><h3>${esc(i.nome)}</h3><p>${esc(i.descricao)}</p><span class="pr">${i.disponivel?brl(i.preco):'Indisponível'}</span></div>
+        <div class="thumb ${i.modelo_3d?'has3d':''}">${i.modelo_3d?'Ver em 3D':'Foto do prato'}</div>
+      </button>`).join('')}</section>`;
+  }).join('');
+  atualizaBarra();
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;catAtiva=b.dataset.cat;
+  document.querySelectorAll('#cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#cat-'+catAtiva)?.scrollIntoView({behavior:'smooth',block:'start'});});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const it=itens.find(i=>i.id===b.dataset.item);if(it?.disponivel)abrirItem(it);});
+
+/* ---- Detalhe do item com 3D ---- */
+function abrirItem(it){
+  let q=1; if(it.modelo_3d)views.abertos3d++;
+  const viewer=it.modelo_3d
+    ?`<model-viewer src="${esc(urlModelo(it.modelo_3d))}" alt="${esc(it.nome)} em 3D" camera-controls auto-rotate ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" touch-action="pan-y"></model-viewer>`
+    :`<div class="no3d">Este prato ainda não tem modelo 3D</div>`;
+  abrirSheet(`<button class="x" data-close>Fechar</button><h2 style="margin:4px 0">${esc(it.nome)}</h2>${viewer}
+    <p style="color:var(--mute);margin:0 0 8px">${esc(it.descricao)}</p>
+    <label for="obs">Observação</label><input id="obs" placeholder="Ex.: sem cebola">
+    <div class="row" style="margin-top:16px"><div class="qty"><button id="m">−</button><span id="q">1</span><button id="p">+</button></div>
+    <button class="pri" id="add">Adicionar · <span id="sub">${brl(it.preco)}</span></button></div>`);
+  const up=()=>{$('#q').textContent=q;$('#sub').textContent=brl(q*it.preco)};
+  $('#m').onclick=()=>{if(q>1){q--;up()}}; $('#p').onclick=()=>{q++;up()};
+  $('#add').onclick=()=>{carrinho.push({item_id:it.id,nome:it.nome,preco:it.preco,qtd:q,obs:$('#obs').value.trim()});fecharSheet();atualizaBarra();};
+}
+
+/* ---- Carrinho e pedido ---- */
+function atualizaBarra(){
+  const n=carrinho.reduce((s,c)=>s+c.qtd,0),t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
+  $('#cartN').textContent=n+(n===1?' item':' itens'); $('#cartT').textContent='Ver pedido · '+brl(t);
+  $('#cartbar').classList.toggle('hide',!n||$('#v-menu').classList.contains('hide'));
+}
+$('#cartbar').addEventListener('click',abrirCarrinho);
+function abrirCarrinho(){
+  const t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
+  abrirSheet(`<button class="x" data-close>Fechar</button><h2 style="margin:4px 0 8px">Seu pedido</h2>
+    ${carrinho.map((c,k)=>`<div class="line"><div>${c.qtd}× ${esc(c.nome)}${c.obs?`<small>${esc(c.obs)}</small>`:''}</div><div style="white-space:nowrap">${brl(c.qtd*c.preco)} <button data-rm="${k}" aria-label="Remover">×</button></div></div>`).join('')}
+    <div class="line"><b>Total</b><b>${brl(t)}</b></div>
+    <div class="seg"><button data-tipo="mesa" aria-pressed="${tipoPedido==='mesa'}">Na mesa</button><button data-tipo="entrega" aria-pressed="${tipoPedido==='entrega'}">Entrega</button></div>
+    ${tipoPedido==='mesa'?`<label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric">`:`<label for="nome">Nome</label><input id="nome"><label for="end">Endereço</label><input id="end">`}
+    <button class="pri" id="fin" style="width:100%;margin-top:16px">Finalizar pelo WhatsApp</button><div id="out"></div>`);
+  $('#panel').onclick=e=>{
+    const rm=e.target.closest('[data-rm]'); if(rm){carrinho.splice(+rm.dataset.rm,1);atualizaBarra();carrinho.length?abrirCarrinho():fecharSheet();return;}
+    const tp=e.target.closest('[data-tipo]'); if(tp){tipoPedido=tp.dataset.tipo;abrirCarrinho();}
+  };
+  $('#fin').onclick=()=>{
+    const extra=tipoPedido==='mesa'?`Mesa: ${$('#mesa').value||'—'}`:`Nome: ${$('#nome').value||'—'}\nEndereço: ${$('#end').value||'—'}`;
+    const msg=`Pedido · ${restaurante.nome}\n\n${carrinho.map(c=>`${c.qtd}x ${c.nome} — ${brl(c.qtd*c.preco)}${c.obs?`\n   obs: ${c.obs}`:''}`).join('\n')}\n\nTotal: ${brl(t)}\n${extra}`;
+    $('#out').innerHTML=`<p style="font-size:14px;color:var(--mute)">Mensagem que vai pro WhatsApp do restaurante:</p><div class="msg"></div>
+      <p><a href="https://wa.me/${restaurante.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>`;
+    $('#out .msg').textContent=msg;
+  };
+}
+
+/* ---- Gaveta ---- */
+function abrirSheet(html){$('#panel').innerHTML=html;$('#panel').onclick=null;$('#sheet').classList.remove('hide');}
+function fecharSheet(){$('#sheet').classList.add('hide');$('#panel').innerHTML='';}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))fecharSheet();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
+
+/* ---- Painel ---- */
+function renderPainel(){
+  $('#stats').innerHTML=`<div><b>${itens.length}</b><small>itens no cardápio</small></div>
+    <div><b>${itens.filter(i=>i.modelo_3d).length}</b><small>com modelo 3D</small></div>
+    <div><b>${itens.filter(i=>!i.disponivel).length}</b><small>pausados</small></div>
+    <div><b>${views.abertos3d}</b><small>visualizações 3D nesta sessão</small></div>`;
+  $('#plist').innerHTML=categorias.map(c=>`<h3 style="margin:12px 0 0;font-size:15px;color:var(--mute)">${esc(c.nome)}</h3>`+
+    itens.filter(i=>i.categoria_id===c.id).map(i=>`<div class="prow"><div><b>${esc(i.nome)}</b><small>${brl(i.preco)}${i.modelo_3d?' · 3D':''}</small></div>
+      <button data-tog="${i.id}">${i.disponivel?'Pausar':'Ativar'}</button><button data-ed="${i.id}">Editar</button></div>`).join('')).join('');
+}
+$('#plist').addEventListener('click',e=>{
+  const t=e.target.closest('[data-tog]'); if(t){const i=itens.find(x=>x.id===t.dataset.tog);i.disponivel=!i.disponivel;renderPainel();return;}
+  const d=e.target.closest('[data-ed]'); if(d)abrirForm(itens.find(x=>x.id===d.dataset.ed));
+});
+$('#novo').addEventListener('click',()=>abrirForm(null));
+function abrirForm(it){
+  editando=it;
+  $('#form').classList.remove('hide');
+  $('#form').innerHTML=`<div class="form">
+    <div class="full"><label for="fn">Nome do prato</label><input id="fn"></div>
+    <div><label for="fp">Preço (R$)</label><input id="fp" type="number" step="0.01" min="0"></div>
+    <div><label for="fc">Categoria</label><select id="fc">${categorias.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></div>
+    <div class="full"><label for="fd">Descrição</label><textarea id="fd" rows="2"></textarea></div>
+    <div class="full"><label for="fm">Modelo 3D (.glb)</label><input id="fm" type="file" accept=".glb,.gltf"><small id="fmi" style="color:var(--mute)"></small></div>
+    <div class="full row" style="margin-top:14px"><button id="fcan">Cancelar</button><button class="pri" id="fsav">${it?'Salvar alterações':'Adicionar item'}</button></div></div>`;
+  $('#fn').value=it?.nome||''; $('#fp').value=it?.preco??''; $('#fc').value=it?.categoria_id||categorias[0].id; $('#fd').value=it?.descricao||'';
+  $('#fmi').textContent=it?.modelo_3d?'Já tem um modelo 3D. Envie outro para trocar.':'';
+  $('#fcan').onclick=()=>$('#form').classList.add('hide');
+  $('#fsav').onclick=()=>{
+    const nome=$('#fn').value.trim(),preco=parseFloat($('#fp').value);
+    if(!nome||isNaN(preco)){$('#fmi').textContent='Preencha nome e preço.';return;}
+    const f=$('#fm').files[0]; const modelo=f?URL.createObjectURL(f):(it?.modelo_3d||null);
+    const dados={nome,preco,categoria_id:$('#fc').value,descricao:$('#fd').value.trim(),modelo_3d:modelo};
+    if(it)Object.assign(it,dados); else itens.push({id:'i'+Date.now(),disponivel:true,...dados});
+    $('#form').classList.add('hide'); renderPainel();
+  };
+  $('#fn').focus();
+}
+
+show(location.hash==='#painel'?'painel':'menu');
+window.addEventListener('hashchange',()=>show(location.hash==='#painel'?'painel':'menu'));
+}
+</script>
+</body>
+</html>
