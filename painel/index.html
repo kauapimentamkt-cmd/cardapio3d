@@ -118,19 +118,70 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:var(--ok)}.sw input:checked::after{transform:translateX(20px)}
 .barra{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 6px;display:flex;justify-content:flex-end;gap:10px}
-@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:20;height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'marca pe' 'nav nav';align-items:center;padding:8px 10px 0;gap:6px 8px}.side .marca{display:block;grid-area:marca;padding:0 4px;font-size:16px}.side .pe{grid-area:pe;margin:0;flex-direction:row;gap:6px}.side .pe a,.side .pe button{white-space:nowrap;min-height:38px;padding:0 10px;font-size:14px;flex:none}.side nav{grid-area:nav;flex-direction:row;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 6px}.side nav button{white-space:nowrap;flex:none;padding:0 12px;border-radius:0}.side nav button[aria-current=true]{background:none;box-shadow:inset 0 -3px var(--ac)}}
+.side .grp{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a8a29e;font-weight:700;padding:14px 12px 4px;display:flex;align-items:center;gap:6px}
+.side .side-cab{display:flex;align-items:center;justify-content:space-between}
+.side nav button{display:flex;align-items:center;gap:6px}
+.side .ic-lock{flex:none;opacity:.7}.side nav .ic-lock{display:none;margin-left:auto}
+.side.trancado nav.gest .ic-lock{display:block}.side:not(.trancado) .grp-g .ic-lock{display:none}
+.side.trancado nav.gest button{color:#a8a29e}
+.side .trancar{margin-top:10px;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;background:none;border:1px dashed #57534e;color:#d6d3d1;font-weight:600;font-size:13.5px;text-align:left}
+.side .trancar:hover{border-color:#a8a29e;color:#fff}
+.side .pe{margin-top:auto;padding-top:14px}
+.fecha-m,.topo-m,.veu{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}
+  .topo-m{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;background:#1c1917;color:#fff;padding:10px 12px;min-height:56px}
+  .topo-m #mMenu{background:none;border:1px solid #44403c;color:#fff;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:10px;flex:none}
+  .topo-m .marca{font-weight:800;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ped-m{background:var(--ac);color:#fff;border:0;border-radius:99px;min-height:34px;padding:0 12px;font-weight:700;font-size:13px;flex:none}
+  .side{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);height:100%;z-index:50;transform:translateX(-102%);transition:transform .22s ease;overflow-y:auto;box-shadow:8px 0 30px rgb(0 0 0/.35);padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+  .side.aberto{transform:none}
+  .veu{display:block;position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s}
+  .veu.on{opacity:1;pointer-events:auto}
+  .fecha-m{display:grid;place-items:center;background:none;border:1px solid #44403c;color:#fff;width:40px;height:40px;min-height:0;padding:0;border-radius:10px;font-size:22px;line-height:1}
+  .side .marca{padding:4px 6px}
+  .side nav button{min-height:48px}
+}
+/* área do responsável */
+.dv{position:fixed;inset:0;background:rgb(12 10 9/.6);z-index:70;display:grid;place-items:center;padding:20px}
+.dv-c{background:#fff;border-radius:18px;padding:26px 24px 20px;width:min(400px,100%);text-align:center;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.dv-ic{width:54px;height:54px;border-radius:50%;background:#1c1917;color:#fff;display:grid;place-items:center;margin:0 auto 12px}
+.dv-c h2{margin:0 0 6px;font-size:21px}.dv-c p{margin:0 0 16px;color:var(--mute);font-size:14.5px}
+.dv-c form,.dv-soc{display:grid;gap:10px;text-align:left}.dv-c .quem{font-size:13px;color:var(--mute);text-align:center;margin:-6px 0 12px}
+.dv-soc button{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
+.dv-c .ou{font-size:12px;color:var(--mute);text-align:center;margin:4px 0}
+.dv-c .cancel{background:none;border:0;color:var(--mute);margin-top:10px;width:100%;font-weight:600}
+/* disponibilidade */
+.hj-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hj-top .sw{font-size:17px}.hj-top p{margin:2px 0 0;font-size:14px}
+.hj-cat{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.hj-cat h3{margin:0;padding:12px 16px;font-size:15px;background:#f5f3f0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.hj-cat h3 small{font-weight:500;color:var(--mute)}
+.hj-it{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}.hj-it:first-of-type{border-top:0}
+.hj-it .nm{min-width:0}.hj-it .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hj-it .nm small{color:var(--mute)}
+.hj-it.esg .nm b{color:var(--mute);text-decoration:line-through}
+.hj-it .sw span{font-size:13px;min-width:74px;text-align:right}
+.hj-it .sw input:not(:checked){background:#b91c1c}
+.hj-busca{margin-bottom:14px}
 </style>
 <div id="v-app" class="app hide">
-  <aside class="side">
-    <div class="marca" id="aNome"></div>
-    <nav aria-label="Seções do painel">
+  <div class="topo-m"><button type="button" id="mMenu" aria-label="Abrir menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button><div class="marca" id="aNomeM"></div><button type="button" class="ped-m hide" id="bdgPedM" data-aba="pedidos"></button></div>
+  <div class="veu" id="veu"></div>
+  <aside class="side" id="side">
+    <div class="side-cab"><div class="marca" id="aNome"></div><button type="button" class="fecha-m" id="mFecha" aria-label="Fechar menu">×</button></div>
+    <div class="grp">Operação</div>
+    <nav aria-label="Operação">
       <button data-aba="pedidos" aria-current="false">Pedidos <span class="bdg hide" id="bdgPed"></span></button>
-      <button data-aba="restaurante" aria-current="true">Restaurante</button>
-      <button data-aba="cardapios" aria-current="false">Cardápios</button>
-      <button data-aba="pratos" aria-current="false">Pratos</button>
-      <button data-aba="plano" aria-current="false">Meu plano</button>
+      <button data-aba="hoje" aria-current="false">Disponibilidade</button>
     </nav>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin<span class="lg">&nbsp;⚙</span></a><a id="aVer" target="_blank" rel="noopener"><span class="lg">Ver&nbsp;</span>cardápio ↗</a><button id="aSair">Sair</button></div>
+    <div class="grp grp-g">Área do responsável <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></div>
+    <nav aria-label="Área do responsável" class="gest">
+      <button data-aba="restaurante" aria-current="true">Perfil do restaurante <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
+      <button data-aba="cardapios" aria-current="false">Cardápios <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
+      <button data-aba="pratos" aria-current="false">Pratos <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
+      <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
+    </nav>
+    <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button></div>
   </aside>
   <main class="main">
 <style>
@@ -160,8 +211,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .cor{display:flex;gap:10px;align-items:center}.cor input[type=color]{width:56px;padding:4px;flex:none}
 </style>
 <section id="t-restaurante">
-  <div class="cab"><div><h1>Restaurante</h1><p class="mute" style="margin:0">Nome, banner, logo e informações que aparecem no topo e no rodapé do cardápio.</p></div>
-    <label class="sw"><input type="checkbox" id="rAberto"> <span id="rAbertoTx">Aberto agora</span></label></div>
+  <div class="cab"><div><h1>Perfil do restaurante</h1><p class="mute" style="margin:0">Nome, banner, logo e informações que aparecem no topo e no rodapé do cardápio.</p></div>
+    <label class="sw hide"><input type="checkbox" id="rAberto"> <span id="rAbertoTx">Aberto agora</span></label></div>
   <div class="box link-box">
     <div><h2>Link do seu cardápio</h2><p class="mute small" style="margin:0 0 8px">Coloque no Instagram, no WhatsApp e imprima o QR code nas mesas.</p>
       <div class="acoes"><a id="lkUrl" target="_blank" rel="noopener" class="lk"></a><button class="sm" id="lkCopiar" type="button">Copiar link</button></div></div>
@@ -268,6 +319,14 @@ h2.sec{font-size:18px;margin:26px 0 10px}
   <div class="sec-salao"><h2 class="sec">Mesas abertas</h2><div class="mesas" id="pMesas"></div></div>
   <div class="sec-delivery"><h2 class="sec">Delivery (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
   <div class="sec-salao"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
+</section>
+
+<!-- ---------- ABA DISPONIBILIDADE (operação) ---------- -->
+<section id="t-hoje" class="hide">
+  <div class="cab"><div><h1>Disponibilidade</h1><p class="mute" style="margin:0">Abra ou feche o restaurante e marque o que acabou. Muda na hora no cardápio do cliente.</p></div></div>
+  <div class="box hj-top"><div><label class="sw"><input type="checkbox" id="hAberto"> <span id="hAbertoTx">Aberto agora</span></label><p class="mute" id="hAbertoSub"></p></div></div>
+  <input class="hj-busca" id="hBusca" type="search" placeholder="Buscar prato…" aria-label="Buscar prato">
+  <div id="hLista"></div>
 </section>
 
 <!-- ---------- ABA PLANO ---------- -->
@@ -433,6 +492,16 @@ h2.sec{font-size:18px;margin:26px 0 10px}
   </div>
 </div></div>
 <div id="impressao" aria-hidden="true"></div>
+<div class="dv hide" id="dv" role="dialog" aria-modal="true" aria-labelledby="dvTit"><div class="dv-c">
+  <div class="dv-ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></div>
+  <h2 id="dvTit">Área do responsável</h2><p>Confirme seu acesso para editar o perfil, o cardápio, os pratos e o plano.</p>
+  <div class="quem" id="dvQuem"></div>
+  <form id="dvForm" class="hide"><label for="dvSenha" style="margin:0">Senha</label><input id="dvSenha" type="password" autocomplete="current-password" required><button class="pri" id="dvBtn">Desbloquear</button></form>
+  <div class="ou hide" id="dvOu">ou</div>
+  <div class="dv-soc" id="dvSoc"></div>
+  <div class="msg hide" id="dvMsg" role="alert"></div>
+  <button type="button" class="cancel" id="dvCancel">Cancelar</button>
+</div></div>
 
 <div class="dlg hide" id="dlg"><div><p id="dlgTx"></p><div class="acoes" style="justify-content:flex-end"><button id="dlgNao">Cancelar</button><button class="pri" id="dlgSim">Confirmar</button></div></div></div>
 <div class="toast hide" id="toast" role="status" aria-live="polite"></div>
@@ -508,7 +577,7 @@ document.querySelectorAll('[data-oauth]').forEach(b=>b.onclick=async()=>{const p
   const m=$('#socMsg');m.className='msg hide';
   if(!provedores){try{provedores=(await (await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}})).json()).external||{};}catch(e){provedores={};}}
   if(!provedores[p]){m.className='msg';m.textContent=`O login com ${nome} está sendo ativado. Por enquanto, crie sua conta com e-mail e senha logo abaixo.`;return;}
-  b.disabled=true;const{error}=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});
+  b.disabled=true;try{sessionStorage.setItem('prato:destravar',JSON.stringify({uid:'*',aba:null}));}catch(x){}const{error}=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});
   if(error){b.disabled=false;m.className='msg';m.textContent='Não foi possível abrir o login com '+nome+'. Tente de novo.';}});
 $('#lTroca').onclick=()=>{criando=!criando;$('#lTit').textContent=criando?'Criar sua conta':'Entrar';$('#lBtn').textContent=criando?'Criar conta':'Entrar';
   $('#lSub').textContent=criando?'Primeira vez aqui? Escolha como quer entrar.':'Bem-vindo de volta.';
@@ -520,6 +589,7 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const m=$('#
     const {data,error}=criando?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
     if(error){m.textContent=/invalid login/i.test(error.message)?'E-mail ou senha incorretos.':/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e tente de novo.':error.message;m.classList.remove('hide');return;}
     if(criando&&!data.session){const t=await sb.auth.signInWithPassword({email,password});if(t.error){m.textContent='Conta criada! Abra o link de confirmação que enviamos para '+email+' e depois entre aqui.';m.className='msg ok';return;}}
+    try{const u=data?.user||data?.session?.user;if(u?.id)localStorage.removeItem('prato:trava:'+u.id);}catch(x){}
     iniciar();});
 });
 const slugify=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||'seu-restaurante';
@@ -532,12 +602,16 @@ $('#fNovo').addEventListener('submit',async e=>{e.preventDefault();const m=$('#n
     const{data,error}=await sb.rpc('criar_restaurante',{p_nome:nome,p_whatsapp:$('#nWpp').value,p_modalidade:mod});
     if(error){m.textContent=error.message;m.classList.remove('hide');return;}
     const c=palNovo.valor();await sb.from('restaurantes').update({cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto}).eq('id',data[0].id);
-    await carregaTudo(data[0].id);tela('app');mostraAba('restaurante');toast('Pronto! Seu cardápio já está no ar. Agora coloque a capa, o logo e os pratos.');});});
+    await carregaTudo(data[0].id);setTrava(false);tela('app');mostraAba('restaurante');toast('Pronto! Seu cardápio já está no ar. Agora coloque a capa, o logo e os pratos.');});});
 $('#aSair').onclick=$('#semSair').onclick=async()=>{await sb.auth.signOut();location.reload();};
 
 async function iniciar(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){tela('login');return;}
+  USER=session.user;UID=USER.id;
+  try{const f=JSON.parse(sessionStorage.getItem('prato:destravar')||'null');if(f){sessionStorage.removeItem('prato:destravar');if(f.uid===UID||f.uid==='*'){localStorage.removeItem(chaveTrava());if(f.aba)aba=f.aba;}}}catch(e){}
+  if(trancado()&&GESTAO.includes(aba))aba='pedidos';
+  travaRender();
   const {data:mem,error}=await sb.from('membros').select('restaurante_id,papel').eq('user_id',session.user.id);
   if(error){toast('Erro ao carregar seu acesso',true);tela('login');return;}
   if(!mem?.length){$('#oiEmail').textContent='Conectado como '+(session.user.email||'');tela('semacesso');setTimeout(()=>$('#nNome').focus(),50);return;}
@@ -551,14 +625,64 @@ async function carregaTudo(rid){
   const s=await sb.from('assinaturas').select('*').eq('restaurante_id',rid).maybeSingle();ASS=s.data||null;
   sb.rpc('sou_admin').then(({data})=>$('#aAdmin').classList.toggle('hide',!data));
   planoRender();pedLigar();
-  $('#aNome').textContent=R.nome;$('#aVer').href=SITE+'?r='+encodeURIComponent(R.slug);
+  $('#aNome').textContent=R.nome;$('#aNomeM').textContent=R.nome;$('#aVer').href=SITE+'?r='+encodeURIComponent(R.slug);
 }
 
 /* ---------- navegação ---------- */
 document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>mostraAba(b.dataset.aba));
-function mostraAba(a){if(situacao().estado==='pausado')a='plano';aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));
-  ['pedidos','restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
-  ({pedidos:pedRender,restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();window.scrollTo(0,0);}
+const GESTAO=['restaurante','cardapios','pratos','plano'];
+let UID=null,USER=null;
+const chaveTrava=()=>'prato:trava:'+UID;
+const trancado=()=>{try{return localStorage.getItem(chaveTrava())==='1';}catch(e){return false;}};
+function setTrava(v){try{v?localStorage.setItem(chaveTrava(),'1'):localStorage.removeItem(chaveTrava());}catch(e){}travaRender();}
+function travaRender(){const t=trancado();$('#side').classList.toggle('trancado',t);$('#bTrancar').classList.toggle('hide',t);}
+function menuM(abrir){$('#side').classList.toggle('aberto',abrir);$('#veu').classList.toggle('on',abrir);$('#mMenu').setAttribute('aria-expanded',abrir);}
+$('#mMenu').onclick=()=>menuM(true);$('#mFecha').onclick=$('#veu').onclick=()=>menuM(false);
+function mostraAba(a){if(situacao().estado==='pausado')a='plano';
+  else if(GESTAO.includes(a)&&trancado()){menuM(false);abreDestrava(a);return;}
+  aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));menuM(false);
+  ['pedidos','hoje','restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
+  ({pedidos:pedRender,hoje:hRender,restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();window.scrollTo(0,0);}
+$('#bTrancar').onclick=()=>{setTrava(true);if(GESTAO.includes(aba))mostraAba('pedidos');menuM(false);toast('Área do responsável trancada');};
+/* desbloqueio com o mesmo login */
+let dvAba=null;
+const NOMEP={google:'Google',facebook:'Facebook'};
+const ICP={google:'<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>',facebook:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'};
+function provedoresUser(){const am=USER?.app_metadata||{};const l=am.providers||(am.provider?[am.provider]:[]);const id=(USER?.identities||[]).map(i=>i.provider);return [...new Set([...l,...id])];}
+function abreDestrava(a){dvAba=a;const pv=provedoresUser(),temEmail=pv.includes('email'),soc=pv.filter(x=>NOMEP[x]);
+  $('#dvQuem').textContent='Conta: '+(USER?.email||'');$('#dvMsg').className='msg hide';$('#dvSenha').value='';
+  $('#dvForm').classList.toggle('hide',!temEmail);$('#dvOu').classList.toggle('hide',!(temEmail&&soc.length));
+  $('#dvSoc').innerHTML=soc.map(x=>`<button type="button" data-dvp="${x}">${ICP[x]} Confirmar com ${NOMEP[x]}</button>`).join('');
+  if(!temEmail&&!soc.length)$('#dvForm').classList.remove('hide');
+  $('#dv').classList.remove('hide');if(temEmail||!soc.length)setTimeout(()=>$('#dvSenha').focus(),50);}
+const fechaDv=()=>{$('#dv').classList.add('hide');dvAba=null;};
+$('#dvCancel').onclick=fechaDv;$('#dv').addEventListener('click',e=>{if(e.target.id==='dv')fechaDv();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dv').classList.contains('hide'))fechaDv();});
+const destravou=()=>{const a=dvAba||'restaurante';setTrava(false);fechaDv();toast('Área do responsável liberada');mostraAba(a);};
+$('#dvForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#dvMsg');m.className='msg hide';
+  await ocupado($('#dvBtn'),async()=>{const{data,error}=await sb.auth.signInWithPassword({email:USER.email,password:$('#dvSenha').value});
+    if(error||(data?.user||data?.session?.user)?.id!==UID){m.textContent=/invalid/i.test(error?.message||'')?'Senha incorreta.':'Não foi possível confirmar. Tente de novo.';m.classList.remove('hide');$('#dvSenha').select();return;}
+    destravou();});});
+$('#dvSoc').addEventListener('click',async e=>{const b=e.target.closest('[data-dvp]');if(!b)return;b.disabled=true;
+  try{sessionStorage.setItem('prato:destravar',JSON.stringify({uid:UID,aba:dvAba}));}catch(x){}
+  const{error}=await sb.auth.signInWithOAuth({provider:b.dataset.dvp,options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+  if(error){b.disabled=false;const m=$('#dvMsg');m.textContent='Não foi possível abrir o login. Tente de novo.';m.className='msg';}});
+/* disponibilidade */
+function hAbertoRender(){const v=!!R.aberto;$('#hAberto').checked=v;$('#hAbertoTx').textContent=v?'Aberto agora':'Fechado agora';
+  $('#hAbertoSub').textContent=v?'Os clientes podem fazer pedidos pelo cardápio.':'O cardápio mostra "Fechado agora" e não aceita pedidos de delivery.';}
+$('#hAberto').onchange=async e=>{const v=e.target.checked;const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);
+  if(error){e.target.checked=!v;return falhou(error);}R.aberto=v;$('#rAberto').checked=v;hAbertoRender();toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
+function hRender(){hAbertoRender();const q=semAcP($('#hBusca').value);
+  const html=cards.slice().sort(porOrdem).flatMap(cd=>cats.filter(c=>c.cardapio_id===cd.id).sort(porOrdem).map(c=>{
+    const its=itens.filter(i=>i.categoria_id===c.id&&(!q||semAcP(i.nome).includes(q))).sort(porOrdem);if(!its.length)return '';
+    const esg=its.filter(i=>i.disponivel===false).length;
+    return `<div class="hj-cat"><h3><span>${esc(c.nome)}${cards.length>1?` <small>· ${esc(cd.nome)}</small>`:''}</span>${esg?`<small>${esg} esgotado${esg>1?'s':''}</small>`:''}</h3>${its.map(i=>`<div class="hj-it ${i.disponivel===false?'esg':''}"><div class="nm"><b>${esc(i.nome)}</b><small>${brl(i.preco)}</small></div><label class="sw"><span>${i.disponivel===false?'Esgotado':'Disponível'}</span><input type="checkbox" data-hit="${i.id}" ${i.disponivel===false?'':'checked'} aria-label="${esc(i.nome)} disponível"></label></div>`).join('')}</div>`;})).join('');
+  $('#hLista').innerHTML=html||`<div class="vazio">${q?'Nenhum prato encontrado.':'Nenhum prato cadastrado ainda. O responsável cadastra os pratos na área do responsável.'}</div>`;}
+const semAcP=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+$('#hBusca').oninput=()=>hRender();
+$('#hLista').addEventListener('change',async e=>{const id=e.target.dataset.hit;if(!id)return;const v=e.target.checked,it=itens.find(i=>i.id===id);
+  e.target.disabled=true;const{error}=await sb.from('itens').update({disponivel:v}).eq('id',id);e.target.disabled=false;
+  if(error){e.target.checked=!v;return falhou(error);}it.disponivel=v;hRender();toast(v?`${it.nome} voltou ao cardápio`:`${it.nome} marcado como esgotado`);});
 
 /* ---------- PLANO / ASSINATURA ---------- */
 const DIA=864e5,TOLERANCIA=3;
@@ -632,7 +756,7 @@ $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
   d.taxa_servico=Math.max(0,Math.min(30,parseFloat(d.taxa_servico)||0));d.whatsapp=d.whatsapp.replace(/\D/g,'');
   if(d.whatsapp&&d.whatsapp.length<=11)d.whatsapp='55'+d.whatsapp;d.instagram=d.instagram.replace(/^@/,'');
   const{data,error}=await sb.from('restaurantes').update(d).eq('id',R.id).select().single();if(error)return falhou(error);
-  R=data;$('#aNome').textContent=R.nome;rRender();toast('Alterações salvas — já aparecem no cardápio');});
+  R=data;$('#aNome').textContent=R.nome;$('#aNomeM').textContent=R.nome;rRender();toast('Alterações salvas — já aparecem no cardápio');});
 async function trocaImg(input,campo,pasta,st){const f=input.files[0];input.value='';if(!f)return;
   $(st).textContent='Enviando…';
   try{const url=await envia(f,pasta);const antigo=R[campo];const{data,error}=await sb.from('restaurantes').update({[campo]:url}).eq('id',R.id).select().single();if(error)throw error;
@@ -785,7 +909,7 @@ async function pedCarrega(){
   const novos=pedidos.filter(x=>x.status==='novo').map(x=>x.id).concat(comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).map(c=>'conta:'+c.id));
   if(vistos&&novos.some(n=>!vistos.has(n)))bip();vistos=new Set(novos);
   const n=pedidos.filter(x=>x.status==='novo').length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length;
-  $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);
+  $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);$('#bdgPedM').textContent=n+(n===1?' novo':' novos');$('#bdgPedM').classList.toggle('hide',!n);
   if(aba==='pedidos')pedRender(true);
 }
 function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${STP[x.status]}</span></div>
