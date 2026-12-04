@@ -76,6 +76,12 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
     <label for="nNome">Nome do restaurante</label><input id="nNome" maxlength="80" placeholder="Ex.: Cantina da Praia" required>
     <p class="small mute" style="margin:6px 0 0">Seu link vai ficar assim: <b id="nLink"></b></p>
     <label for="nWpp">WhatsApp para receber pedidos (com DDD)</label><input id="nWpp" inputmode="tel" placeholder="24 99999-9999">
+    <label>Como seu restaurante atende?</label>
+    <div class="mods" role="radiogroup" aria-label="Como o restaurante atende">
+      <label class="mod"><input type="radio" name="nMod" value="salao"><span><b>Só salão</b><small>Clientes pedem pela mesa, com o QR code</small></span></label>
+      <label class="mod"><input type="radio" name="nMod" value="delivery"><span><b>Só delivery</b><small>Pedidos de entrega pelo WhatsApp</small></span></label>
+      <label class="mod"><input type="radio" name="nMod" value="ambos"><span><b>Salão e delivery</b><small>Mesa e entrega no mesmo cardápio</small></span></label>
+    </div>
     <label>Cores do seu restaurante</label><p class="small mute" style="margin:0 0 8px">Escolha uma paleta pronta ou monte a sua. Dá para trocar depois no painel.</p>
     <div id="nPaleta"></div>
     <button class="pri" style="width:100%;margin-top:20px" id="nBtn">Criar meu cardápio</button>
@@ -172,6 +178,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
     <h2>Informações</h2>
     <div class="g2">
       <div class="full"><label for="rNome">Nome do restaurante</label><input id="rNome" maxlength="80"></div>
+      <div class="full"><label>Como o restaurante atende</label><div class="mods" role="radiogroup" aria-label="Como o restaurante atende">
+      <label class="mod"><input type="radio" name="rMod" value="salao"><span><b>Só salão</b><small>Clientes pedem pela mesa, com o QR code</small></span></label>
+      <label class="mod"><input type="radio" name="rMod" value="delivery"><span><b>Só delivery</b><small>Pedidos de entrega pelo WhatsApp</small></span></label>
+      <label class="mod"><input type="radio" name="rMod" value="ambos"><span><b>Salão e delivery</b><small>Mesa e entrega no mesmo cardápio</small></span></label>
+    </div></div>
       <div class="full"><label for="rDesc">Frase de apresentação</label><textarea id="rDesc" rows="2" maxlength="240"></textarea></div>
       <div><label for="rHorario">Horário</label><input id="rHorario" placeholder="Ter a dom · 11h às 23h"></div>
       <div><label for="rEnd">Endereço</label><input id="rEnd"></div>
@@ -232,9 +243,9 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 <section id="t-pedidos" class="hide">
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
     <div class="ped-top"><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
-  <h2 class="sec">Mesas abertas</h2><div class="mesas" id="pMesas"></div>
-  <h2 class="sec">Entregas (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div>
-  <h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div>
+  <div class="sec-salao"><h2 class="sec">Mesas abertas</h2><div class="mesas" id="pMesas"></div></div>
+  <div class="sec-delivery"><h2 class="sec">Entregas (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
+  <div class="sec-salao"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
 </section>
 
 <!-- ---------- ABA PLANO ---------- -->
@@ -294,6 +305,11 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .chips label{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:#fff;color:var(--ink);font-weight:500;cursor:pointer}
 .chips input{width:auto;min-height:0;accent-color:var(--ac)}
 .extra{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}
+.mods{display:grid;gap:8px}
+.mod{display:flex;gap:12px;align-items:center;margin:0;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;color:var(--ink);font-weight:400}
+.mod:has(input:checked){border-color:var(--ink)}
+.mod input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--ac)}
+.mod b{display:block;font-size:15px}.mod small{color:var(--mute);font-size:13px}
 .pal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .pal{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;min-height:0;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:13px;font-weight:600;text-align:left}
 .pal[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
@@ -469,7 +485,8 @@ $('#nNome').oninput=()=>{$('#nLink').textContent=SITE.replace(/^https?:\/\//,'')
 palNovo=seletorPaleta($('#nPaleta'),Paleta.PALETAS[0],()=>$('#nNome').value.trim());$('#nNome').oninput();
 $('#fNovo').addEventListener('submit',async e=>{e.preventDefault();const m=$('#nMsg');m.className='msg hide';const nome=$('#nNome').value.trim();
   if(nome.length<2){m.textContent='Digite o nome do restaurante.';m.classList.remove('hide');return;}
-  await ocupado($('#nBtn'),async()=>{const{data,error}=await sb.rpc('criar_restaurante',{p_nome:nome,p_whatsapp:$('#nWpp').value});
+  await ocupado($('#nBtn'),async()=>{const mod=document.querySelector('input[name=nMod]:checked')?.value;if(!mod){m.textContent='Escolha como seu restaurante atende.';m.classList.remove('hide');return;}
+    const{data,error}=await sb.rpc('criar_restaurante',{p_nome:nome,p_whatsapp:$('#nWpp').value,p_modalidade:mod});
     if(error){m.textContent=error.message;m.classList.remove('hide');return;}
     const c=palNovo.valor();await sb.from('restaurantes').update({cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto}).eq('id',data[0].id);
     await carregaTudo(data[0].id);tela('app');mostraAba('restaurante');toast('Pronto! Seu cardápio já está no ar. Agora coloque a capa, o logo e os pratos.');});});
@@ -540,12 +557,13 @@ function linkRender(){const u=SITE+'?r='+encodeURIComponent(R.slug);$('#lkUrl').
   const q=$('#lkQr');if(q.dataset.u!==u){q.innerHTML='';q.dataset.u=u;try{new QRCode(q,{text:u,width:112,height:112,correctLevel:QRCode.CorrectLevel.M});}catch(e){q.classList.add('hide');}}}
 $('#lkCopiar').onclick=async()=>{try{await navigator.clipboard.writeText($('#lkUrl').href);toast('Link copiado');}catch(e){toast('Não deu para copiar — segure o link para copiar',true);}};
 let palRest=null;
-function rRender(){linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim());for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
+function rRender(){const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim());for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
 ['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',()=>{rPrev();palRest?.nome();}));
 $('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
 $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
   const d={};for(const[id,k]of Object.entries(campos))d[k]=$('#'+id).value.trim();
   if(!d.nome){toast('O nome do restaurante não pode ficar vazio',true);return;}
+  d.modalidade=document.querySelector('input[name=rMod]:checked')?.value||'ambos';
   const c=palRest.valor();Object.assign(d,{cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto});
   d.cnpj=d.cnpj.replace(/\D/g,'').slice(0,14);if(d.cnpj&&d.cnpj.length!==14){toast('CNPJ precisa ter 14 números',true);return;}
   d.taxa_servico=Math.max(0,Math.min(30,parseFloat(d.taxa_servico)||0));d.whatsapp=d.whatsapp.replace(/\D/g,'');
@@ -712,6 +730,7 @@ function pedHtml(x){const its=itensDe(x.id);return `<div class="ped ${x.status}"
   ${PROX[x.status]?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${PROX[x.status]}">${BTN[x.status]}</button><button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:''}</div>`;}
 function pedRender(soDados){
   if(!soDados)pedCarrega();
+  const md=R?.modalidade||'ambos';document.querySelectorAll('.sec-salao').forEach(e=>e.classList.toggle('hide',md==='delivery'));document.querySelectorAll('.sec-delivery').forEach(e=>e.classList.toggle('hide',md==='salao'));
   const ab=comandas.filter(c=>c.status==='aberta').sort((a,b)=>(b.conta_pedida_em?1:0)-(a.conta_pedida_em?1:0)||new Date(a.aberta_em)-new Date(b.aberta_em));
   $('#pMesas').innerHTML=ab.length?ab.map(c=>`<div class="mesa ${c.conta_pedida_em?'conta':''}">${c.conta_pedida_em?`<div class="aviso-conta">Pediu a conta ${minAtras(c.conta_pedida_em)}</div>`:''}
     <div class="mesa-h"><div><b>Mesa ${esc(c.mesa)}</b><small>Comanda nº ${c.numero} · aberta ${minAtras(c.aberta_em)}</small></div></div>

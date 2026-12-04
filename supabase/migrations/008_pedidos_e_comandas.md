@@ -15,3 +15,8 @@ Aplicada no projeto Supabase `cardapio3d` em 04/12/2026.
 - `fazer_pedido` devolve também `comanda` (código da comanda).
 - `public.minha_mesa(comanda)`: o cliente vê os pedidos, status e subtotal só da comanda cujo código recebeu (aberta ou fechada há até 6 h).
 - `public.pedir_conta_comanda(comanda)`: pede a conta pela própria comanda.
+
+## 010 — Modalidade do restaurante
+- `restaurantes.modalidade`: `salao` | `delivery` | `ambos` (padrão `ambos`).
+- `criar_restaurante(nome, whatsapp, modalidade)` — escolhida no primeiro acesso.
+- `fazer_pedido` recusa pedido de mesa em restaurante só delivery e entrega em restaurante só salão.

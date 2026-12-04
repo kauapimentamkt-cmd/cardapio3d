@@ -365,7 +365,7 @@ const rpc=(fn,body)=>fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:
 const slugAtual=()=>restaurante.slug||new URLSearchParams(location.search).get('r')||'exemplo';
 const guarda={get:k=>{try{return sessionStorage.getItem(k+':'+slugAtual())||'';}catch(e){return '';}},set:(k,v)=>{try{v?sessionStorage.setItem(k+':'+slugAtual(),v):sessionStorage.removeItem(k+':'+slugAtual());}catch(e){}}};
 let mesaAtual=(new URLSearchParams(location.search).get('mesa')||'').slice(0,12),comanda='',mesaInfo=null,timerMesa=null;
-function mesaIni(){mesaAtual=mesaAtual||guarda.get('mesa');comanda=guarda.get('comanda');if(comanda)mesaAtualiza();}
+function mesaIni(){if(restaurante.modalidade==='delivery')return;mesaAtual=mesaAtual||guarda.get('mesa');comanda=guarda.get('comanda');if(comanda)mesaAtualiza();}
 async function mesaAtualiza(){
   if(!comanda){mesaInfo=null;return mesaBarra();}
   try{const d=await rpc('minha_mesa',{p_comanda:comanda});
@@ -405,11 +405,12 @@ async function pedirConta(){
 }
 $('#mesaBtn').addEventListener('click',()=>{abrirMesa();mesaAtualiza();});
 function abrirCarrinho(){
+  if(restaurante.modalidade==='delivery')tipoPedido='entrega';else if(restaurante.modalidade==='salao')tipoPedido='mesa';
   const t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
   abrirSheet(`<div class="x"><button data-close>Fechar</button></div><h2 style="margin:4px 0 8px">Seu pedido</h2>
     ${carrinho.map((c,k)=>`<div class="line"><div>${c.qtd}× ${esc(c.nome)}${c.obs?`<small>${esc(c.obs)}</small>`:''}</div><div style="white-space:nowrap">${brl(c.qtd*c.preco)} <button data-rm="${k}" aria-label="Remover">×</button></div></div>`).join('')}
     <div class="line"><b>Total</b><b>${brl(t)}</b></div>
-    <div class="seg"><button data-tipo="mesa" aria-pressed="${tipoPedido==='mesa'}">Na mesa</button><button data-tipo="entrega" aria-pressed="${tipoPedido==='entrega'}">Entrega</button></div>
+    ${restaurante.modalidade==='ambos'||!restaurante.modalidade?`<div class="seg"><button data-tipo="mesa" aria-pressed="${tipoPedido==='mesa'}">Na mesa</button><button data-tipo="entrega" aria-pressed="${tipoPedido==='entrega'}">Entrega</button></div>`:`<p class="sample" style="margin:12px 0 0">${restaurante.modalidade==='delivery'?'Pedido para entrega':'Pedido para a sua mesa'}</p>`}
     ${tipoPedido==='mesa'?`<label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">`:`<label for="nome">Nome</label><input id="nome" maxlength="80"><label for="end">Endereço</label><input id="end" maxlength="200">`}
     <button class="pri" id="fin" style="width:100%;margin-top:16px">${tipoPedido==='mesa'?'Enviar pedido para a cozinha':'Finalizar pelo WhatsApp'}</button><p class="erro hide" id="finErr" role="alert"></p><div id="out"></div>`,true);
   $('#panel').onclick=e=>{
