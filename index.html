@@ -111,6 +111,10 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .foot .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding-block:32px}
 .foot b{display:block;margin-bottom:6px}
 .foot a{color:inherit;opacity:.9}.foot .in>div{opacity:.88}
+.foot .by{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:7px;color:inherit;text-decoration:none;opacity:.7;font-size:12px;letter-spacing:.04em;padding:6px 8px;transition:opacity .2s}
+.foot .by:hover,.foot .by:focus-visible{opacity:.9}
+.foot .by img{height:22px;width:auto;display:block}
+.foot.claro .by img{filter:invert(1)}
 .foot .legal{grid-column:1/-1;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding-top:16px;opacity:.7;font-size:13px;margin:0}
 </style>
   <footer class="foot"><div class="in" id="foot"></div></footer>
@@ -174,7 +178,7 @@ async function carregar(){
   categorias=d.categorias.sort(porOrdem).map(c=>({id:c.id,menu_id:c.cardapio_id,nome:c.nome,sub:c.subgrupos?.length?c.subgrupos:null}));
   itens=d.itens.sort(porOrdem).map(i=>({...i,preco:+i.preco,fotos:[i.foto_principal,...(i.fotos||[]).filter(f=>f!==i.foto_principal)].filter(Boolean),cor:'#a8a29e'}));
   menuAtivo=menus[0]?.id;
-  if(window.Paleta)Paleta.aplicar({primaria:d.cor_primaria,destaque:d.cor_destaque,fundo:d.cor_fundo,texto:d.cor_texto});
+  if(window.Paleta){const v=Paleta.aplicar({primaria:d.cor_primaria,destaque:d.cor_destaque,fundo:d.cor_fundo,texto:d.cor_texto});document.querySelector('.foot')?.classList.toggle('claro',v['--ondark']!=='#ffffff');}
   document.title=d.nome+' · Cardápio';
 }
 const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'];
@@ -219,7 +223,8 @@ function renderMenu(){
   $('#foot').innerHTML=`<div><b>${esc(restaurante.nome)}</b>${esc(restaurante.endereco)}<br>${esc(restaurante.horario)}</div>
     ${restaurante.whatsapp||restaurante.instagram?'':'<!--'}<div><b>Fale com a gente</b>${restaurante.whatsapp?`<a href="https://wa.me/${esc(restaurante.whatsapp.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a><br>`:''}${restaurante.instagram?`<a href="https://instagram.com/${esc(restaurante.instagram.replace(/^@/,''))}" target="_blank" rel="noopener">@${esc(restaurante.instagram.replace(/^@/,''))}</a>`:''}</div>${restaurante.whatsapp||restaurante.instagram?'':'-->'}
     ${restaurante.pagamento?`<div><b>Pagamento</b>${esc(restaurante.pagamento)}</div>`:''}
-    <p class="legal">${+restaurante.taxa_servico?`Taxa de serviço opcional de ${esc(String(+restaurante.taxa_servico))}%. `:''}${esc(restaurante.aviso_rodape||'')}</p>`;
+    <p class="legal">${+restaurante.taxa_servico?`Taxa de serviço opcional de ${esc(String(+restaurante.taxa_servico))}%. `:''}${esc(restaurante.aviso_rodape||'')}</p>
+    <a class="by" href="painel/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a>`;
   atualizaBarra();
 }
 $('#menus').addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(!b)return;menuAtivo=b.dataset.menu;catAtiva=null;renderMenu();});
