@@ -101,6 +101,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .card .pr{margin-top:auto;padding-top:6px;font-weight:700;white-space:nowrap}
 .card.off{opacity:.5;cursor:not-allowed}
 .empty{padding:40px 0;color:var(--mute)}
+.fora{min-height:55vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 0}.fora h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px}.fora p{margin:4px 0;color:var(--mute)}
 .sample{font-size:13px;color:var(--mute)}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.card{flex-direction:row}.card .img{width:118px;flex:none;aspect-ratio:1}.badge{font-size:11px;top:6px;left:6px}.badge.d3{right:auto;top:auto;bottom:6px}}
 </style>
@@ -174,6 +175,8 @@ async function carregar(){
   if(!r.ok)throw new Error('HTTP '+r.status);
   const [d]=await r.json();if(!d)throw new Error('Restaurante não encontrado');
   restaurante=d;
+  const disp=await fetch(`${SB_URL}/rest/v1/rpc/cardapio_disponivel`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_slug:slug})}).then(x=>x.ok?x.json():true).catch(()=>true);
+  restaurante.indisponivel=disp===false;
   menus=d.cardapios.filter(m=>m.ativo).sort(porOrdem).map(m=>({id:m.id,nome:m.nome}));
   categorias=d.categorias.sort(porOrdem).map(c=>({id:c.id,menu_id:c.cardapio_id,nome:c.nome,sub:c.subgrupos?.length?c.subgrupos:null}));
   itens=d.itens.sort(porOrdem).map(i=>({...i,preco:+i.preco,fotos:[i.foto_principal,...(i.fotos||[]).filter(f=>f!==i.foto_principal)].filter(Boolean),cor:'#a8a29e'}));
@@ -239,6 +242,15 @@ $('#filt').addEventListener('click',e=>{
   else if(e.target.id==='fClear'){fAl.clear();fCa.clear();} else return;
   renderMenu();});
 $('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const it=itens.find(i=>i.id===b.dataset.item);if(it?.disponivel)abrirItem(it);});
+
+/* ===== Plano pausado: cardápio fora do ar ===== */
+function indisponivel(){
+  $('#logo').innerHTML=restaurante.logo_url?`<img src="${esc(restaurante.logo_url)}" alt="${esc(restaurante.nome)}">`:esc(restaurante.nome);$('#topSt').textContent='';
+  document.querySelectorAll('.hero,.menus,.bar,.filt,#cartbar').forEach(e=>e.classList.add('hide'));
+  $('#secs').innerHTML=`<div class="fora"><h1>${esc(restaurante.nome)}</h1><p>Este cardápio está temporariamente indisponível.</p><p class="sample">Para fazer seu pedido, fale com a equipe do restaurante.</p></div>`;
+  $('#foot').innerHTML=`<a class="by" href="painel/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a>`;
+  document.title=restaurante.nome;
+}
 
 /* ===== Detalhe do prato ===== */
 function abrirItem(it){
@@ -350,7 +362,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 const rota=()=>{const h=location.hash;const m=h.match(/^#prato-([0-9a-f-]{8,})$/);const it=m&&itens.find(i=>i.id===m[1]);if(it&&it.disponivel&&$('#sheet').classList.contains('hide'))abrirItem(it);};
 window.addEventListener('hashchange',rota);
 $('#secs').innerHTML='<p class="empty">Carregando cardápio…</p>';
-carregar().then(()=>{renderMenu();rota();}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
+carregar().then(()=>{if(restaurante.indisponivel)return indisponivel();renderMenu();rota();}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
 }
 </script>
 </body>

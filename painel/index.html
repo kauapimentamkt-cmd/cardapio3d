@@ -91,6 +91,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .side .marca{font-weight:800;color:#fff;font-size:18px;padding:4px 10px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side nav{display:flex;flex-direction:column;gap:4px}
 .side nav button{background:none;border:0;color:#d6d3d1;text-align:left;font-weight:600}
+.side nav button:disabled{opacity:.35;cursor:not-allowed}
 .side nav button[aria-current=true]{background:#292524;color:#fff;box-shadow:inset 3px 0 var(--ac)}
 .side .pe{margin-top:auto;display:flex;flex-direction:column;gap:6px}
 .side .pe a,.side .pe button{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;color:#fdba74;text-decoration:none;background:none;border:1px solid #44403c;font-weight:600}
@@ -118,10 +119,21 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="restaurante" aria-current="true">Restaurante</button>
       <button data-aba="cardapios" aria-current="false">Cardápios</button>
       <button data-aba="pratos" aria-current="false">Pratos</button>
+      <button data-aba="plano" aria-current="false">Meu plano</button>
     </nav>
-    <div class="pe"><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button></div>
   </aside>
   <main class="main">
+<style>
+.faixa{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:14px;padding:12px 16px;margin-bottom:18px;border:1px solid var(--line);background:#fff;font-size:15px}
+.faixa b{display:block}.faixa.teste{background:#fff7ed;border-color:#fed7aa}.faixa.atraso{background:#fef2f2;border-color:#fecaca}
+.st-plano{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:#f5f3f0}
+.st-plano.ativo{background:#dcfce7;color:#166534}.st-plano.teste{background:#ffedd5;color:#9a3412}.st-plano.atrasado{background:#fee2e2;color:#991b1b}.st-plano.pausado{background:#1c1917;color:#fff}
+.plano-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.plano-g div{background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.plano-g small{display:block;color:var(--mute)}.plano-g b{font-size:20px}
+.inclui{columns:2 240px;padding-left:18px;margin:8px 0 0}.inclui li{margin:4px 0}
+</style>
+  <div id="faixa" class="faixa hide" role="status"></div>
 
 <!-- ---------- ABA RESTAURANTE ---------- -->
 <style>
@@ -186,6 +198,25 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
   <div class="cab"><div><h1>Cardápios e categorias</h1><p class="mute" style="margin:0">Os cardápios viram as abas do topo (ex.: Menu principal, Bebidas). As categorias viram os botões de navegação.</p></div>
     <button class="pri" id="cNovo">+ Novo cardápio</button></div>
   <div id="cLista"></div>
+</section>
+
+<!-- ---------- ABA PLANO ---------- -->
+<section id="t-plano" class="hide">
+  <div class="cab"><div><h1>Meu plano</h1><p class="mute" style="margin:0">Situação da sua assinatura do Pratô Cardápio.</p></div><span class="st-plano" id="plSt"></span></div>
+  <div class="box" id="plPausado" style="border-color:#1c1917">
+    <h2>Seu cardápio está pausado</h2>
+    <p class="mute" style="margin:6px 0 0">Enquanto o plano estiver pausado, o cardápio não aparece para os clientes e o painel fica só para consulta. Todos os seus pratos, fotos e configurações continuam guardados. É só regularizar que volta tudo na hora.</p>
+  </div>
+  <div class="box">
+    <div class="plano-g"><div><small>Plano</small><b>Pratô Cardápio</b></div><div><small>Valor</small><b id="plValor"></b></div><div><small id="plVenceTx">Vencimento</small><b id="plVence"></b></div></div>
+    <h2 style="margin-top:14px">O que está incluso</h2>
+    <ul class="inclui"><li>Cardápio digital com seu link e QR code</li><li>Pratos ilimitados com fotos</li><li>Giro 360° e modelo 3D dos pratos</li><li>"Ver na minha mesa" em realidade aumentada</li><li>Pedidos pelo WhatsApp</li><li>Painel para editar tudo na hora</li></ul>
+  </div>
+  <div class="box">
+    <h2>Como pagar</h2>
+    <p class="mute" style="margin:6px 0 12px">Pagamento por Pix ou cartão. Fale com a equipe Pratô e liberamos seu acesso assim que o pagamento for confirmado.</p>
+    <div class="acoes"><a class="pri" id="plPagar" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--ac);color:#fff;font-weight:600;text-decoration:none">Pagar meu plano</a><span class="small mute">ou escreva para <b>kauapimentamkt@gmail.com</b></span></div>
+  </div>
 </section>
 
 <!-- ---------- ABA PRATOS ---------- -->
@@ -282,7 +313,7 @@ const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const porOrdem=(a,b)=>(a.ordem??0)-(b.ordem??0);
 const SITE=new URL('../',location.href).href;
 const urlMidia=p=>!p?'':/^(https?:|blob:|data:)/.test(p)?p:SITE+p.replace(/^\//,'');
-let R=null,cards=[],cats=[],itens=[],aba='restaurante',ed=null,modoCriar=false;
+let R=null,cards=[],cats=[],itens=[],aba='restaurante',ed=null,modoCriar=false,ASS=null;
 
 /* ---------- utilidades ---------- */
 let tT;function toast(t,erro){const e=$('#toast');e.textContent=t;e.className='toast'+(erro?' err':'');clearTimeout(tT);tT=setTimeout(()=>e.classList.add('hide'),3200);}
@@ -371,21 +402,53 @@ async function iniciar(){
   const {data:mem,error}=await sb.from('membros').select('restaurante_id,papel').eq('user_id',session.user.id);
   if(error){toast('Erro ao carregar seu acesso',true);tela('login');return;}
   if(!mem?.length){$('#oiEmail').textContent='Conectado como '+(session.user.email||'');tela('semacesso');setTimeout(()=>$('#nNome').focus(),50);return;}
-  await carregaTudo(mem[0].restaurante_id);tela('app');mostraAba(aba);
+  await carregaTudo(mem[0].restaurante_id);tela('app');mostraAba(situacao().estado==='pausado'?'plano':aba);
 }
 async function carregaTudo(rid){
   const [a,b,c,d]=await Promise.all([sb.from('restaurantes').select('*').eq('id',rid).single(),sb.from('cardapios').select('*').eq('restaurante_id',rid).order('ordem'),
     sb.from('categorias').select('*').eq('restaurante_id',rid).order('ordem'),sb.from('itens').select('*').eq('restaurante_id',rid).order('ordem')]);
   const e=a.error||b.error||c.error||d.error;if(e)throw e;
   R=a.data;cards=b.data;cats=c.data;itens=d.data;
+  const s=await sb.from('assinaturas').select('*').eq('restaurante_id',rid).maybeSingle();ASS=s.data||null;
+  sb.rpc('sou_admin').then(({data})=>$('#aAdmin').classList.toggle('hide',!data));
+  planoRender();
   $('#aNome').textContent=R.nome;$('#aVer').href=SITE+'?r='+encodeURIComponent(R.slug);
 }
 
 /* ---------- navegação ---------- */
 document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>mostraAba(b.dataset.aba));
-function mostraAba(a){aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));
-  ['restaurante','cardapios','pratos'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
-  ({restaurante:rRender,cardapios:cRender,pratos:pRender})[a]();window.scrollTo(0,0);}
+function mostraAba(a){if(situacao().estado==='pausado')a='plano';aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));
+  ['restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
+  ({restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();window.scrollTo(0,0);}
+
+/* ---------- PLANO / ASSINATURA ---------- */
+const DIA=864e5,TOLERANCIA=3;
+function situacao(){
+  if(!ASS)return{estado:'pausado',dias:0};
+  const v=new Date(ASS.vence_em).getTime(),agora=Date.now(),limite=v+TOLERANCIA*DIA;
+  if(ASS.status==='bloqueado'||ASS.status==='cancelado'||agora>=limite)return{estado:'pausado',dias:0,v};
+  if(agora>v)return{estado:'atrasado',dias:Math.max(1,Math.ceil((limite-agora)/DIA)),v};
+  return{estado:ASS.status==='teste'?'teste':'ativo',dias:Math.ceil((v-agora)/DIA),v};
+}
+const dataBR=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+function planoRender(){
+  const s=situacao(),f=$('#faixa'),pausado=s.estado==='pausado';
+  document.querySelectorAll('[data-aba]').forEach(b=>b.disabled=pausado&&b.dataset.aba!=='plano');
+  const msg=`Olá! Quero pagar o plano do Pratô Cardápio do restaurante ${R?.nome||''} (${R?.slug||''}).`;
+  $('#plPagar').href='mailto:kauapimentamkt@gmail.com?subject='+encodeURIComponent('Pagamento do plano Pratô — '+(R?.nome||''))+'&body='+encodeURIComponent(msg);
+  const rot={teste:'Teste grátis',ativo:'Ativo',atrasado:'Pagamento pendente',pausado:'Pausado'}[s.estado];
+  $('#plSt').textContent=rot;$('#plSt').className='st-plano '+s.estado;
+  $('#plValor').textContent=ASS?brl(ASS.valor_mensal)+'/mês':'—';
+  $('#plVenceTx').textContent=s.estado==='teste'?'Teste grátis até':'Vencimento';$('#plVence').textContent=ASS?dataBR(ASS.vence_em):'—';
+  $('#plPausado').classList.toggle('hide',!pausado);
+  let html='',cls='';
+  if(s.estado==='teste'){cls='teste';html=`<span><b>Teste grátis: ${s.dias<=1?'último dia':`faltam ${s.dias} dias`}</b>Seu cardápio já está no ar. Assine para continuar depois do teste.</span>`;}
+  else if(s.estado==='atrasado'){cls='atraso';html=`<span><b>Pagamento pendente</b>Seu cardápio será pausado em ${s.dias} dia${s.dias>1?'s':''} se o pagamento não for confirmado.</span>`;}
+  else if(s.estado==='ativo'&&s.dias<=5){cls='';html=`<span><b>Seu plano vence em ${s.dias} dia${s.dias>1?'s':''}</b>Renove para não pausar o cardápio.</span>`;}
+  else if(pausado){cls='atraso';html=`<span><b>Cardápio pausado</b>Os clientes não estão vendo seu cardápio. Regularize o plano para voltar na hora.</span>`;}
+  f.className='faixa '+cls+(html?'':' hide');f.innerHTML=html+(html&&aba!=='plano'?'<button class="sm" type="button" data-ir-plano>Ver meu plano</button>':'');
+}
+$('#faixa').addEventListener('click',e=>{if(e.target.closest('[data-ir-plano]'))mostraAba('plano');});
 
 /* ---------- RESTAURANTE ---------- */
 const campos={rNome:'nome',rDesc:'descricao',rHorario:'horario',rEnd:'endereco',rWpp:'whatsapp',rInsta:'instagram',rPag:'pagamento',rTaxa:'taxa_servico',rAviso:'aviso_rodape'};
