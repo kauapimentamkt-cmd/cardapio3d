@@ -124,3 +124,10 @@ begin
 end $$;
 revoke all on function public.criar_restaurante(text,text) from public, anon;
 grant execute on function public.criar_restaurante(text,text) to authenticated;
+
+-- 005: paleta de 4 cores do restaurante
+alter table public.restaurantes
+  add column cor_primaria text not null default '#1c1917' check (cor_primaria ~ '^#[0-9a-fA-F]{6}$'),
+  add column cor_fundo text not null default '#ffffff' check (cor_fundo ~ '^#[0-9a-fA-F]{6}$'),
+  add column cor_texto text not null default '#1c1917' check (cor_texto ~ '^#[0-9a-fA-F]{6}$');
+alter table public.restaurantes alter column cor_destaque set not null;

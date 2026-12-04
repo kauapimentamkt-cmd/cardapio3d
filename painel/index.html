@@ -67,7 +67,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 </main>
 
 <!-- ============ SEM ACESSO ============ -->
-<main id="v-semacesso" class="hide" style="max-width:520px;margin:0 auto;padding:10vh 20px">
+<main id="v-semacesso" class="hide" style="max-width:640px;margin:0 auto;padding:10vh 20px">
   <p class="mute small" style="margin:0" id="oiEmail"></p>
   <h1 style="font-size:clamp(28px,4vw,38px);line-height:1.1;margin:6px 0 8px">Vamos montar seu cardápio</h1>
   <p class="mute" style="margin:0 0 6px">Só o nome do restaurante já basta para começar. Fotos, pratos e o resto você coloca no painel logo em seguida.</p>
@@ -75,6 +75,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
     <label for="nNome">Nome do restaurante</label><input id="nNome" maxlength="80" placeholder="Ex.: Cantina da Praia" required>
     <p class="small mute" style="margin:6px 0 0">Seu link vai ficar assim: <b id="nLink"></b></p>
     <label for="nWpp">WhatsApp para receber pedidos (com DDD)</label><input id="nWpp" inputmode="tel" placeholder="24 99999-9999">
+    <label>Cores do seu restaurante</label><p class="small mute" style="margin:0 0 8px">Escolha uma paleta pronta ou monte a sua. Dá para trocar depois no painel.</p>
+    <div id="nPaleta"></div>
     <button class="pri" style="width:100%;margin-top:20px" id="nBtn">Criar meu cardápio</button>
     <div id="nMsg" class="msg hide" role="status"></div>
   </form>
@@ -147,8 +149,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
     <div class="upl"><label class="lbl" for="rBanner">Trocar foto de capa</label><input type="file" id="rBanner" accept="image/*"><button class="sm del" id="rBannerRm" type="button">Remover capa</button><span class="small mute" id="rBannerSt"></span></div>
     <div class="g2" style="margin-top:6px">
       <div><label>Logo</label><div class="upl" style="margin:0"><div class="logo-prev" id="pLogo">Sem logo</div><label class="lbl" for="rLogo">Enviar logo</label><input type="file" id="rLogo" accept="image/*"><button class="sm del" id="rLogoRm" type="button">Remover</button></div></div>
-      <div><label for="rCor">Cor de destaque</label><div class="cor"><input type="color" id="rCor"><span class="small mute">Usada nos botões e selos do cardápio.</span></div></div>
     </div>
+    <label>Cores do cardápio</label><div id="rPaleta"></div>
   </div>
   <div class="box">
     <h2>Informações</h2>
@@ -223,6 +225,20 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .chips label{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:#fff;color:var(--ink);font-weight:500;cursor:pointer}
 .chips input{width:auto;min-height:0;accent-color:var(--ac)}
 .extra{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}
+.pal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.pal{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;min-height:0;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:13px;font-weight:600;text-align:left}
+.pal[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+.pal .sw4{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;height:34px;border-radius:8px;overflow:hidden;border:1px solid rgb(0 0 0/.08)}
+.pal-custom{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;margin-top:10px}
+.pal-custom label{margin:8px 0 4px}.pal-custom .cor input[type=color]{width:52px}
+.pal-prev{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:12px;font-size:13px}
+.pal-prev .t{background:var(--dark);color:var(--ondark);padding:8px 12px;font-weight:800}
+.pal-prev .h{background:linear-gradient(120deg,var(--dark) 30%,var(--dark2));color:var(--ondark);padding:14px 12px 16px}.pal-prev .h b{font-size:18px;display:block}
+.pal-prev .c{display:flex;gap:10px;align-items:center;margin:10px 12px 12px;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.pal-prev .c i{width:44px;height:44px;border-radius:10px;background:var(--dark);flex:none}
+.pal-prev .c span{flex:1;color:var(--mute)}.pal-prev .c span b{display:block;color:var(--ink)}
+.pal-prev .c em{font-style:normal;background:var(--ac);color:var(--onac);padding:6px 10px;border-radius:8px;font-weight:700}
+.linkbtn{background:none;border:0;padding:0;min-height:0;color:var(--ac);font-weight:600;margin-top:10px}
 .botaoArq{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);margin:0}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);z-index:60;display:grid;place-items:center;padding:20px}
 .dlg div{background:#fff;border-radius:16px;padding:20px;width:min(420px,100%)}
@@ -253,6 +269,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../paleta.js"></script>
 <script>
 {
 const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
@@ -294,6 +311,26 @@ async function envia(file,pasta){
 }
 async function apagaMidia(url){const m=String(url||'').match(/\/storage\/v1\/object\/public\/midia\/(.+)$/);if(m)await sb.storage.from('midia').remove([decodeURIComponent(m[1])]);}
 
+/* ---------- seletor de paleta (paletas prontas + personalizar 4 cores + prévia) ---------- */
+function seletorPaleta(box,ini,nomeFn,aoMudar){
+  const CAMPOS=[['primaria','Topo, capa e rodapé'],['destaque','Botões e selos'],['fundo','Fundo da página'],['texto','Textos']];
+  let pal={primaria:ini.primaria,destaque:ini.destaque,fundo:ini.fundo,texto:ini.texto};
+  const igual=x=>CAMPOS.every(([k])=>x[k].toLowerCase()===String(pal[k]).toLowerCase());
+  box.innerHTML=`<div class="pal-grid">${Paleta.PALETAS.map((x,k)=>`<button type="button" class="pal" data-pal="${k}" aria-pressed="false"><span class="sw4">${CAMPOS.map(([c])=>`<span style="background:${x[c]}"></span>`).join('')}</span>${esc(x.nome)}</button>`).join('')}</div>
+    <button type="button" class="linkbtn" data-pers>Personalizar as cores</button>
+    <div class="pal-custom hide">${CAMPOS.map(([c,t])=>`<div><label>${t}</label><div class="cor"><input type="color" data-cor="${c}" aria-label="${t}"><span class="small mute" data-hex="${c}"></span></div></div>`).join('')}</div>
+    <div class="pal-prev"><div class="t" data-pn></div><div class="h"><b data-pn></b><span style="opacity:.85">Aberto agora</span></div><div class="c"><i></i><span><b>Prato da casa</b>R$ 42,00</span><em>Adicionar</em></div></div>`;
+  const prev=box.querySelector('.pal-prev');
+  const pinta=()=>{Paleta.aplicar(pal,prev);box.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-pressed',igual(Paleta.PALETAS[+b.dataset.pal])));
+    box.querySelectorAll('[data-cor]').forEach(i=>{i.value=pal[i.dataset.cor];box.querySelector(`[data-hex="${i.dataset.cor}"]`).textContent=pal[i.dataset.cor].toUpperCase();});
+    box.querySelectorAll('[data-pn]').forEach(e=>e.textContent=nomeFn()||'Seu restaurante');};
+  box.onclick=e=>{const b=e.target.closest('[data-pal]');if(b){const x=Paleta.PALETAS[+b.dataset.pal];CAMPOS.forEach(([c])=>pal[c]=x[c]);pinta();aoMudar&&aoMudar(pal);}
+    if(e.target.closest('[data-pers]'))box.querySelector('.pal-custom').classList.toggle('hide');};
+  box.oninput=e=>{const c=e.target.dataset.cor;if(!c)return;pal[c]=e.target.value;pinta();aoMudar&&aoMudar(pal);};
+  pinta();
+  return{valor:()=>({...pal}),nome:pinta};
+}
+
 /* ---------- login ---------- */
 let criando=true;let provedores=null;
 fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(d=>provedores=d.external||{}).catch(()=>{});
@@ -313,11 +350,14 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const m=$('#
     iniciar();});
 });
 const slugify=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||'seu-restaurante';
-$('#nNome').oninput=()=>{$('#nLink').textContent=SITE.replace(/^https?:\/\//,'')+'?r='+slugify($('#nNome').value);};$('#nNome').oninput();
+let palNovo=null;
+$('#nNome').oninput=()=>{$('#nLink').textContent=SITE.replace(/^https?:\/\//,'')+'?r='+slugify($('#nNome').value);palNovo?.nome();};
+palNovo=seletorPaleta($('#nPaleta'),Paleta.PALETAS[0],()=>$('#nNome').value.trim());$('#nNome').oninput();
 $('#fNovo').addEventListener('submit',async e=>{e.preventDefault();const m=$('#nMsg');m.className='msg hide';const nome=$('#nNome').value.trim();
   if(nome.length<2){m.textContent='Digite o nome do restaurante.';m.classList.remove('hide');return;}
   await ocupado($('#nBtn'),async()=>{const{data,error}=await sb.rpc('criar_restaurante',{p_nome:nome,p_whatsapp:$('#nWpp').value});
     if(error){m.textContent=error.message;m.classList.remove('hide');return;}
+    const c=palNovo.valor();await sb.from('restaurantes').update({cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto}).eq('id',data[0].id);
     await carregaTudo(data[0].id);tela('app');mostraAba('restaurante');toast('Pronto! Seu cardápio já está no ar. Agora coloque a capa, o logo e os pratos.');});});
 $('#aSair').onclick=$('#semSair').onclick=async()=>{await sb.auth.signOut();location.reload();};
 
@@ -344,7 +384,7 @@ function mostraAba(a){aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b
   ({restaurante:rRender,cardapios:cRender,pratos:pRender})[a]();window.scrollTo(0,0);}
 
 /* ---------- RESTAURANTE ---------- */
-const campos={rNome:'nome',rDesc:'descricao',rHorario:'horario',rEnd:'endereco',rWpp:'whatsapp',rInsta:'instagram',rPag:'pagamento',rTaxa:'taxa_servico',rAviso:'aviso_rodape',rCor:'cor_destaque'};
+const campos={rNome:'nome',rDesc:'descricao',rHorario:'horario',rEnd:'endereco',rWpp:'whatsapp',rInsta:'instagram',rPag:'pagamento',rTaxa:'taxa_servico',rAviso:'aviso_rodape'};
 function rPrev(){const b=$('#pBanner');b.style.backgroundImage=R.banner_url?`url("${R.banner_url.replace(/["\\]/g,'')}")`:'';
   $('#pNome').textContent=$('#rNome').value||'Nome do restaurante';$('#pDesc').textContent=$('#rDesc').value;
   $('#pLogo').innerHTML=R.logo_url?`<img src="${esc(R.logo_url)}" alt="Logo">`:'Sem logo';
@@ -353,12 +393,14 @@ function rPrev(){const b=$('#pBanner');b.style.backgroundImage=R.banner_url?`url
 function linkRender(){const u=SITE+'?r='+encodeURIComponent(R.slug);$('#lkUrl').href=u;$('#lkUrl').textContent=u.replace(/^https?:\/\//,'');
   const q=$('#lkQr');if(q.dataset.u!==u){q.innerHTML='';q.dataset.u=u;try{new QRCode(q,{text:u,width:112,height:112,correctLevel:QRCode.CorrectLevel.M});}catch(e){q.classList.add('hide');}}}
 $('#lkCopiar').onclick=async()=>{try{await navigator.clipboard.writeText($('#lkUrl').href);toast('Link copiado');}catch(e){toast('Não deu para copiar — segure o link para copiar',true);}};
-function rRender(){linkRender();for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
-['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',rPrev));
+let palRest=null;
+function rRender(){linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim());for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
+['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',()=>{rPrev();palRest?.nome();}));
 $('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
 $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
   const d={};for(const[id,k]of Object.entries(campos))d[k]=$('#'+id).value.trim();
   if(!d.nome){toast('O nome do restaurante não pode ficar vazio',true);return;}
+  const c=palRest.valor();Object.assign(d,{cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto});
   d.taxa_servico=Math.max(0,Math.min(30,parseFloat(d.taxa_servico)||0));d.whatsapp=d.whatsapp.replace(/\D/g,'');
   if(d.whatsapp&&d.whatsapp.length<=11)d.whatsapp='55'+d.whatsapp;d.instagram=d.instagram.replace(/^@/,'');
   const{data,error}=await sb.from('restaurantes').update(d).eq('id',R.id).select().single();if(error)return falhou(error);
