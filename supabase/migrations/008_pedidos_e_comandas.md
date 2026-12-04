@@ -20,3 +20,10 @@ Aplicada no projeto Supabase `cardapio3d` em 04/12/2026.
 - `restaurantes.modalidade`: `salao` | `delivery` | `ambos` (padrão `ambos`).
 - `criar_restaurante(nome, whatsapp, modalidade)` — escolhida no primeiro acesso.
 - `fazer_pedido` recusa pedido de mesa em restaurante só delivery e entrega em restaurante só salão.
+
+## 011/012 — Delivery completo
+- `restaurantes.entrega_config` (jsonb): retirada, taxa fixa ou por bairro, bairros atendidos, pedido mínimo, grátis acima de, tempo mín/máx, formas de pagamento.
+- `pedidos`: número, modo (entrega/retirada), telefone, CEP, bairro, referência, pagamento, troco, observação, subtotal, taxa, total; status ganha `saiu` e `pronto`.
+- `public.fazer_entrega(slug, itens, dados)`: valida aberto, modalidade, retirada, nome, WhatsApp, pagamento aceito, mínimo, bairro atendido, troco ≥ total; calcula taxa e total no servidor.
+- `public.acompanhar_pedido(pedido)`: status e resumo do pedido para o cliente (até 24 h).
+- `fazer_pedido` passa a aceitar só pedidos de mesa.

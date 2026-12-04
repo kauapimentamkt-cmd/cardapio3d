@@ -126,6 +126,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .barra-baixo{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;gap:8px;z-index:6}
 .barra-baixo button{min-height:54px;border-radius:14px;box-shadow:0 8px 24px rgb(0 0 0/.22)}
 #cartbar{flex:1;display:flex;justify-content:space-between;align-items:center}
+#acompBtn{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:700;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}#acompBtn small{color:var(--ac);font-weight:700;font-size:14px}
 #mesaBtn{flex:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:700;padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.15}
 #mesaBtn small{font-weight:500;color:var(--mute);font-size:12px}
 #cartbar span{white-space:nowrap}
@@ -134,6 +135,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .barra-baixo.so-mesa #mesaBtn small{font-size:14px}
 </style>
 <div class="barra-baixo" id="barraBaixo">
+  <button class="hide" id="acompBtn" type="button"><span id="acompTx">Seu pedido</span><small id="acompSub"></small></button>
   <button class="hide" id="mesaBtn" type="button"><span id="mesaTx">Minha mesa</span><small id="mesaSub"></small></button>
   <button class="pri hide" id="cartbar" type="button"><span id="cartN"></span><span id="cartT"></span></button>
 </div>
@@ -175,6 +177,19 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .aviso-mesa{background:color-mix(in srgb,var(--ac) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-bottom:8px}
 .mp{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:8px}.mp .line:last-child{border-bottom:0}.mp.cancelado{opacity:.5;text-decoration:line-through}
 .mp-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:6px}.mp-st{font-weight:700;color:var(--ink)}
+.ck{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin-top:12px}.ck h3{font-size:16px;margin:12px 0 2px;display:flex;gap:8px;align-items:baseline}
+.opc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}.opc button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:56px;line-height:1.25}
+.opc button small{color:var(--mute);font-size:12px;font-weight:400;margin-top:2px}.opc button[aria-pressed=true]{border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--bg))}
+.opc.pg button{min-height:46px;justify-content:center;font-weight:600}
+.g2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.rm{min-height:32px;padding:0 10px;margin-left:6px}
+.etapas{list-style:none;padding:0;margin:0 0 6px}.etapas li{position:relative;padding:6px 0 6px 28px;color:var(--mute)}
+.etapas li::before{content:"";position:absolute;left:6px;top:11px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--bg);box-sizing:border-box}
+.etapas li:not(:last-child)::after{content:"";position:absolute;left:11px;top:23px;bottom:-11px;width:2px;background:var(--line)}
+.etapas li.ok{color:var(--ink)}.etapas li.ok::before{background:var(--ac);border-color:var(--ac)}.etapas li.ok::after{background:var(--ac)}
+.etapas li.agora{color:var(--ink);font-weight:700}.etapas li.agora::before{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent)}
+.wa{display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:14px;border-radius:12px;background:#25D366;color:#073b1c;font-weight:700;text-decoration:none}
+textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;resize:vertical}
 .ok-ped{text-align:center;padding:18px 4px 6px}.ok-ped h2{margin:10px 0 6px;font-size:26px}.ok-ped p{color:var(--mute);margin:0 0 18px}
 .ok-ic{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);display:grid;place-items:center;font-size:28px;font-weight:800;margin:0 auto}
 .msg{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font-size:14px}
@@ -357,7 +372,7 @@ function atualizaBarra(){
   const n=carrinho.reduce((s,c)=>s+c.qtd,0),t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
   $('#cartN').textContent=n+(n===1?' item':' itens');$('#cartT').textContent='Ver pedido · '+brl(t);
   $('#cartbar').classList.toggle('hide',!n||$('#v-menu').classList.contains('hide'));
-  mesaBarra();
+  mesaBarra();pedBarra();
 }
 $('#cartbar').addEventListener('click',abrirCarrinho);
 const rpc=(fn,body)=>fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||'Erro '+r.status);return d;});
@@ -404,38 +419,128 @@ async function pedirConta(){
   catch(e){if(b){b.disabled=false;b.textContent='Pedir a conta';}alert('Não deu para pedir a conta agora. Chame o garçom, por favor.');}
 }
 $('#mesaBtn').addEventListener('click',()=>{abrirMesa();mesaAtualiza();});
+$('#acompBtn').addEventListener('click',()=>acompanhar(pedAcomp));
+/* ===== Carrinho: mesa ou delivery ===== */
+const cfgE=()=>Object.assign({retirada:true,taxa_tipo:'fixa',taxa_fixa:0,bairros:[],minimo:0,gratis_acima:0,tempo_min:30,tempo_max:50,pagamentos:['pix','credito','debito','dinheiro']},restaurante.entrega_config||{});
+const PAGS={pix:'Pix',credito:'Cartão de crédito',debito:'Cartão de débito',dinheiro:'Dinheiro',vr:'Vale-refeição'};
+const aceitaMesa=()=>restaurante.modalidade!=='delivery',aceitaDel=()=>restaurante.modalidade!=='salao';
+let modoDel='entrega',cli={};
+try{cli=JSON.parse(localStorage.getItem('prato:cliente')||'{}')||{};}catch(e){cli={};}
+const salvaCli=()=>{try{localStorage.setItem('prato:cliente',JSON.stringify(cli));}catch(e){}};
+function taxaPara(bairro,sub){const c=cfgE();if(modoDel==='retirada')return 0;if(+c.gratis_acima>0&&sub>=+c.gratis_acima)return 0;
+  if(c.taxa_tipo==='bairro'){const b=(c.bairros||[]).find(x=>x.nome.trim().toLowerCase()===String(bairro||'').trim().toLowerCase());return b?+b.taxa:null;}return +c.taxa_fixa||0;}
 function abrirCarrinho(){
-  if(restaurante.modalidade==='delivery')tipoPedido='entrega';else if(restaurante.modalidade==='salao')tipoPedido='mesa';
-  const t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
-  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><h2 style="margin:4px 0 8px">Seu pedido</h2>
-    ${carrinho.map((c,k)=>`<div class="line"><div>${c.qtd}× ${esc(c.nome)}${c.obs?`<small>${esc(c.obs)}</small>`:''}</div><div style="white-space:nowrap">${brl(c.qtd*c.preco)} <button data-rm="${k}" aria-label="Remover">×</button></div></div>`).join('')}
-    <div class="line"><b>Total</b><b>${brl(t)}</b></div>
-    ${restaurante.modalidade==='ambos'||!restaurante.modalidade?`<div class="seg"><button data-tipo="mesa" aria-pressed="${tipoPedido==='mesa'}">Na mesa</button><button data-tipo="entrega" aria-pressed="${tipoPedido==='entrega'}">Entrega</button></div>`:`<p class="sample" style="margin:12px 0 0">${restaurante.modalidade==='delivery'?'Pedido para entrega':'Pedido para a sua mesa'}</p>`}
-    ${tipoPedido==='mesa'?`<label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">`:`<label for="nome">Nome</label><input id="nome" maxlength="80"><label for="end">Endereço</label><input id="end" maxlength="200">`}
-    <button class="pri" id="fin" style="width:100%;margin-top:16px">${tipoPedido==='mesa'?'Enviar pedido para a cozinha':'Finalizar pelo WhatsApp'}</button><p class="erro hide" id="finErr" role="alert"></p><div id="out"></div>`,true);
+  if(!aceitaMesa())tipoPedido='entrega';else if(!aceitaDel())tipoPedido='mesa';
+  const sub=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0),c=cfgE();
+  const lista=carrinho.map((x,k)=>`<div class="line"><div>${x.qtd}× ${esc(x.nome)}${x.obs?`<small>${esc(x.obs)}</small>`:''}</div><div style="white-space:nowrap">${brl(x.qtd*x.preco)} <button class="rm" data-rm="${k}" aria-label="Remover ${esc(x.nome)}">×</button></div></div>`).join('');
+  const seg=aceitaMesa()&&aceitaDel()?`<div class="seg"><button data-tipo="mesa" aria-pressed="${tipoPedido==='mesa'}">Na mesa</button><button data-tipo="entrega" aria-pressed="${tipoPedido==='entrega'}">Delivery</button></div>`:'';
+  let corpo;
+  if(tipoPedido==='mesa'){
+    corpo=`${lista}<div class="line"><b>Total</b><b>${brl(sub)}</b></div>${seg}
+      <label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">
+      <button class="pri" id="fin" style="width:100%;margin-top:16px">Enviar pedido para a cozinha</button><p class="erro hide" id="finErr" role="alert"></p>`;
+  }else{
+    if(!c.retirada)modoDel='entrega';
+    const pags=(c.pagamentos||[]).filter(p=>PAGS[p]);if(!pags.includes(cli.pagamento))cli.pagamento=pags[0]||'';
+    const bairros=c.taxa_tipo==='bairro'?(c.bairros||[]):[];
+    const abaixo=+c.minimo>0&&sub<+c.minimo;
+    corpo=`${seg}
+      ${restaurante.aberto?'':'<div class="aviso-mesa">O restaurante está fechado agora. Você pode montar o pedido, mas só dá para enviar quando ele abrir.</div>'}
+      <div class="ck"><h3>Como você quer receber?</h3>
+        <div class="opc">${['entrega','retirada'].filter(m=>m==='entrega'||c.retirada).map(m=>`<button type="button" data-modo="${m}" aria-pressed="${modoDel===m}"><b>${m==='entrega'?'Entrega':'Retirar no local'}</b><small>${m==='entrega'?`${c.tempo_min}–${c.tempo_max} min`:(restaurante.endereco?esc(restaurante.endereco):'No balcão do restaurante')}</small></button>`).join('')}</div></div>
+      <div class="ck"><h3>Seus dados</h3>
+        <label for="dNome">Nome</label><input id="dNome" autocomplete="name" maxlength="80" value="${esc(cli.nome||'')}">
+        <label for="dTel">WhatsApp</label><input id="dTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(24) 99999-9999" value="${esc(cli.telefone||'')}"></div>
+      ${modoDel==='entrega'?`<div class="ck"><h3>Endereço de entrega</h3>
+        <div class="g2c"><div><label for="dCep">CEP</label><input id="dCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" value="${esc(cli.cep||'')}"></div><p class="sample" id="cepSt" style="align-self:end;margin:0 0 12px"></p></div>
+        <label for="dRua">Rua</label><input id="dRua" autocomplete="address-line1" value="${esc(cli.rua||'')}">
+        <div class="g2c"><div><label for="dNum">Número</label><input id="dNum" inputmode="numeric" maxlength="10" value="${esc(cli.numero||'')}"></div><div><label for="dComp">Complemento</label><input id="dComp" maxlength="60" placeholder="Apto, bloco…" value="${esc(cli.complemento||'')}"></div></div>
+        <label for="dBairro">Bairro</label>${bairros.length?`<select id="dBairro"><option value="">Escolha o bairro</option>${bairros.map(b=>`<option ${b.nome===cli.bairro?'selected':''}>${esc(b.nome)}</option>`).join('')}</select>`:`<input id="dBairro" maxlength="60" value="${esc(cli.bairro||'')}">`}
+        <label for="dRef">Ponto de referência</label><input id="dRef" maxlength="140" placeholder="Opcional" value="${esc(cli.referencia||'')}"></div>`:''}
+      <div class="ck"><h3>Pagamento <span class="sample">na ${modoDel==='entrega'?'entrega':'retirada'}</span></h3>
+        <div class="opc pg">${pags.map(p=>`<button type="button" data-pag="${p}" aria-pressed="${cli.pagamento===p}">${PAGS[p]}</button>`).join('')}</div>
+        <div id="trocoBox" class="${cli.pagamento==='dinheiro'?'':'hide'}"><label for="dTroco">Troco para quanto?</label><input id="dTroco" type="number" min="0" step="1" inputmode="decimal" placeholder="Deixe vazio se não precisar"></div></div>
+      <div class="ck"><h3>Seu pedido</h3>${lista}
+        <label for="dObs">Observações para o restaurante</label><textarea id="dObs" rows="2" maxlength="280" placeholder="Ex.: sem cebola, tocar o interfone"></textarea>
+        <div class="line"><span>Subtotal</span><span>${brl(sub)}</span></div>
+        <div class="line"><span>${modoDel==='entrega'?'Taxa de entrega':'Retirada'}</span><span id="rTaxa"></span></div>
+        <div class="line" style="border:0"><b>Total</b><b id="rTot"></b></div>
+        ${+c.gratis_acima>0&&modoDel==='entrega'?`<p class="sample" id="rGratis"></p>`:''}
+        ${abaixo?`<p class="erro">Pedido mínimo de ${brl(+c.minimo)}. Faltam ${brl(+c.minimo-sub)}.</p>`:''}</div>
+      <button class="pri" id="fin" style="width:100%;margin-top:12px" ${abaixo||!restaurante.aberto?'disabled':''}>Enviar pedido</button><p class="erro hide" id="finErr" role="alert"></p>`;
+  }
+  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><h2 style="margin:4px 0 8px">${tipoPedido==='mesa'?'Seu pedido':'Finalizar pedido'}</h2>${corpo}`,true);
+  const resumo=()=>{if(tipoPedido!=='entrega')return;const b=$('#dBairro')?.value||'';const t=taxaPara(b,sub);
+    $('#rTaxa').textContent=modoDel==='retirada'?'Grátis':t===null?(b?'Não entregamos nesse bairro':'Escolha o bairro'):t===0?'Grátis':brl(t);
+    $('#rTot').textContent=brl(sub+(t||0));const g=$('#rGratis');if(g)g.textContent=sub>=+c.gratis_acima?'Entrega grátis neste pedido.':`Entrega grátis a partir de ${brl(+c.gratis_acima)}.`;};
+  resumo();
   $('#panel').onclick=e=>{
-    const rm=e.target.closest('[data-rm]');if(rm){carrinho.splice(+rm.dataset.rm,1);atualizaBarra();carrinho.length?abrirCarrinho():fecharSheet();return;}
-    const tp=e.target.closest('[data-tipo]');if(tp){tipoPedido=tp.dataset.tipo;abrirCarrinho();}};
+    const rm=e.target.closest('[data-rm]');if(rm){guardaForm();carrinho.splice(+rm.dataset.rm,1);atualizaBarra();carrinho.length?abrirCarrinho():fecharSheet();return;}
+    const tp=e.target.closest('[data-tipo]');if(tp){guardaForm();tipoPedido=tp.dataset.tipo;abrirCarrinho();return;}
+    const md=e.target.closest('[data-modo]');if(md){guardaForm();modoDel=md.dataset.modo;abrirCarrinho();return;}
+    const pg=e.target.closest('[data-pag]');if(pg){cli.pagamento=pg.dataset.pag;document.querySelectorAll('[data-pag]').forEach(x=>x.setAttribute('aria-pressed',x===pg));$('#trocoBox').classList.toggle('hide',cli.pagamento!=='dinheiro');}};
+  $('#dBairro')?.addEventListener('change',resumo);$('#dBairro')?.addEventListener('input',resumo);
+  const cep=$('#dCep');if(cep)cep.addEventListener('input',async()=>{const d=cep.value.replace(/\D/g,'');cep.value=d.length>5?d.slice(0,5)+'-'+d.slice(5,8):d;if(d.length!==8)return;
+    $('#cepSt').textContent='Buscando endereço…';
+    try{const r=await fetch(`https://viacep.com.br/ws/${d}/json/`).then(x=>x.json());if(r.erro)throw 0;
+      if(r.logradouro)$('#dRua').value=r.logradouro;const bb=$('#dBairro');
+      if(r.bairro){if(bb.tagName==='SELECT'){const o=[...bb.options].find(o=>o.value.toLowerCase()===r.bairro.toLowerCase());if(o)bb.value=o.value;}else bb.value=r.bairro;}
+      cli.cidade=r.localidade?`${r.localidade}/${r.uf}`:'';$('#cepSt').textContent=cli.cidade;resumo();$('#dNum').focus();}
+    catch(err){$('#cepSt').textContent='CEP não encontrado. Preencha o endereço.';}});
+  function guardaForm(){const v=id=>{const e=$('#'+id);return e?e.value.trim():undefined;};
+    Object.assign(cli,{nome:v('dNome')??cli.nome,telefone:v('dTel')??cli.telefone,cep:v('dCep')??cli.cep,rua:v('dRua')??cli.rua,numero:v('dNum')??cli.numero,complemento:v('dComp')??cli.complemento,bairro:v('dBairro')??cli.bairro,referencia:v('dRef')??cli.referencia});}
   $('#fin').onclick=async()=>{
-    const err=$('#finErr');err.classList.add('hide');const itensP=carrinho.map(c=>({item_id:c.item_id,qtd:c.qtd,obs:c.obs}));
+    const err=$('#finErr'),bt=$('#fin');err.classList.add('hide');const itensP=carrinho.map(x=>({item_id:x.item_id,qtd:x.qtd,obs:x.obs}));
+    const falha=t=>{err.textContent=t;err.classList.remove('hide');};
     if(tipoPedido==='mesa'){
-      const mesa=$('#mesa').value.trim();if(!mesa){err.textContent='Informe o número da mesa.';err.classList.remove('hide');$('#mesa').focus();return;}
-      $('#fin').disabled=true;$('#fin').textContent='Enviando…';
+      const mesa=$('#mesa').value.trim();if(!mesa){falha('Informe o número da mesa.');$('#mesa').focus();return;}
+      bt.disabled=true;bt.textContent='Enviando…';
       let resp;try{resp=await rpc('fazer_pedido',{p_slug:restaurante.slug,p_tipo:'mesa',p_itens:itensP,p_mesa:mesa});}
-      catch(e){$('#fin').disabled=false;$('#fin').textContent='Enviar pedido para a cozinha';err.textContent=/indispon/.test(e.message)?'Algum item ficou indisponível agora. Revise o pedido.':'Não conseguimos enviar. Tente de novo ou chame o garçom.';err.classList.remove('hide');return;}
+      catch(e){bt.disabled=false;bt.textContent='Enviar pedido para a cozinha';falha(/indispon/.test(e.message)?'Algum item ficou indisponível agora. Revise o pedido.':'Não conseguimos enviar. Tente de novo ou chame o garçom.');return;}
       mesaAtual=mesa;guarda.set('mesa',mesa);if(resp?.comanda){comanda=resp.comanda;guarda.set('comanda',comanda);}
       carrinho=[];atualizaBarra();mesaAtualiza();
       abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Já chegou na cozinha da <b>Mesa ${esc(mesa)}</b>. Acompanhe tudo em <b>Minha mesa</b>, peça mais quando quiser e peça a conta por lá.</p>
         <button class="pri" data-close style="width:100%">Continuar no cardápio</button><button id="okMesa" style="width:100%;margin-top:8px">Ver minha mesa</button></div>`,true);
       $('#okMesa').onclick=()=>abrirMesa();return;
     }
-    const nome=$('#nome').value.trim(),end=$('#end').value.trim();
-    if(!nome||!end){err.textContent='Informe seu nome e endereço.';err.classList.remove('hide');return;}
-    rpc('fazer_pedido',{p_slug:restaurante.slug,p_tipo:'entrega',p_itens:itensP,p_nome:nome,p_endereco:end}).catch(()=>{});
-    const msg=`Pedido · ${restaurante.nome}\n\n${carrinho.map(c=>`${c.qtd}x ${c.nome} — ${brl(c.qtd*c.preco)}${c.obs?`\n   obs: ${c.obs}`:''}`).join('\n')}\n\nTotal: ${brl(t)}\nNome: ${nome}\nEndereço: ${end}`;
-    $('#out').innerHTML=`<p class="sample">Mensagem que vai pro WhatsApp do restaurante:</p><div class="msg"></div><p><a href="https://wa.me/${esc((restaurante.whatsapp||'').replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>`;
-    $('#out .msg').textContent=msg;};
+    guardaForm();salvaCli();
+    const tel=String(cli.telefone||'').replace(/\D/g,'');
+    if(!cli.nome)return falha('Informe seu nome.');if(tel.length<10)return falha('Informe seu WhatsApp com DDD.');
+    if(modoDel==='entrega'){if(!cli.rua||!cli.numero)return falha('Informe a rua e o número.');if(!cli.bairro)return falha('Informe o bairro.');if(taxaPara(cli.bairro,sub)===null)return falha('Ainda não entregamos nesse bairro.');}
+    if(!cli.pagamento)return falha('Escolha a forma de pagamento.');
+    bt.disabled=true;bt.textContent='Enviando…';
+    try{const r=await rpc('fazer_entrega',{p_slug:restaurante.slug,p_itens:itensP,p_dados:{modo:modoDel,nome:cli.nome,telefone:tel,cep:cli.cep,rua:cli.rua,numero:cli.numero,complemento:cli.complemento,bairro:cli.bairro,cidade:cli.cidade||'',referencia:cli.referencia,pagamento:cli.pagamento,troco_para:$('#dTroco')?.value||'',observacao:$('#dObs').value.trim()}});
+      guardaPedido(r.pedido);carrinho=[];atualizaBarra();acompanhar(r.pedido,true);}
+    catch(e){bt.disabled=false;bt.textContent='Enviar pedido';const m=e.message||'';
+      falha(/mínimo/.test(m)?'O pedido não atingiu o valor mínimo.':/bairro/.test(m)?'Ainda não entregamos nesse bairro.':/troco/.test(m)?'O troco precisa ser maior que o total.':/fechado/.test(m)?'O restaurante está fechado agora.':/indispon/.test(m)?'Algum item ficou indisponível. Revise o pedido.':'Não conseguimos enviar agora. Tente de novo em instantes.');}
+  };
 }
+/* ===== Acompanhar pedido de delivery ===== */
+let pedAcomp='';try{const x=JSON.parse(localStorage.getItem('prato:ped:'+(new URLSearchParams(location.search).get('r')||'exemplo'))||'null');if(x&&Date.now()-x.t<864e5)pedAcomp=x.id;}catch(e){}
+function guardaPedido(id){pedAcomp=id;try{localStorage.setItem('prato:ped:'+restaurante.slug,JSON.stringify({id,t:Date.now()}));}catch(e){}}
+const ETAPAS={entrega:[['novo','Recebido'],['preparo','Em preparo'],['saiu','Saiu para entrega'],['entregue','Entregue']],retirada:[['novo','Recebido'],['preparo','Em preparo'],['pronto','Pronto para retirar'],['entregue','Retirado']]};
+let infoPed=null;
+async function acompanhar(id,novo){
+  try{infoPed=await rpc('acompanhar_pedido',{p_pedido:id});}catch(e){infoPed=null;}
+  if(!infoPed){pedAcomp='';return pedBarra();}
+  pedBarra();if(novo===false)return;
+  const d=infoPed,et=ETAPAS[d.modo]||ETAPAS.entrega,idx=d.status==='cancelado'?-1:et.findIndex(x=>x[0]===d.status);
+  const prev=new Date(new Date(d.criado_em).getTime()+(d.tempo_max||50)*6e4).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const msg=`Olá! Sobre o meu pedido nº ${d.numero} no ${d.restaurante}.`;
+  abrirSheet(`<div id="acompSheet"><div class="x"><button data-close>Fechar</button></div>
+    ${novo?'<div class="ok-ped" style="padding:0 0 6px"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2></div>':''}
+    <h2 style="margin:4px 0 2px">Pedido nº ${d.numero}</h2>
+    <p class="sample" style="margin:0 0 12px">${d.status==='cancelado'?'Este pedido foi cancelado pelo restaurante.':d.status==='entregue'?'Pedido concluído. Bom apetite!':`Previsão: até ${prev} · ${d.modo==='entrega'?'entrega':'retirada'}`}</p>
+    ${d.status!=='cancelado'?`<ol class="etapas">${et.map((e,k)=>`<li class="${k<idx?'ok':k===idx?'agora':''}">${e[1]}</li>`).join('')}</ol>`:''}
+    ${d.modo==='entrega'?`<div class="ck"><h3>Entrega em</h3><p style="margin:0">${esc(d.endereco)}</p></div>`:`<div class="ck"><h3>Retirar em</h3><p style="margin:0">${esc(d.endereco_restaurante||d.restaurante)}</p></div>`}
+    <div class="ck"><h3>Itens</h3>${d.itens.map(i=>`<div class="line"><div>${i.qtd}× ${esc(i.nome)}</div><div>${brl(i.qtd*i.preco)}</div></div>`).join('')}
+      <div class="line"><span>Subtotal</span><span>${brl(+d.subtotal)}</span></div><div class="line"><span>Taxa de entrega</span><span>${+d.taxa?brl(+d.taxa):'Grátis'}</span></div>
+      <div class="line" style="border:0"><b>Total</b><b>${brl(+d.total)}</b></div>
+      <p class="sample" style="margin:0">Pagamento: ${PAGS[d.pagamento]||esc(d.pagamento)}${d.troco_para?` · troco para ${brl(+d.troco_para)}`:''}</p></div>
+    ${d.whatsapp?`<a class="wa" href="https://wa.me/${esc(String(d.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Falar com o restaurante no WhatsApp</a>`:''}</div>`,true);
+}
+function pedBarra(){const b=$('#acompBtn');if(!b)return;const on=!!infoPed&&!['entregue','cancelado'].includes(infoPed.status)&&!$('#v-menu').classList.contains('hide');
+  b.classList.toggle('hide',!on);if(on){const et=(ETAPAS[infoPed.modo]||ETAPAS.entrega).find(x=>x[0]===infoPed.status);$('#acompTx').textContent='Pedido nº '+infoPed.numero;$('#acompSub').textContent=et?et[1]:'';}}
 function abrirSheet(h,sm){$('#panel').innerHTML=h;$('#panel').className='panel'+(sm?' sm':'');$('#panel').onclick=null;$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';}
 function fecharSheet(){if(/^#prato-/.test(location.hash))history.replaceState(null,'','#menu');$('#sheet').classList.add('hide');$('#panel').innerHTML='';document.body.style.overflow='';}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))fecharSheet();});
@@ -444,7 +549,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 const rota=()=>{const h=location.hash;const m=h.match(/^#prato-([0-9a-f-]{8,})$/);const it=m&&itens.find(i=>i.id===m[1]);if(it&&it.disponivel&&$('#sheet').classList.contains('hide'))abrirItem(it);};
 window.addEventListener('hashchange',rota);
 $('#secs').innerHTML='<p class="empty">Carregando cardápio…</p>';
-carregar().then(()=>{if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();timerMesa=setInterval(()=>{if(comanda&&!document.hidden)mesaAtualiza();},20000);}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
+carregar().then(()=>{if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();if(pedAcomp)acompanhar(pedAcomp,false);timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},20000);}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
 }
 </script>
 </body>
