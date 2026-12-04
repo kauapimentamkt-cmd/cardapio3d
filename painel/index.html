@@ -443,6 +443,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .est-m{position:fixed;inset:0;background:rgb(12 10 9/.6);z-index:65;display:grid;place-items:center;padding:16px}
 .est-box{background:#fff;border-radius:18px;padding:18px 20px;width:min(560px,100%);max-height:94vh;overflow:auto}
 .dicas{padding-left:20px;margin:6px 0 10px}.dicas li{margin:6px 0}
+.dica-vol{display:flex;justify-content:center;background:#faf9f7;border:1px solid var(--line);border-radius:14px;padding:8px;margin:4px 0 6px}.dica-vol svg{width:min(260px,100%);height:auto}
 .btn-arq{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer;margin-top:12px}
 .prog{height:8px;border-radius:99px;background:#f0eeea;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
 .giro-prev{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#efedea;cursor:grab;touch-action:none;user-select:none}
@@ -471,7 +472,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
   <label>360° e realidade aumentada</label>
   <div class="est">
     <div class="est-c"><div class="est-h"><b>Giro 360°</b><span class="est-st" id="eGiroSt"></span></div>
-      <p class="small mute">O cliente arrasta o dedo e o prato gira. Feito a partir de um vídeo curto.</p>
+      <p class="small mute">O cliente arrasta o dedo e o prato gira. Feito com um vídeo dando a volta no prato.</p>
       <div class="acoes"><button class="sm pri" id="eGiroCriar" type="button">Criar com um vídeo</button><button class="sm del" id="eGiroRm" type="button">Remover</button></div></div>
     <div class="est-c"><div class="est-h"><b>Ver na minha mesa</b><span class="est-st" id="e3dSt"></span></div>
       <p class="small mute">O cliente vê o prato em tamanho real na mesa dele, pela câmera do celular.</p>
@@ -546,10 +547,22 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 <div class="est-m hide" id="m360" role="dialog" aria-modal="true" aria-labelledby="m360t"><div class="est-box">
   <div class="cab" style="margin-bottom:6px"><h2 id="m360t">Criar giro 360°</h2><button type="button" data-estx>Fechar</button></div>
   <div id="m360a">
-    <ol class="dicas"><li><b>Prato no centro</b> de um prato giratório ou de uma bandeja que você consiga girar devagar.</li>
-      <li><b>Celular parado e deitado</b> (na horizontal), no ângulo em que o cliente veria o prato na mesa.</li>
-      <li><b>Grave uma volta completa</b>, devagar, de 8 a 15 segundos, com boa luz.</li></ol>
-    <p class="small mute">Sem prato giratório? Ande devagar em volta da mesa, mantendo o prato sempre no centro da tela.</p>
+    <div class="dica-vol">
+      <svg viewBox="0 0 220 170" role="img" aria-label="Vista de cima: o prato parado no centro e o celular dando uma volta completa em volta dele">
+        <ellipse cx="110" cy="85" rx="78" ry="62" fill="none" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="7 7"/>
+        <path d="M168 44 l9 -2 -3 9" fill="none" stroke="#d9480f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="110" cy="85" r="26" fill="#fff" stroke="#a8a29e" stroke-width="2"/><circle cx="110" cy="85" r="15" fill="#86a34a" opacity=".85"/>
+        <g transform="translate(110 147)"><rect x="-15" y="-9" width="30" height="18" rx="4" fill="#1c1917"/><circle cx="9" cy="0" r="3" fill="#57534e"/></g>
+        <path d="M110 136 L110 115" stroke="#1c1917" stroke-width="2" stroke-dasharray="3 4"/>
+        <text x="148" y="166" font-size="11" fill="#6f6a64" font-family="Inter,sans-serif">início e fim</text>
+        <text x="110" y="89" font-size="10" fill="#fff" font-family="Inter,sans-serif" text-anchor="middle" font-weight="700">prato</text>
+      </svg></div>
+    <ol class="dicas">
+      <li><b>O prato fica parado</b> na mesa, com boa luz e espaço para você dar a volta.</li>
+      <li><b>Segure o celular deitado</b> (na horizontal), com o prato <b>no centro da tela</b>, inclinado como alguém sentado à mesa olhando o prato.</li>
+      <li><b>Grave andando devagar em volta</b>, sempre na <b>mesma distância e altura</b>, até voltar exatamente ao ponto onde começou (15 a 30 segundos).</li>
+    </ol>
+    <p class="small mute">Dica: deixe um guardanapo ou talher marcando onde você começou. Se tiver um prato giratório, também funciona com o celular parado.</p>
     <label class="btn-arq" for="m360in">Gravar ou escolher vídeo</label><input type="file" id="m360in" accept="video/*" hidden>
   </div>
   <div id="m360b" class="hide"><p id="m360bTx" style="margin:0 0 8px">Lendo o vídeo…</p><div class="prog"><i id="m360bar"></i></div></div>
@@ -984,12 +997,12 @@ const m360=p=>['a','b','c'].forEach(k=>$('#m360'+k).classList.toggle('hide',k!==
 const barra=(x,tx)=>{$('#m360bar').style.width=Math.round(x*100)+'%';if(tx)$('#m360bTx').textContent=tx;};
 $('#eGiroCriar').onclick=()=>{v360=null;m360('a');$('#m360').classList.remove('hide');};
 $('#m360in').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(f.size>300*1024*1024){toast('Vídeo muito grande. Grave só uma volta (até 30 s).',true);return;}
+  if(f.size>300*1024*1024){toast('Vídeo muito grande. Grave só uma volta em volta do prato (até 30 segundos).',true);return;}
   m360('b');barra(0,'Lendo o vídeo…');
   try{const r=await Estudio3D.analisa(f,p=>barra(p,`Procurando onde a volta fecha… ${Math.round(p*100)}%`));
-    if(r.dur>90){toast('Vídeo longo demais. Grave só uma volta, de 8 a 15 segundos.',true);m360('a');return;}
+    if(r.dur>90){toast('Vídeo longo demais. Grave só uma volta em volta do prato (até 30 segundos).',true);m360('a');return;}
     v360={file:f,...r,fim:r.fimT};const sl=$('#m360fim');sl.max=r.dur.toFixed(2);sl.value=r.fimT.toFixed(2);
-    $('#m360auto').innerHTML=(r.achou?'✓ <b>Achamos o fim da volta sozinhos.</b> Arraste a prévia para conferir.':'<b>Não achamos o fim da volta com certeza.</b> Ajuste no controle abaixo.')+(r.razao<1?'<br><span style="color:#b45309">Vídeo em pé: grave com o celular deitado para o giro ocupar a tela toda.</span>':'');
+    $('#m360auto').innerHTML=(r.achou?'✓ <b>Achamos o fim da volta sozinhos.</b> Arraste a prévia para conferir.':'<b>Não achamos o fim da volta com certeza.</b> Ajuste no controle abaixo até o prato voltar à mesma posição do começo.')+(r.razao<1?'<br><span style="color:#b45309">Vídeo em pé: grave com o celular deitado para o giro ocupar a tela toda.</span>':'');
     m360('c');prev360();}
   catch(err){console.error(err);m360('a');toast(/curto/.test(err.message)?'Vídeo curto demais. Grave uma volta completa.':'Não consegui ler esse vídeo. Grave de novo pela câmera do celular (formato MP4 ou MOV).',true);}};
 let pf=0;
