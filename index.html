@@ -146,7 +146,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .panel{background:var(--bg);width:min(980px,100%);max-height:calc(100vh - 48px);overflow:auto;border-radius:18px;padding:20px}
 .panel.sm{width:min(560px,100%)}
 .dt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
-.x{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;margin:-4px 0 8px}
+.x{position:sticky;top:-20px;z-index:3;display:flex;justify-content:flex-end;margin:-20px -20px 8px;padding:12px 20px 10px;background:var(--bg);border-radius:18px 18px 0 0}
 #add{white-space:nowrap}
 model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(circle at 50% 40%,#f5f3f0,#d6d3d1);border-radius:14px;display:block;overflow:hidden}
 .no3d svg{width:100%;height:100%}
@@ -174,6 +174,10 @@ model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(
 .seg{display:flex;gap:8px;margin:12px 0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .erro{color:#b91c1c;font-size:14px;margin:8px 0 0}
+.cep-l{display:flex;gap:8px;align-items:stretch}.cep-l input{flex:1;min-width:0}
+.semcep{white-space:nowrap;font-size:13px;padding:0 12px;background:transparent;border:1px solid var(--line);border-radius:10px;color:inherit;cursor:pointer}
+.cep-st{font-size:12.5px;margin:6px 0 4px;color:var(--mute)}.cep-st.ok{color:inherit}.cep-st.av{color:#d97706}
+.sn{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px;font-weight:400;cursor:pointer}.sn input{width:auto;margin:0}
 .aviso-mesa{background:color-mix(in srgb,var(--ac) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-bottom:8px}
 .mp{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:8px}.mp .line:last-child{border-bottom:0}.mp.cancelado{opacity:.5;text-decoration:line-through}
 .mp-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:6px}.mp-st{font-weight:700;color:var(--ink)}
@@ -193,7 +197,7 @@ textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius
 .ok-ped{text-align:center;padding:18px 4px 6px}.ok-ped h2{margin:10px 0 6px;font-size:26px}.ok-ped p{color:var(--mute);margin:0 0 18px}
 .ok-ic{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);display:grid;place-items:center;font-size:28px;font-weight:800;margin:0 auto}
 .msg{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font-size:14px}
-@media(max-width:760px){.sheet{padding:0;align-items:flex-end}.panel,.panel.sm{border-radius:18px 18px 0 0;max-height:94vh;padding:16px}.dt{grid-template-columns:1fr;gap:8px}model-viewer,.no3d{height:42vh}}
+@media(max-width:760px){.sheet{padding:0;align-items:flex-end}.panel,.panel.sm{border-radius:18px 18px 0 0;max-height:94vh;padding:16px}.x{top:-16px;margin:-16px -16px 8px;padding:10px 16px 8px}.dt{grid-template-columns:1fr;gap:8px}model-viewer,.no3d{height:42vh}}
 </style>
 <div class="sheet hide" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 
@@ -452,9 +456,11 @@ function abrirCarrinho(){
         <label for="dNome">Nome</label><input id="dNome" autocomplete="name" maxlength="80" value="${esc(cli.nome||'')}">
         <label for="dTel">WhatsApp</label><input id="dTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(24) 99999-9999" value="${esc(cli.telefone||'')}"></div>
       ${modoDel==='entrega'?`<div class="ck"><h3>Endereço de entrega</h3>
-        <div class="g2c"><div><label for="dCep">CEP</label><input id="dCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" value="${esc(cli.cep||'')}"></div><p class="sample" id="cepSt" style="align-self:end;margin:0 0 12px"></p></div>
+        <label for="dCep">CEP <span class="sample">· opcional</span></label>
+        <div class="cep-l"><input id="dCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" value="${esc(cli.cep||'')}"><button type="button" class="semcep" id="semCep">Não sei meu CEP</button></div>
+        <p class="cep-st" id="cepSt" aria-live="polite">Digite o CEP e o endereço se preenche sozinho.</p>
         <label for="dRua">Rua</label><input id="dRua" autocomplete="address-line1" value="${esc(cli.rua||'')}">
-        <div class="g2c"><div><label for="dNum">Número</label><input id="dNum" inputmode="numeric" maxlength="10" value="${esc(cli.numero||'')}"></div><div><label for="dComp">Complemento</label><input id="dComp" maxlength="60" placeholder="Apto, bloco…" value="${esc(cli.complemento||'')}"></div></div>
+        <div class="g2c"><div><label for="dNum">Número</label><input id="dNum" maxlength="10" value="${esc(cli.numero||'')}"><label class="sn"><input type="checkbox" id="dSn" ${cli.numero==='S/N'?'checked':''}> Sem número</label></div><div><label for="dComp">Complemento</label><input id="dComp" maxlength="60" placeholder="Apto, bloco…" value="${esc(cli.complemento||'')}"></div></div>
         <label for="dBairro">Bairro</label>${bairros.length?`<select id="dBairro"><option value="">Escolha o bairro</option>${bairros.map(b=>`<option ${b.nome===cli.bairro?'selected':''}>${esc(b.nome)}</option>`).join('')}</select>`:`<input id="dBairro" maxlength="60" value="${esc(cli.bairro||'')}">`}
         <label for="dRef">Ponto de referência</label><input id="dRef" maxlength="140" placeholder="Opcional" value="${esc(cli.referencia||'')}"></div>`:''}
       <div class="ck"><h3>Pagamento <span class="sample">na ${modoDel==='entrega'?'entrega':'retirada'}</span></h3>
@@ -480,13 +486,30 @@ function abrirCarrinho(){
     const md=e.target.closest('[data-modo]');if(md){guardaForm();modoDel=md.dataset.modo;abrirCarrinho();return;}
     const pg=e.target.closest('[data-pag]');if(pg){cli.pagamento=pg.dataset.pag;document.querySelectorAll('[data-pag]').forEach(x=>x.setAttribute('aria-pressed',x===pg));$('#trocoBox').classList.toggle('hide',cli.pagamento!=='dinheiro');}};
   $('#dBairro')?.addEventListener('change',resumo);$('#dBairro')?.addEventListener('input',resumo);
-  const cep=$('#dCep');if(cep)cep.addEventListener('input',async()=>{const d=cep.value.replace(/\D/g,'');cep.value=d.length>5?d.slice(0,5)+'-'+d.slice(5,8):d;if(d.length!==8)return;
-    $('#cepSt').textContent='Buscando endereço…';
-    try{const r=await fetch(`https://viacep.com.br/ws/${d}/json/`).then(x=>x.json());if(r.erro)throw 0;
-      if(r.logradouro)$('#dRua').value=r.logradouro;const bb=$('#dBairro');
-      if(r.bairro){if(bb.tagName==='SELECT'){const o=[...bb.options].find(o=>o.value.toLowerCase()===r.bairro.toLowerCase());if(o)bb.value=o.value;}else bb.value=r.bairro;}
-      cli.cidade=r.localidade?`${r.localidade}/${r.uf}`:'';$('#cepSt').textContent=cli.cidade;resumo();$('#dNum').focus();}
-    catch(err){$('#cepSt').textContent='CEP não encontrado. Preencha o endereço.';}});
+  const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  const cepSt=(t,tipo)=>{const e=$('#cepSt');if(!e)return;e.textContent=t;e.className='cep-st'+(tipo?' '+tipo:'');};
+  async function buscaCep(d){const tenta=async(u,conv)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),5000);
+      try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;return conv(await r.json());}finally{clearTimeout(tm);}};
+    try{return await tenta(`https://viacep.com.br/ws/${d}/json/`,r=>{if(r.erro)throw 0;return{rua:r.logradouro,bairro:r.bairro,cidade:r.localidade,uf:r.uf};});}
+    catch(e){return await tenta(`https://brasilapi.com.br/api/cep/v1/${d}`,r=>({rua:r.street,bairro:r.neighborhood,cidade:r.city,uf:r.state}));}}
+  let cepUlt='';
+  const cep=$('#dCep');if(cep)cep.addEventListener('input',async()=>{const d=cep.value.replace(/\D/g,'').slice(0,8);cep.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;
+    if(d.length!==8){cepUlt='';cepSt(d?'Continue digitando o CEP…':'Digite o CEP e o endereço se preenche sozinho.');return;}
+    if(d===cepUlt)return;cepUlt=d;cepSt('Buscando endereço…');
+    let r;try{r=await buscaCep(d);}catch(err){if(cepUlt===d)cepSt('Não achamos esse CEP. Sem problema: preencha o endereço abaixo.','av');$('#dRua')?.focus();return;}
+    if(cepUlt!==d||!$('#dRua'))return;
+    cli.cidade=r.cidade?`${r.cidade}/${r.uf}`:'';
+    if(r.rua)$('#dRua').value=r.rua;
+    const bb=$('#dBairro');let msg=cli.cidade,tipo='ok';
+    if(r.bairro){if(bb.tagName==='SELECT'){const n=semAc(r.bairro),op=[...bb.options].filter(o=>o.value);
+        const o=op.find(o=>semAc(o.value)===n)||op.find(o=>semAc(o.value).includes(n)||n.includes(semAc(o.value)));
+        if(o){bb.value=o.value;msg=`${o.value} · ${cli.cidade}`;}else{msg=`O bairro ${r.bairro} não está na lista de entrega. Escolha o mais próximo ou fale com o restaurante.`;tipo='av';}}
+      else{bb.value=r.bairro;msg=`${r.bairro} · ${cli.cidade}`;}}
+    if(!r.rua){msg=`Esse CEP é geral de ${cli.cidade}. Preencha a rua${r.bairro?'':' e o bairro'}.`;tipo='av';$('#dRua').focus();}
+    else $('#dNum').focus();
+    cepSt(msg,tipo);resumo();});
+  $('#semCep')?.addEventListener('click',()=>{cep.value='';cepUlt='';cepSt('Tudo bem! Preencha a rua, o número e o bairro abaixo.','ok');$('#dRua').focus();});
+  const sn=$('#dSn');if(sn){const ap=()=>{const n=$('#dNum');if(sn.checked){n.value='S/N';n.readOnly=true;}else{if(n.value==='S/N')n.value='';n.readOnly=false;}};sn.addEventListener('change',()=>{ap();if(!sn.checked)$('#dNum').focus();});ap();}
   function guardaForm(){const v=id=>{const e=$('#'+id);return e?e.value.trim():undefined;};
     Object.assign(cli,{nome:v('dNome')??cli.nome,telefone:v('dTel')??cli.telefone,cep:v('dCep')??cli.cep,rua:v('dRua')??cli.rua,numero:v('dNum')??cli.numero,complemento:v('dComp')??cli.complemento,bairro:v('dBairro')??cli.bairro,referencia:v('dRef')??cli.referencia});}
   $('#fin').onclick=async()=>{
