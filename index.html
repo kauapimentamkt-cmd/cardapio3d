@@ -178,6 +178,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .semcep{white-space:nowrap;font-size:13px;padding:0 12px;background:transparent;border:1px solid var(--line);border-radius:10px;color:inherit;cursor:pointer}
 .cep-st{font-size:12.5px;margin:6px 0 4px;color:var(--mute)}.cep-st.ok{color:inherit}.cep-st.av{color:#d97706}
 .sn{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px;font-weight:400;cursor:pointer}.sn input{width:auto;margin:0}
+.pag-nota{margin:8px 0 0}.pag-nota:empty{display:none}
+.ck.pix{text-align:left}.pix-v{text-align:center;font-size:28px;font-weight:800;margin:2px 0 10px}
+.pix-qr{width:236px;height:236px;margin:0 auto 10px;background:#fff;border-radius:14px;padding:8px;display:grid;place-items:center}.pix-qr img,.pix-qr canvas{width:220px!important;height:220px!important}
+.pix-dados{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-top:12px;word-break:break-all}.pix-dados span{color:var(--mute)}
+.pix-pago{display:grid;gap:2px;border-color:#16a34a}.pix-pago b{color:#16a34a}
 .aviso-mesa{background:color-mix(in srgb,var(--ac) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-bottom:8px}
 .mp{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:8px}.mp .line:last-child{border-bottom:0}.mp.cancelado{opacity:.5;text-decoration:line-through}
 .mp-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:6px}.mp-st{font-weight:700;color:var(--ink)}
@@ -202,6 +207,7 @@ textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius
 <div class="sheet hide" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 
 <script src="paleta.js"></script>
+<script src="pix.js"></script>
 <script>if(!/github\.io$/.test(location.hostname))document.write('<script src="models/embutidos.js"><\/script>')</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <script>
@@ -463,8 +469,9 @@ function abrirCarrinho(){
         <div class="g2c"><div><label for="dNum">Número</label><input id="dNum" maxlength="10" value="${esc(cli.numero||'')}"><label class="sn"><input type="checkbox" id="dSn" ${cli.numero==='S/N'?'checked':''}> Sem número</label></div><div><label for="dComp">Complemento</label><input id="dComp" maxlength="60" placeholder="Apto, bloco…" value="${esc(cli.complemento||'')}"></div></div>
         <label for="dBairro">Bairro</label>${bairros.length?`<select id="dBairro"><option value="">Escolha o bairro</option>${bairros.map(b=>`<option ${b.nome===cli.bairro?'selected':''}>${esc(b.nome)}</option>`).join('')}</select>`:`<input id="dBairro" maxlength="60" value="${esc(cli.bairro||'')}">`}
         <label for="dRef">Ponto de referência</label><input id="dRef" maxlength="140" placeholder="Opcional" value="${esc(cli.referencia||'')}"></div>`:''}
-      <div class="ck"><h3>Pagamento <span class="sample">na ${modoDel==='entrega'?'entrega':'retirada'}</span></h3>
+      <div class="ck"><h3>Pagamento</h3>
         <div class="opc pg">${pags.map(p=>`<button type="button" data-pag="${p}" aria-pressed="${cli.pagamento===p}">${PAGS[p]}</button>`).join('')}</div>
+        <p class="sample pag-nota" id="pagNota"></p>
         <div id="trocoBox" class="${cli.pagamento==='dinheiro'?'':'hide'}"><label for="dTroco">Troco para quanto?</label><input id="dTroco" type="number" min="0" step="1" inputmode="decimal" placeholder="Deixe vazio se não precisar"></div></div>
       <div class="ck"><h3>Seu pedido</h3>${lista}
         <label for="dObs">Observações para o restaurante</label><textarea id="dObs" rows="2" maxlength="280" placeholder="Ex.: sem cebola, tocar o interfone"></textarea>
@@ -480,11 +487,14 @@ function abrirCarrinho(){
     $('#rTaxa').textContent=modoDel==='retirada'?'Grátis':t===null?(b?'Não entregamos nesse bairro':'Escolha o bairro'):t===0?'Grátis':brl(t);
     $('#rTot').textContent=brl(sub+(t||0));const g=$('#rGratis');if(g)g.textContent=sub>=+c.gratis_acima?'Entrega grátis neste pedido.':`Entrega grátis a partir de ${brl(+c.gratis_acima)}.`;};
   resumo();
+  const pixOn=!!c.pix?.chave,quando=modoDel==='entrega'?'na entrega':'na retirada';
+  const pagNota=()=>{const n=$('#pagNota');if(!n)return;n.textContent=cli.pagamento==='pix'?(pixOn?'Ao enviar o pedido, você recebe o QR code e o Pix copia e cola com o valor certinho.':`Pix pago ${quando}, na maquininha.`):cli.pagamento?`Pagamento ${quando}.`:'';};
+  pagNota();
   $('#panel').onclick=e=>{
     const rm=e.target.closest('[data-rm]');if(rm){guardaForm();carrinho.splice(+rm.dataset.rm,1);atualizaBarra();carrinho.length?abrirCarrinho():fecharSheet();return;}
     const tp=e.target.closest('[data-tipo]');if(tp){guardaForm();tipoPedido=tp.dataset.tipo;abrirCarrinho();return;}
     const md=e.target.closest('[data-modo]');if(md){guardaForm();modoDel=md.dataset.modo;abrirCarrinho();return;}
-    const pg=e.target.closest('[data-pag]');if(pg){cli.pagamento=pg.dataset.pag;document.querySelectorAll('[data-pag]').forEach(x=>x.setAttribute('aria-pressed',x===pg));$('#trocoBox').classList.toggle('hide',cli.pagamento!=='dinheiro');}};
+    const pg=e.target.closest('[data-pag]');if(pg){cli.pagamento=pg.dataset.pag;document.querySelectorAll('[data-pag]').forEach(x=>x.setAttribute('aria-pressed',x===pg));$('#trocoBox').classList.toggle('hide',cli.pagamento!=='dinheiro');pagNota();}};
   $('#dBairro')?.addEventListener('change',resumo);$('#dBairro')?.addEventListener('input',resumo);
   const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   const cepSt=(t,tipo)=>{const e=$('#cepSt');if(!e)return;e.textContent=t;e.className='cep-st'+(tipo?' '+tipo:'');};
@@ -551,7 +561,7 @@ async function acompanhar(id,novo){
   const prev=new Date(new Date(d.criado_em).getTime()+(d.tempo_max||50)*6e4).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const msg=`Olá! Sobre o meu pedido nº ${d.numero} no ${d.restaurante}.`;
   abrirSheet(`<div id="acompSheet"><div class="x"><button data-close>Fechar</button></div>
-    ${novo?'<div class="ok-ped" style="padding:0 0 6px"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2></div>':''}
+    ${novo?`<div class="ok-ped" style="padding:0 0 6px"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2>${d.pagamento==='pix'&&d.pix&&!d.pago_em?'<p style="margin:4px 0 0">Agora é só pagar o Pix abaixo.</p>':''}</div>`:''}
     <h2 style="margin:4px 0 2px">Pedido nº ${d.numero}</h2>
     <p class="sample" style="margin:0 0 12px">${d.status==='cancelado'?'Este pedido foi cancelado pelo restaurante.':d.status==='entregue'?'Pedido concluído. Bom apetite!':`Previsão: até ${prev} · ${d.modo==='entrega'?'entrega':'retirada'}`}</p>
     ${d.status!=='cancelado'?`<ol class="etapas">${et.map((e,k)=>`<li class="${k<idx?'ok':k===idx?'agora':''}">${e[1]}</li>`).join('')}</ol>`:''}
@@ -560,8 +570,23 @@ async function acompanhar(id,novo){
       <div class="line"><span>Subtotal</span><span>${brl(+d.subtotal)}</span></div><div class="line"><span>Taxa de entrega</span><span>${+d.taxa?brl(+d.taxa):'Grátis'}</span></div>
       <div class="line" style="border:0"><b>Total</b><b>${brl(+d.total)}</b></div>
       <p class="sample" style="margin:0">Pagamento: ${PAGS[d.pagamento]||esc(d.pagamento)}${d.troco_para?` · troco para ${brl(+d.troco_para)}`:''}</p></div>
+    ${blocoPix(d)}
     ${d.whatsapp?`<a class="wa" href="https://wa.me/${esc(String(d.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Falar com o restaurante no WhatsApp</a>`:''}</div>`,true);
+  pixLigar(d);
 }
+function blocoPix(d){if(d.pagamento!=='pix'||!d.pix||d.status==='cancelado')return '';
+  if(d.pago_em)return `<div class="ck pix-pago"><b>✓ Pix recebido</b><span class="sample">O restaurante confirmou o seu pagamento.</span></div>`;
+  return `<div class="ck pix"><h3>Pague com Pix</h3><div class="pix-v">${brl(+d.total)}</div>
+    <div class="pix-qr" id="pixQr" aria-label="QR code Pix"></div>
+    <p class="sample" style="text-align:center;margin:0 0 10px">Abra o app do seu banco, escolha <b>Pix › Ler QR code</b> ou use o código abaixo.</p>
+    <button type="button" class="pri" id="pixCopiar" style="width:100%">Copiar código Pix</button>
+    <div class="pix-dados"><span>Recebedor</span><b>${esc(d.pix.nome)}</b><span>Chave (${esc(Pix.TIPOS[d.pix.tipo]||'Pix')})</span><b>${esc(d.pix.chave)}</b></div>
+    <p class="sample" style="margin:10px 0 0">Depois de pagar, o restaurante confirma por aqui. Se quiser agilizar, mande o comprovante pelo WhatsApp.</p></div>`;}
+function pixLigar(d){const z=$('#pixQr');if(!z)return;const cod=Pix.codigo(d.pix,+d.total,'PED'+d.numero);
+  const desenha=()=>{try{z.innerHTML='';new QRCode(z,{text:cod,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}catch(e){z.remove();}};
+  if(window.QRCode)desenha();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=desenha;document.head.appendChild(sc);}
+  $('#pixCopiar').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(cod);}catch(x){const t=document.createElement('textarea');t.value=cod;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(y){}t.remove();}
+    b.textContent='✓ Código copiado! Cole no app do banco';setTimeout(()=>{b.textContent='Copiar código Pix';},3500);};}
 function pedBarra(){const b=$('#acompBtn');if(!b)return;const on=!!infoPed&&!['entregue','cancelado'].includes(infoPed.status)&&!$('#v-menu').classList.contains('hide');
   b.classList.toggle('hide',!on);if(on){const et=(ETAPAS[infoPed.modo]||ETAPAS.entrega).find(x=>x[0]===infoPed.status);$('#acompTx').textContent='Pedido nº '+infoPed.numero;$('#acompSub').textContent=et?et[1]:'';}}
 function abrirSheet(h,sm){$('#panel').innerHTML=h;$('#panel').className='panel'+(sm?' sm':'');$('#panel').onclick=null;$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';}

@@ -208,6 +208,10 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .link-box{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.lk{font-weight:600;color:var(--ac);overflow-wrap:anywhere}.qr{background:#fff;padding:8px;border:1px solid var(--line);border-radius:10px;line-height:0;flex:none}
 .seg2{display:flex;flex-wrap:wrap;gap:8px}.seg2 label{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:500;cursor:pointer}.seg2 label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.seg2 input{width:auto;min-height:0;accent-color:var(--ac)}
 .bairro{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:8px;margin-bottom:6px}
+.pix-box{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.pix-box h3{margin:0 0 4px;font-size:16px}
+.px-teste{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}#pxQr:not(:empty){width:100%;display:flex;gap:14px;align-items:center;flex-wrap:wrap}#pxQr img,#pxQr canvas{width:150px;height:150px}
+#pxQr code{font-size:11px;word-break:break-all;background:#f5f3f0;border-radius:8px;padding:8px;flex:1;min-width:200px}
+.chip.pix-ok{background:#dcfce7;color:#166534}.chip.pix-esp{background:#fef3c7;color:#92400e}
 .cor{display:flex;gap:10px;align-items:center}.cor input[type=color]{width:56px;padding:4px;flex:none}
 </style>
 <section id="t-restaurante">
@@ -261,6 +265,16 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <div class="full" id="eBairrosBox"><label>Bairros atendidos e taxa de cada um</label><p class="small mute" style="margin:0 0 8px">O cliente só consegue pedir para os bairros desta lista.</p>
         <div id="eBairros"></div><button type="button" class="sm" id="eAddBairro" style="margin-top:8px">+ Adicionar bairro</button></div>
       <div class="full"><label>Formas de pagamento aceitas na entrega</label><div class="chips" id="ePags"></div></div>
+    </div>
+    <div class="pix-box">
+      <h3>Pix do delivery</h3><p class="mute small" style="margin:0 0 10px">Com a chave cadastrada, quem escolher Pix recebe o <b>QR code</b> e o <b>Pix copia e cola</b> já com o valor do pedido, e você confirma o pagamento no painel. Sem chave, o Pix é cobrado na entrega, na maquininha.</p>
+      <div class="g2">
+        <div><label for="pxTipo">Tipo de chave</label><select id="pxTipo"><option value="">Sem chave (Pix na maquininha)</option><option value="cnpj">CNPJ</option><option value="cpf">CPF</option><option value="telefone">Celular</option><option value="email">E-mail</option><option value="aleatoria">Chave aleatória</option></select></div>
+        <div class="px-c"><label for="pxChave">Chave Pix</label><input id="pxChave" autocomplete="off" spellcheck="false"></div>
+        <div class="px-c"><label for="pxNome">Nome de quem recebe</label><input id="pxNome" maxlength="60" placeholder="Como aparece no banco"></div>
+        <div class="px-c"><label for="pxCidade">Cidade</label><input id="pxCidade" maxlength="40" placeholder="Ex.: Angra dos Reis"></div>
+      </div>
+      <div class="px-c px-teste"><button type="button" class="sm" id="pxTestar">Gerar QR de teste (R$ 1,00)</button><span class="small mute">Escaneie com o app do seu banco e confira se aparece o nome certo. Não precisa pagar.</span><div id="pxQr"></div></div>
     </div>
   </div>
   <div class="barra"><button class="pri" id="rSalvar">Salvar alterações</button></div>
@@ -509,6 +523,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../paleta.js"></script>
+<script src="../pix.js"></script>
 <script>
 {
 const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
@@ -732,7 +747,17 @@ function entRender(){const c=Object.assign({},ENT_PAD,R.entrega_config||{});
   $('#eTempoMin').value=c.tempo_min;$('#eTempoMax').value=c.tempo_max;$('#eMinimo').value=+c.minimo||'';$('#eGratis').value=+c.gratis_acima||'';$('#eRetirada').checked=!!c.retirada;
   document.querySelector(`input[name=eTaxaTipo][value=${c.taxa_tipo==='bairro'?'bairro':'fixa'}]`).checked=true;$('#eTaxaFixa').value=+c.taxa_fixa||'';
   $('#eBairros').innerHTML=(c.bairros||[]).map(bairroLinha).join('')||bairroLinha();
-  $('#ePags').innerHTML=Object.entries(PAGS).map(([k,v])=>`<label><input type="checkbox" name="ePag" value="${k}" ${c.pagamentos.includes(k)?'checked':''}>${v}</label>`).join('');entTipo();}
+  $('#ePags').innerHTML=Object.entries(PAGS).map(([k,v])=>`<label><input type="checkbox" name="ePag" value="${k}" ${c.pagamentos.includes(k)?'checked':''}>${v}</label>`).join('');entTipo();
+  const px=c.pix||{};$('#pxTipo').value=px.chave?(px.tipo||''):'';$('#pxChave').value=px.chave||'';$('#pxNome').value=px.nome||R.razao_social||R.nome||'';
+  $('#pxCidade').value=px.cidade||(/[·,-]\s*([^·,\/-]+)\s*\/\s*[A-Z]{2}\s*$/.exec(R.endereco||'')?.[1]||'').trim();$('#pxQr').innerHTML='';pxTipo();}
+const PXPH={cnpj:'00.000.000/0000-00',cpf:'000.000.000-00',telefone:'(24) 99999-9999',email:'pix@seurestaurante.com.br',aleatoria:'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'};
+function pxTipo(){const t=$('#pxTipo').value;document.querySelectorAll('.px-c').forEach(e=>e.classList.toggle('hide',!t));$('#pxChave').placeholder=PXPH[t]||'';$('#pxChave').inputMode=['cpf','cnpj','telefone'].includes(t)?'numeric':t==='email'?'email':'text';}
+$('#pxTipo').onchange=()=>{pxTipo();$('#pxQr').innerHTML='';if($('#pxTipo').value)$('#pxChave').focus();};
+function pxColeta(){const tipo=$('#pxTipo').value;if(!tipo)return{pix:null};const chave=$('#pxChave').value.trim(),erro=Pix.valida(tipo,chave);
+  if(erro)return{erro};const nome=$('#pxNome').value.trim(),cidade=$('#pxCidade').value.trim();if(!nome)return{erro:'Informe o nome de quem recebe o Pix.'};if(!cidade)return{erro:'Informe a cidade do Pix.'};
+  return{pix:{tipo,chave,nome,cidade}};}
+$('#pxTestar').onclick=()=>{const r=pxColeta();if(r.erro){toast(r.erro,true);return;}const cod=Pix.codigo(r.pix,1,'TESTE'),z=$('#pxQr');z.innerHTML='<div id="pxQrImg"></div><code></code>';z.querySelector('code').textContent=cod;
+  try{new QRCode($('#pxQrImg'),{text:cod,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});}catch(e){}};
 function entTipo(){const b=document.querySelector('input[name=eTaxaTipo]:checked')?.value==='bairro';$('#eFixaBox').classList.toggle('hide',b);$('#eBairrosBox').classList.toggle('hide',!b);}
 document.querySelectorAll('input[name=eTaxaTipo]').forEach(r=>r.onchange=entTipo);
 $('#eAddBairro').onclick=()=>{$('#eBairros').insertAdjacentHTML('beforeend',bairroLinha());$('#eBairros .bairro:last-child [data-bn]').focus();};
@@ -742,7 +767,7 @@ function entColeta(){const n=v=>Math.max(0,parseFloat(v)||0);
   const bairros=[...document.querySelectorAll('#eBairros .bairro')].map(l=>({nome:l.querySelector('[data-bn]').value.trim(),taxa:n(l.querySelector('[data-bt]').value)})).filter(b=>b.nome);
   let tmin=Math.round(n($('#eTempoMin').value))||30,tmax=Math.round(n($('#eTempoMax').value))||tmin+20;if(tmax<tmin)tmax=tmin;
   return{retirada:$('#eRetirada').checked,taxa_tipo:document.querySelector('input[name=eTaxaTipo]:checked').value,taxa_fixa:n($('#eTaxaFixa').value),bairros,
-    minimo:n($('#eMinimo').value),gratis_acima:n($('#eGratis').value),tempo_min:tmin,tempo_max:tmax,pagamentos:[...document.querySelectorAll('input[name=ePag]:checked')].map(x=>x.value)};}
+    minimo:n($('#eMinimo').value),gratis_acima:n($('#eGratis').value),tempo_min:tmin,tempo_max:tmax,pagamentos:[...document.querySelectorAll('input[name=ePag]:checked')].map(x=>x.value),pix:pxColeta().pix||null};}
 function rRender(){entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim());for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
 ['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',()=>{rPrev();palRest?.nome();}));
 $('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
@@ -750,7 +775,7 @@ $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
   const d={};for(const[id,k]of Object.entries(campos))d[k]=$('#'+id).value.trim();
   if(!d.nome){toast('O nome do restaurante não pode ficar vazio',true);return;}
   d.modalidade=document.querySelector('input[name=rMod]:checked')?.value||'ambos';
-  if(d.modalidade!=='salao'){const ec=entColeta();if(!ec.pagamentos.length){toast('Marque pelo menos uma forma de pagamento do delivery',true);return;}if(ec.taxa_tipo==='bairro'&&!ec.bairros.length){toast('Adicione pelo menos um bairro atendido',true);return;}d.entrega_config=ec;}
+  if(d.modalidade!=='salao'){const ec=entColeta();if(!ec.pagamentos.length){toast('Marque pelo menos uma forma de pagamento do delivery',true);return;}if(ec.taxa_tipo==='bairro'&&!ec.bairros.length){toast('Adicione pelo menos um bairro atendido',true);return;}const pr=pxColeta();if(pr.erro){toast('Pix: '+pr.erro,true);$('#pxChave').focus();return;}d.entrega_config=ec;}
   const c=palRest.valor();Object.assign(d,{cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto});
   d.cnpj=d.cnpj.replace(/\D/g,'').slice(0,14);if(d.cnpj&&d.cnpj.length!==14){toast('CNPJ precisa ter 14 números',true);return;}
   d.taxa_servico=Math.max(0,Math.min(30,parseFloat(d.taxa_servico)||0));d.whatsapp=d.whatsapp.replace(/\D/g,'');
@@ -912,14 +937,16 @@ async function pedCarrega(){
   $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);$('#bdgPedM').textContent=n+(n===1?' novo':' novos');$('#bdgPedM').classList.toggle('hide',!n);
   if(aba==='pedidos')pedRender(true);
 }
+const pixApp=x=>x.tipo==='entrega'&&x.pagamento==='pix'&&!!(R?.entrega_config?.pix?.chave||x.pago_em);
 function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${STP[x.status]}</span></div>
   ${x.tipo==='entrega'?`<div class="ent"><span class="modo ${x.modo||'entrega'}">${x.modo==='retirada'?'Retirada no local':'Entrega'}</span>
     <div><b>${esc(x.cliente_nome)}</b>${tel?` · <a href="https://wa.me/${tel.length<=11?'55'+tel:tel}" target="_blank" rel="noopener">${esc(fmtTel(tel))}</a>`:''}</div>
     ${x.endereco?`<div>${esc(x.endereco)}${x.referencia?`<br><span class="mute">Ref.: ${esc(x.referencia)}</span>`:''}</div>`:''}
-    ${x.pagamento?`<div class="pgto">${esc(PAGS[x.pagamento]||x.pagamento)}${x.troco_para?` · troco para ${brl(x.troco_para)} (levar ${brl(x.troco_para-(+x.total||0))})`:''}</div>`:''}
+    ${x.pagamento?`<div class="pgto">${esc(PAGS[x.pagamento]||x.pagamento)}${x.troco_para?` · troco para ${brl(x.troco_para)} (levar ${brl(x.troco_para-(+x.total||0))})`:''}${pixApp(x)?(x.pago_em?` <span class="chip pix-ok">Pix recebido</span>`:` <span class="chip pix-esp">Aguardando Pix</span>`):''}</div>`:''}
     ${x.observacao?`<div class="obs">“${esc(x.observacao)}”</div>`:''}</div>`:''}
   <ul>${its.map(i=>`<li><span>${i.qtd}× ${esc(i.nome)}${i.obs?`<small>${esc(i.obs)}</small>`:''}</span><span>${brl(i.qtd*i.preco_unit)}</span></li>`).join('')}</ul>
   ${x.tipo==='entrega'&&x.subtotal!=null?`<div class="tots"><span>Subtotal ${brl(x.subtotal)}</span><span>Entrega ${+x.taxa_entrega?brl(x.taxa_entrega):'grátis'}</span></div>`:''}
+  ${pixApp(x)&&!x.pago_em&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-pixok="${x.id}">✓ Confirmar Pix recebido</button></div>`:''}
   ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${BTN[px]}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button></div>`:''}</div>`;}
 function pedRender(soDados){
   if(!soDados)pedCarrega();
@@ -943,6 +970,9 @@ $('#t-pedidos').addEventListener('click',async e=>{const b=e.target.closest('but
     b.disabled=true;const{error}=await sb.from('pedidos').update({status:b.dataset.v}).eq('id',b.dataset.pst);if(error)return falhou(error);
     pedidos.find(x=>x.id===b.dataset.pst).status=b.dataset.v;pedCarrega();}
   if(b.dataset.imp)imprimeEntrega(pedidos.find(x=>x.id===b.dataset.imp));
+  if(b.dataset.pixok){if(!await confirma('Confirmar que o Pix deste pedido caiu na sua conta?'))return;b.disabled=true;const agora=new Date().toISOString();
+    const{error}=await sb.from('pedidos').update({pago_em:agora}).eq('id',b.dataset.pixok);if(error){b.disabled=false;return falhou(error);}
+    pedidos.find(x=>x.id===b.dataset.pixok).pago_em=agora;toast('Pix confirmado');pedRender(true);}
   if(b.dataset.fechar)abreConta(comandas.find(c=>c.id===b.dataset.fechar),false);
   if(b.dataset.reimp)abreConta(comandas.find(c=>c.id===b.dataset.reimp),true);
 });
@@ -1045,7 +1075,7 @@ async function imprimeEntrega(x){await prepLogo();const its=itensDe(x.id),q=new 
     ${x.observacao?`<div class="pp" style="text-align:left;margin-top:2mm">Obs.: ${esc(x.observacao)}</div>`:''}<hr>
     <div class="soma"><div class="ln"><span>Subtotal</span><span>${brl(x.subtotal??totalPed(x.id))}</span></div><div class="ln"><span>Entrega</span><span>${+x.taxa_entrega?brl(x.taxa_entrega):'Grátis'}</span></div></div>
     <div class="tot"><span>TOTAL</span><span>${brl(x.total??totalPed(x.id))}</span></div>
-    <div class="ln"><span>Pagamento</span><span><b>${esc(PAGS[x.pagamento]||x.pagamento||'')}</b></span></div>${x.troco_para?`<div class="ln"><span>Troco para</span><span>${brl(x.troco_para)}</span></div><div class="ln"><span>Levar de troco</span><span><b>${brl(x.troco_para-(+x.total||0))}</b></span></div>`:''}
+    <div class="ln"><span>Pagamento</span><span><b>${esc(PAGS[x.pagamento]||x.pagamento||'')}${pixApp(x)?(x.pago_em?' · PAGO':' · a confirmar'):''}</b></span></div>${x.troco_para?`<div class="ln"><span>Troco para</span><span>${brl(x.troco_para)}</span></div><div class="ln"><span>Levar de troco</span><span><b>${brl(x.troco_para-(+x.total||0))}</b></span></div>`:''}
     ${rodapeRecibo('Obrigado pelo pedido!')}</div>`;
   ajustaLogo(z);const st=document.createElement('style');st.id='pgsz';st.textContent='@page{size:80mm auto;margin:0}';$('#pgsz')?.remove();document.head.appendChild(st);
   const im=z.querySelector('img');const go=()=>setTimeout(()=>window.print(),60);if(im&&!im.complete){im.onload=im.onerror=go;}else go();}

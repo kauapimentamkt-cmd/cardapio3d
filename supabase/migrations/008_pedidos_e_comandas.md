@@ -27,3 +27,8 @@ Aplicada no projeto Supabase `cardapio3d` em 04/12/2026.
 - `public.fazer_entrega(slug, itens, dados)`: valida aberto, modalidade, retirada, nome, WhatsApp, pagamento aceito, mínimo, bairro atendido, troco ≥ total; calcula taxa e total no servidor.
 - `public.acompanhar_pedido(pedido)`: status e resumo do pedido para o cliente (até 24 h).
 - `fazer_pedido` passa a aceitar só pedidos de mesa.
+
+## 013_pix_delivery
+- `pedidos.pago_em` (timestamptz): quando o restaurante confirma que o Pix caiu.
+- `entrega_config.pix` = `{tipo, chave, nome, cidade}` — chave Pix pública do restaurante para o delivery.
+- `acompanhar_pedido` passa a devolver `pago_em` e `pix`; o cardápio gera o BR Code (QR + copia e cola) com o valor do pedido via `pix.js` (padrão EMV do Banco Central, CRC16 conferido com o exemplo oficial).
