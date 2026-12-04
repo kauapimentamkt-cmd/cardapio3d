@@ -442,6 +442,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .est-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.est-st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#f5f3f0;color:var(--mute);white-space:nowrap}.est-st.on{background:#dcfce7;color:#166534}
 .est-m{position:fixed;inset:0;background:rgb(12 10 9/.6);z-index:65;display:grid;place-items:center;padding:16px}
 .est-box{background:#fff;border-radius:18px;padding:18px 20px;width:min(560px,100%);max-height:94vh;overflow:auto}
+.passos{padding-left:22px;margin:4px 0 12px}.passos li{margin:7px 0}
 .dicas{padding-left:20px;margin:6px 0 10px}.dicas li{margin:6px 0}
 .dica-vol{display:flex;justify-content:center;background:#faf9f7;border:1px solid var(--line);border-radius:14px;padding:8px;margin:4px 0 6px}.dica-vol svg{width:min(260px,100%);height:auto}
 .btn-arq{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer;margin-top:12px}
@@ -475,8 +476,8 @@ h2.sec{font-size:18px;margin:26px 0 10px}
       <p class="small mute">O cliente arrasta o dedo e o prato gira. Feito com um vídeo dando a volta no prato.</p>
       <div class="acoes"><button class="sm pri" id="eGiroCriar" type="button">Criar com um vídeo</button><button class="sm del" id="eGiroRm" type="button">Remover</button></div></div>
     <div class="est-c"><div class="est-h"><b>Ver na minha mesa</b><span class="est-st" id="e3dSt"></span></div>
-      <p class="small mute">O cliente vê o prato em tamanho real na mesa dele, pela câmera do celular.</p>
-      <div class="acoes"><button class="sm pri" id="eRaCriar" type="button">Gerar pela foto</button><label class="sm botaoArq" for="e3d" title="Para modelos feitos em apps como Polycam ou Luma">Enviar .glb</label><input type="file" id="e3d" accept=".glb,model/gltf-binary" style="display:none"><button class="sm del" id="e3dRm" type="button">Remover</button></div></div>
+      <p class="small mute">O cliente vê o prato em 3D e em tamanho real na mesa dele, pela câmera do celular.</p>
+      <div class="acoes"><button class="sm pri" id="eScan" type="button">Escanear o prato</button><button class="sm" id="eRaCriar" type="button">Gerar pela foto</button><button class="sm del" id="e3dRm" type="button">Remover</button></div></div>
   </div>
   <div class="extra"><label class="sw"><input type="checkbox" id="eDisp"> Disponível hoje</label></div>
   <div class="barra"><button class="del" id="eExcluir">Excluir prato</button><button class="pri" id="eSalvar">Salvar prato</button></div>
@@ -572,6 +573,34 @@ h2.sec{font-size:18px;margin:26px 0 10px}
     <label for="m360fim">Onde a volta termina</label><input type="range" id="m360fim" min="0" max="10" step="0.05">
     <p class="small mute" style="margin:4px 0 0">Ajuste até o giro emendar sem "pulo" quando passa do fim para o começo.</p>
     <div class="barra" style="position:static;background:none;padding-top:12px"><label class="sm botaoArq" for="m360in">Outro vídeo</label><button class="pri" type="button" id="m360ok">Usar este 360°</button></div>
+  </div>
+</div></div>
+<div class="est-m hide" id="mScan" role="dialog" aria-modal="true" aria-labelledby="mScanT"><div class="est-box">
+  <div class="cab" style="margin-bottom:6px"><h2 id="mScanT">Escanear o prato em 3D</h2><button type="button" data-estx>Fechar</button></div>
+  <div id="mScanA">
+    <ol class="passos">
+      <li><b>Baixe grátis um app de escaneamento 3D</b> no celular: <b>KIRI Engine</b>, <b>Polycam</b> ou <b>Luma AI</b> (App Store ou Google Play).</li>
+      <li><b>Prato parado</b> numa mesa com boa luz, longe da parede. No app, escolha escanear por <b>vídeo ou fotos</b>.</li>
+      <li><b>Dê duas voltas devagar</b> em volta do prato: uma mais baixa e outra mais alta, sempre com o prato no centro da tela.</li>
+      <li>Quando o app terminar, <b>recorte só o prato</b> (tire a mesa em volta) e <b>exporte em GLB</b>.</li>
+      <li><b>Envie o arquivo aqui</b>. O Pratô deixa o prato em pé, apoiado na mesa e no tamanho certo.</li>
+    </ol>
+    <div class="dica-vol"><svg viewBox="0 0 220 150" role="img" aria-label="Duas voltas em volta do prato: uma baixa e uma alta">
+      <ellipse cx="110" cy="92" rx="88" ry="30" fill="none" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="7 7"/>
+      <ellipse cx="110" cy="58" rx="62" ry="20" fill="none" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="7 7" opacity=".6"/>
+      <ellipse cx="110" cy="92" rx="34" ry="11" fill="#fff" stroke="#a8a29e" stroke-width="2"/><ellipse cx="110" cy="88" rx="22" ry="8" fill="#86a34a" opacity=".85"/>
+      <text x="200" y="96" font-size="10" fill="#6f6a64" font-family="Inter,sans-serif" text-anchor="end">volta baixa</text>
+      <text x="176" y="44" font-size="10" fill="#6f6a64" font-family="Inter,sans-serif" text-anchor="end">volta alta</text></svg></div>
+    <label>Tamanho real do prato</label><div class="chips" id="mScanDiam"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="mScanCm" type="number" min="5" max="80" step="1" style="max-width:110px" aria-label="Diâmetro em centímetros"><span class="small mute">cm de largura (meça com uma régua ou fita)</span></div>
+    <label class="btn-arq" for="mScanIn">Enviar arquivo .glb</label><input type="file" id="mScanIn" accept=".glb,model/gltf-binary" hidden>
+  </div>
+  <div id="mScanB" class="hide"><p style="margin:0 0 8px" id="mScanBTx">Arrumando o modelo…</p><div class="prog"><i style="width:60%"></i></div></div>
+  <div id="mScanC" class="hide">
+    <div id="mScanPrev" class="ra-prev"></div>
+    <p class="small" id="mScanInfo" style="margin:8px 0 0"></p>
+    <div class="acoes" style="margin-top:10px"><button class="sm" type="button" id="mScanGira">↻ Girar de lado</button><button class="sm" type="button" id="mScanVira">⇅ Virar de cabeça para baixo</button><button class="sm" type="button" id="mScanAlt">Trocar o lado de cima</button></div>
+    <div class="barra" style="position:static;background:none;padding-top:12px"><label class="sm botaoArq" for="mScanIn">Outro arquivo</label><button class="pri" type="button" id="mScanOk">Usar no cardápio</button></div>
   </div>
 </div></div>
 <div class="est-m hide" id="mRa" role="dialog" aria-modal="true" aria-labelledby="mRat"><div class="est-box">
@@ -985,8 +1014,6 @@ function extrasRender(){
 const nossoStorage=u=>/\/storage\/v1\/object\/public\/midia\//.test(u||'');
 async function apagaPasta(pasta){const m=String(pasta||'').match(/\/storage\/v1\/object\/public\/midia\/(.+?)\/?$/);if(!m)return;const pre=decodeURIComponent(m[1]);
   const{data}=await sb.storage.from('midia').list(pre,{limit:400});if(data?.length)await sb.storage.from('midia').remove(data.map(f=>pre+'/'+f.name));}
-$('#e3d').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/\.glb$/i.test(f.name)){toast('Envie um arquivo .glb',true);return;}
-  $('#e3dSt').textContent='Enviando…';try{const u=await envia(f,'modelos');if(ed.modelo_3d)ed.removidas.push(ed.modelo_3d);ed.modelo_3d=u;ed.novasMidias.push(u);toast('Modelo pronto — clique em Salvar prato');}catch(err){falhou(err);}extrasRender();};
 $('#e3dRm').onclick=()=>{ed.removidas.push(ed.modelo_3d);ed.modelo_3d=null;extrasRender();};
 $('#eGiroRm').onclick=()=>{if(nossoStorage(ed.giro?.pasta))(ed.pastasRemovidas=ed.pastasRemovidas||[]).push(ed.giro.pasta);ed.giro=null;extrasRender();};
 document.querySelectorAll('[data-estx]').forEach(b=>b.onclick=()=>b.closest('.est-m').classList.add('hide'));
@@ -1024,8 +1051,33 @@ $('#m360ok').onclick=async()=>{if(!v360)return;const N=72;m360('b');
     $('#m360').classList.add('hide');extrasRender();toast('Giro 360° pronto — clique em Salvar prato');}
   catch(err){console.error(err);m360('c');falhou(err);}};
 
+/* ---- Escanear o prato (app do celular -> .glb) ---- */
+const DIAMS=[[12,'Copo/taça'],[15,'Tigela'],[20,'Sobremesa'],[27,'Prato raso'],[32,'Pizza média'],[35,'Pizza grande']];
+let sc=null;
+const mScan=p=>['A','B','C'].forEach(k=>$('#mScan'+k).classList.toggle('hide',k!==p));
+function scDiam(){$('#mScanDiam').innerHTML=DIAMS.map(([c,n])=>`<label><input type="radio" name="scD" value="${c}" ${+$('#mScanCm').value===c?'checked':''}>${n} · ${c} cm</label>`).join('');}
+$('#mScanDiam').addEventListener('change',e=>{if(e.target.name==='scD')$('#mScanCm').value=e.target.value;});$('#mScanCm').oninput=scDiam;
+$('#eScan').onclick=()=>{sc=null;$('#mScanCm').value=$('#mScanCm').value||27;scDiam();mScan('A');$('#mScan').classList.remove('hide');};
+async function scProcessa(){mScan('B');$('#mScanBTx').textContent='Arrumando o modelo…';
+  const cm=Math.max(5,Math.min(80,+$('#mScanCm').value||27));
+  try{const r=await Estudio3D.ajustaGLB(sc.ab,{cima:sc.cima,virar:sc.virar,giro:sc.giro,diametroCm:cm});sc.r=r;sc.cima=r.cima;
+    if(r.blob.size>15*1024*1024){mScan('A');toast('O arquivo ficou maior que 15 MB. No app, exporte em qualidade média ou baixa.',true);return;}
+    mScan('C');if(sc.url)URL.revokeObjectURL(sc.url);sc.url=URL.createObjectURL(r.blob);
+    $('#mScanInfo').innerHTML=`<b>${cm} cm de largura × ${r.altCm.toFixed(1)} cm de altura</b> · ${(r.blob.size/1048576).toFixed(1)} MB. Confira se o prato está em pé e apoiado; se não, use os botões abaixo.`+(r.compactado?'<br><span class="mute">Arquivo compactado pelo app: se a prévia não abrir, exporte sem compressão (Draco).</span>':'');
+    const ok=await carregaMV();$('#mScanPrev').innerHTML=ok?`<model-viewer src="${sc.url}" camera-controls auto-rotate camera-orbit="0deg 65deg auto" shadow-intensity="1" exposure="1.05" alt="Prévia do prato escaneado"></model-viewer>`:'<p class="mute">Prévia indisponível — o modelo foi ajustado normalmente.</p>';}
+  catch(err){console.error(err);mScan('A');toast(/naoglb/.test(err.message)?'Esse arquivo não é um .glb. No app, exporte no formato GLB.':'Não consegui ler esse modelo. Exporte de novo em GLB, sem compressão.',true);}}
+$('#mScanIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/\.glb$/i.test(f.name)){toast('Envie o arquivo .glb exportado pelo app',true);return;}
+  if(f.size>80*1024*1024){toast('Arquivo grande demais. No app, exporte em qualidade média.',true);return;}
+  sc={ab:await f.arrayBuffer(),cima:'auto',virar:false,giro:0};scProcessa();};
+$('#mScanGira').onclick=()=>{if(!sc)return;sc.giro=(sc.giro+1)%4;scProcessa();};
+$('#mScanVira').onclick=()=>{if(!sc)return;sc.virar=!sc.virar;scProcessa();};
+$('#mScanAlt').onclick=()=>{if(!sc)return;const o=['y','z','x'];sc.cima=o[(o.indexOf(sc.cima)+1)%3];sc.virar=false;scProcessa();};
+$('#mScanOk').onclick=e=>ocupado(e.target,async()=>{if(!sc?.r)return;
+  try{const u=await envia(new File([sc.r.blob],'prato.glb',{type:'model/gltf-binary'}),'modelos');if(ed.modelo_3d)ed.removidas.push(ed.modelo_3d);ed.modelo_3d=u;ed.novasMidias.push(u);
+    $('#mScan').classList.add('hide');extrasRender();toast('Prato em 3D pronto — clique em Salvar prato');}catch(err){falhou(err);}});
+
 /* ---- Ver na minha mesa pela foto ---- */
-const DIAMS=[[15,'Tigela'],[20,'Sobremesa'],[27,'Prato raso'],[32,'Pizza média'],[35,'Pizza grande']];
 let ra=null;
 function raFotos(){const fs=ed.fotos||[];$('#mRaFotos').innerHTML=fs.map((u,k)=>`<button type="button" data-raf="${k}" aria-pressed="${ra.src===u}"><img src="${esc(u)}" alt="Foto ${k+1}"></button>`).join('')+`<label for="mRaIn">+ Outra<br>foto</label><input type="file" id="mRaIn" accept="image/*" hidden>`;
   $('#mRaIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)raCarrega(URL.createObjectURL(f));};}

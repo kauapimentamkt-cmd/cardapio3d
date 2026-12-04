@@ -100,5 +100,61 @@
     const buf=new Uint8Array(await jpg.arrayBuffer());
     return glb({jpeg:buf,diametro:diametroCm/100,altura:alturaCm/100});
   }
-  window.Estudio3D={analisa,quadros,modeloDaFoto,webpOk};
+
+  /* ---------- ajustar um .glb escaneado (app do celular) ---------- */
+  function lerGLB(ab){const dv=new DataView(ab);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('naoglb');
+    let o=12,json=null,bin=null;while(o<ab.byteLength){const len=dv.getUint32(o,true),tipo=dv.getUint32(o+4,true);const ch=new Uint8Array(ab,o+8,len);
+      if(tipo===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(ch));else if(tipo===0x004E4942)bin=ch.slice();o+=8+len;}
+    if(!json)throw new Error('naoglb');return{json,bin:bin||new Uint8Array(0)};}
+  function escreverGLB(json,bin){let js=new TextEncoder().encode(JSON.stringify(json));const jp=(4-js.length%4)%4,J=new Uint8Array(js.length+jp);J.set(js);J.fill(0x20,js.length);
+    const bp=(4-bin.length%4)%4,B=new Uint8Array(bin.length+bp);B.set(bin);const tem=bin.length>0;
+    const total=12+8+J.length+(tem?8+B.length:0),dv=new DataView(new ArrayBuffer(total));let q=0;const u=x=>{dv.setUint32(q,x,true);q+=4;};
+    u(0x46546C67);u(2);u(total);u(J.length);u(0x4E4F534A);new Uint8Array(dv.buffer,q,J.length).set(J);q+=J.length;
+    if(tem){u(B.length);u(0x004E4942);new Uint8Array(dv.buffer,q,B.length).set(B);}return new Blob([dv.buffer],{type:'model/gltf-binary'});}
+  const I4=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  const mul=(a,b)=>{const r=new Array(16);for(let c=0;c<4;c++)for(let l=0;l<4;l++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+l]*b[c*4+k];r[c*4+l]=s;}return r;};
+  function trs(n){if(n.matrix)return n.matrix.slice();const[t0,t1,t2]=n.translation||[0,0,0],[x,y,z,w]=n.rotation||[0,0,0,1],[s0,s1,s2]=n.scale||[1,1,1];
+    return[(1-2*(y*y+z*z))*s0,2*(x*y+z*w)*s0,2*(x*z-y*w)*s0,0, 2*(x*y-z*w)*s1,(1-2*(x*x+z*z))*s1,2*(y*z+x*w)*s1,0, 2*(x*z+y*w)*s2,2*(y*z-x*w)*s2,(1-2*(x*x+y*y))*s2,0, t0,t1,t2,1];}
+  const ponto=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+  function caixa(json,raiz){const mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];
+    const visita=(ni,M)=>{const n=json.nodes[ni],W=mul(M,trs(n));
+      if(n.mesh!=null)for(const pr of json.meshes[n.mesh].primitives){const a=json.accessors[pr.attributes.POSITION];if(!a||!a.min||!a.max)continue;
+        for(let k=0;k<8;k++){const c=[k&1?a.max[0]:a.min[0],k&2?a.max[1]:a.min[1],k&4?a.max[2]:a.min[2]],w=ponto(W,c);for(let j=0;j<3;j++){mn[j]=Math.min(mn[j],w[j]);mx[j]=Math.max(mx[j],w[j]);}}}
+      for(const f of n.children||[])visita(f,W);};
+    for(const ni of raiz)visita(ni,I4());if(!isFinite(mn[0]))throw new Error('vazio');return{mn,mx};}
+  const rotX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1];};
+  const rotY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1];};
+  const rotZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1];};
+  /* lado de cima automático: prato é largo e baixo, então o eixo mais curto vira o "para cima" */
+  function eixoCima(json){const sc=json.scenes[json.scene||0];const{mn,mx}=caixa(json,sc.nodes);const d=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]];
+    return d[1]<=d[0]*0.9&&d[1]<=d[2]*0.9?'y':d[2]<=d[0]&&d[2]<=d[1]?'z':d[0]<=d[1]&&d[0]<=d[2]?'x':'y';}
+  async function encolheTexturas(json,bin,max=2048){
+    if((json.buffers||[]).length!==1||json.buffers[0].uri||!json.images?.length)return bin;
+    const troca={};
+    for(const im of json.images){if(im.bufferView==null||!/^image\/(png|jpeg)$/.test(im.mimeType||''))continue;const v=json.bufferViews[im.bufferView];
+      const bytes=bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength);
+      try{const bmp=await createImageBitmap(new Blob([bytes],{type:im.mimeType}));const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+        if(k>=1&&bytes.length<1.5e6)continue;const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+        const png=im.mimeType==='image/png',b=await new Promise(r=>c.toBlob(r,png?'image/png':'image/jpeg',.86));if(b&&b.size<bytes.length)troca[im.bufferView]=new Uint8Array(await b.arrayBuffer());}catch(e){}}
+    if(!Object.keys(troca).length)return bin;
+    const partes=[];let off=0;
+    json.bufferViews.forEach((v,i)=>{const pad=(4-off%4)%4;if(pad){partes.push(new Uint8Array(pad));off+=pad;}
+      const b=troca[i]||bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength);partes.push(b);v.byteOffset=off;v.byteLength=b.length;off+=b.length;});
+    const nb=new Uint8Array(off);let o=0;for(const p of partes){nb.set(p,o);o+=p.length;}json.buffers[0].byteLength=nb.length;return nb;}
+  /* gira, apoia na mesa, centraliza e põe no tamanho real (diâmetro maior = diametroCm) */
+  async function ajustaGLB(ab,{cima='auto',virar=false,giro=0,diametroCm=27,texMax=2048}={}){
+    const{json,bin:bin0}=lerGLB(ab);const req=json.extensionsRequired||[];
+    const sc=json.scenes?.[json.scene||0];if(!sc?.nodes?.length)throw new Error('vazio');
+    const up=cima==='auto'?eixoCima(json):cima;
+    let R=up==='z'?rotX(-Math.PI/2):up==='x'?rotZ(Math.PI/2):I4();
+    if(virar)R=mul(rotX(Math.PI),R);if(giro)R=mul(rotY(giro*Math.PI/2),R);
+    const raiz=sc.nodes.slice();const tmp={...json,nodes:[...json.nodes,{matrix:R,children:raiz}]};
+    const{mn,mx}=caixa(tmp,[tmp.nodes.length-1]);const larg=Math.max(mx[0]-mn[0],mx[2]-mn[2]);if(!(larg>0))throw new Error('vazio');
+    const s=(diametroCm/100)/larg,cx=(mn[0]+mx[0])/2,cz=(mn[2]+mx[2])/2;
+    const M=mul([s,0,0,0,0,s,0,0,0,0,s,0,-cx*s,-mn[1]*s,-cz*s,1],R);
+    json.nodes.push({name:'Prato (Pratô)',matrix:M,children:raiz});sc.nodes=[json.nodes.length-1];
+    const bin=await encolheTexturas(json,bin0,texMax);
+    const blob=escreverGLB(json,bin);
+    return{blob,cima:up,altCm:(mx[1]-mn[1])*s*100,largCm:diametroCm,compactado:req.length>0};}
+  window.Estudio3D={analisa,quadros,modeloDaFoto,ajustaGLB,webpOk};
 })();
