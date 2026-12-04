@@ -477,7 +477,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
       <div class="acoes"><button class="sm pri" id="eGiroCriar" type="button">Criar com um vídeo</button><button class="sm del" id="eGiroRm" type="button">Remover</button></div></div>
     <div class="est-c"><div class="est-h"><b>Ver na minha mesa</b><span class="est-st" id="e3dSt"></span></div>
       <p class="small mute">O cliente vê o prato em 3D e em tamanho real na mesa dele, pela câmera do celular.</p>
-      <div class="acoes"><button class="sm pri" id="eScan" type="button">Escanear o prato</button><button class="sm" id="eRaCriar" type="button">Gerar pela foto</button><button class="sm del" id="e3dRm" type="button">Remover</button></div></div>
+      <div class="acoes"><button class="sm pri" id="eRaCriar" type="button">Criar com IA pela foto</button><button class="sm" id="eScan" type="button">Escanear com app</button><button class="sm del" id="e3dRm" type="button">Remover</button></div></div>
   </div>
   <div class="extra"><label class="sw"><input type="checkbox" id="eDisp"> Disponível hoje</label></div>
   <div class="barra"><button class="del" id="eExcluir">Excluir prato</button><button class="pri" id="eSalvar">Salvar prato</button></div>
@@ -606,14 +606,17 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 <div class="est-m hide" id="mRa" role="dialog" aria-modal="true" aria-labelledby="mRat"><div class="est-box">
   <div class="cab" style="margin-bottom:6px"><h2 id="mRat">Ver na minha mesa</h2><button type="button" data-estx>Fechar</button></div>
   <div id="mRaA">
-    <p class="small mute" style="margin:0 0 10px">Use uma foto <b>tirada bem de cima</b>, com o prato inteiro aparecendo. Depois encaixe o círculo no prato.</p>
+    <p class="small mute" style="margin:0 0 10px">Use uma foto <b>tirada bem de cima</b>, com o prato inteiro aparecendo e boa luz. A IA do Pratô lê a foto e cria o prato em 3D com o volume da comida. Encaixe o círculo na borda do prato.</p>
     <div class="ra-fotos" id="mRaFotos"></div>
     <div class="ra-crop"><canvas id="mRaCv" width="600" height="600" aria-label="Encaixe o círculo na borda do prato"></canvas></div>
     <label for="mRaR">Tamanho do círculo</label><input type="range" id="mRaR" min="0.15" max="0.75" step="0.005">
     <label>Tamanho real do prato</label>
     <div class="chips" id="mRaDiam"></div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="mRaCm" type="number" min="8" max="60" step="1" style="max-width:110px" aria-label="Diâmetro em centímetros"><span class="small mute">cm de diâmetro (meça com uma régua ou fita)</span></div>
-    <div class="barra" style="position:static;background:none;padding-top:14px"><button class="pri" type="button" id="mRaGerar">Gerar modelo</button></div>
+    <label>Altura da comida no prato</label>
+    <div class="chips" id="mRaAlt"><label><input type="radio" name="raA" value="3">Baixa · 3 cm <small class="mute">(entradas, carpaccio)</small></label><label><input type="radio" name="raA" value="6" checked>Média · 6 cm <small class="mute">(pratos, massas)</small></label><label><input type="radio" name="raA" value="10">Alta · 10 cm <small class="mute">(hambúrguer, bolo)</small></label></div>
+    <div id="mRaIa" class="hide" style="margin-top:12px"><p class="small" id="mRaIaTx" style="margin:0 0 6px"></p><div class="prog"><i id="mRaIaBar"></i></div></div>
+    <div class="barra" style="position:static;background:none;padding-top:14px"><button type="button" id="mRaPlano" class="sm" title="Mais rápido, sem o volume da comida">Sem volume</button><button class="pri" type="button" id="mRaGerar">Gerar prato 3D com IA</button></div>
   </div>
   <div id="mRaB" class="hide"><div id="mRaPrev" class="ra-prev"></div><p class="small mute" id="mRaInfo" style="margin:8px 0 0"></p>
     <div class="barra" style="position:static;background:none;padding-top:12px"><button type="button" id="mRaVoltar">Ajustar</button><button class="pri" type="button" id="mRaOk">Usar no cardápio</button></div></div>
@@ -1009,7 +1012,7 @@ $('#eFotos').addEventListener('click',e=>{const b=e.target.closest('button');if(
 function extrasRender(){
   const g=$('#eGiroSt'),m=$('#e3dSt');
   g.textContent=ed.giro?'Ativo':'Não criado';g.classList.toggle('on',!!ed.giro);$('#eGiroRm').classList.toggle('hide',!ed.giro);$('#eGiroCriar').textContent=ed.giro?'Refazer com outro vídeo':'Criar com um vídeo';
-  m.textContent=ed.modelo_3d?'Ativo':'Não criado';m.classList.toggle('on',!!ed.modelo_3d);$('#e3dRm').classList.toggle('hide',!ed.modelo_3d);$('#eRaCriar').textContent=ed.modelo_3d?'Gerar de novo pela foto':'Gerar pela foto';
+  m.textContent=ed.modelo_3d?'Ativo':'Não criado';m.classList.toggle('on',!!ed.modelo_3d);$('#e3dRm').classList.toggle('hide',!ed.modelo_3d);$('#eRaCriar').textContent=ed.modelo_3d?'Refazer com IA pela foto':'Criar com IA pela foto';
 }
 const nossoStorage=u=>/\/storage\/v1\/object\/public\/midia\//.test(u||'');
 async function apagaPasta(pasta){const m=String(pasta||'').match(/\/storage\/v1\/object\/public\/midia\/(.+?)\/?$/);if(!m)return;const pre=decodeURIComponent(m[1]);
@@ -1101,14 +1104,26 @@ $('#eRaCriar').onclick=()=>{ra={src:null,img:null,cx:.5,cy:.5,raio:.47};$('#mRaC
   $('#mRa').classList.remove('hide');const f=ed.foto_principal||ed.fotos?.[0];if(f)raCarrega(f);else{raFotos();const g=$('#mRaCv').getContext('2d');g.fillStyle='#1c1917';g.fillRect(0,0,600,600);g.fillStyle='#fff';g.font='600 26px Inter,sans-serif';g.textAlign='center';g.fillText('Escolha uma foto de cima',300,300);}};
 let mvCarregado=null;
 const carregaMV=()=>mvCarregado||(mvCarregado=new Promise(ok=>{if(customElements.get('model-viewer'))return ok(true);const sc=document.createElement('script');sc.type='module';sc.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';sc.onload=()=>ok(true);sc.onerror=()=>ok(false);document.head.appendChild(sc);}));
-$('#mRaGerar').onclick=e=>ocupado(e.target,async()=>{if(!ra?.img){toast('Escolha uma foto do prato',true);return;}
-  const cm=Math.max(8,Math.min(60,+$('#mRaCm').value||27));
-  try{ra.glb=await Estudio3D.modeloDaFoto(ra.img,{cx:ra.cx,cy:ra.cy,raio:ra.raio,diametroCm:cm});ra.cm=cm;}
-  catch(err){console.error(err);toast('Não consegui gerar com essa foto. Tente enviar a foto de novo pelo botão "+ Outra foto".',true);return;}
-  $('#mRaA').classList.add('hide');$('#mRaB').classList.remove('hide');
-  $('#mRaInfo').textContent=`Prato de ${cm} cm de diâmetro · ${(ra.glb.size/1024).toFixed(0)} KB. No celular do cliente, ele aparece sobre a mesa nesse tamanho.`;
+const IA_URL=new URL('../models/ia/profundidade.onnx',location.href).href;
+async function raGera(comIA,btn){if(!ra?.img){toast('Escolha uma foto do prato',true);return;}
+  const cm=Math.max(8,Math.min(60,+$('#mRaCm').value||27)),alt=+(document.querySelector('input[name=raA]:checked')?.value||6);
+  const box=$('#mRaIa'),tx=$('#mRaIaTx'),bar=$('#mRaIaBar');
+  try{
+    if(comIA){box.classList.remove('hide');bar.style.width='0%';
+      ra.glb=await Estudio3D.modeloComIA(ra.img,{cx:ra.cx,cy:ra.cy,raio:ra.raio,diametroCm:cm,alturaCm:alt,iaUrl:IA_URL,onP:(fase,p)=>{
+        if(fase==='baixando'){tx.textContent=`Baixando a IA do Pratô… ${Math.round(p*100)}% (só na primeira vez, 27 MB)`;bar.style.width=Math.round(p*70)+'%';}
+        if(fase==='analisando'){tx.textContent='A IA está lendo o volume da comida… (pode levar alguns segundos)';bar.style.width='80%';}
+        if(fase==='montando'){tx.textContent='Montando o prato em 3D…';bar.style.width='95%';}}});}
+    else ra.glb=await Estudio3D.modeloDaFoto(ra.img,{cx:ra.cx,cy:ra.cy,raio:ra.raio,diametroCm:cm});
+    ra.cm=cm;}
+  catch(err){console.error(err);box.classList.add('hide');
+    toast(comIA?'Não consegui rodar a IA neste aparelho. Tente "Sem volume" ou use um celular mais novo / computador.':'Não consegui gerar com essa foto. Tente enviar a foto de novo pelo botão "+ Outra foto".',true);return;}
+  box.classList.add('hide');$('#mRaA').classList.add('hide');$('#mRaB').classList.remove('hide');
+  $('#mRaInfo').textContent=`Prato de ${cm} cm${comIA?` com até ${alt} cm de altura`:' sem volume'} · ${(ra.glb.size/1024).toFixed(0)} KB. No celular do cliente, ele aparece sobre a mesa nesse tamanho.`;
   if(ra.url)URL.revokeObjectURL(ra.url);ra.url=URL.createObjectURL(ra.glb);
-  const ok=await carregaMV();$('#mRaPrev').innerHTML=ok?`<model-viewer src="${ra.url}" camera-controls auto-rotate camera-orbit="0deg 55deg auto" shadow-intensity="1" exposure="1.05" alt="Prévia do prato em 3D"></model-viewer>`:'<p class="mute">Prévia indisponível — o modelo foi gerado normalmente.</p>';});
+  const ok=await carregaMV();$('#mRaPrev').innerHTML=ok?`<model-viewer src="${ra.url}" camera-controls auto-rotate camera-orbit="0deg 60deg auto" shadow-intensity="1" exposure="1.05" alt="Prévia do prato em 3D"></model-viewer>`:'<p class="mute">Prévia indisponível — o modelo foi gerado normalmente.</p>';}
+$('#mRaGerar').onclick=e=>ocupado(e.target,()=>raGera(true,e.target));
+$('#mRaPlano').onclick=e=>ocupado(e.target,()=>raGera(false,e.target));
 $('#mRaVoltar').onclick=()=>{$('#mRaB').classList.add('hide');$('#mRaA').classList.remove('hide');};
 $('#mRaOk').onclick=e=>ocupado(e.target,async()=>{if(!ra?.glb)return;
   try{const u=await envia(new File([ra.glb],'prato.glb',{type:'model/gltf-binary'}),'modelos');if(ed.modelo_3d)ed.removidas.push(ed.modelo_3d);ed.modelo_3d=u;ed.novasMidias.push(u);
