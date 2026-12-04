@@ -326,10 +326,13 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .hist-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.hist-r:last-child{border-bottom:0}
 .hist-r small{display:block;color:var(--mute)}
 h2.sec{font-size:18px;margin:26px 0 10px}
+.aovivo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}.aovivo::before{content:"";width:9px;height:9px;border-radius:50%;background:#d6d3d1}
+.aovivo.on{color:var(--ok)}.aovivo.on::before{background:#16a34a;box-shadow:0 0 0 0 rgb(22 163 74/.5);animation:pulso 2s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgb(22 163 74/.45)}70%{box-shadow:0 0 0 8px rgb(22 163 74/0)}100%{box-shadow:0 0 0 0 rgb(22 163 74/0)}}
 </style>
 <section id="t-pedidos" class="hide">
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
-    <div class="ped-top"><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
+    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
   <div class="sec-salao"><h2 class="sec">Mesas abertas</h2><div class="mesas" id="pMesas"></div></div>
   <div class="sec-delivery"><h2 class="sec">Delivery (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
   <div class="sec-salao"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
@@ -1079,7 +1082,21 @@ async function imprimeEntrega(x){await prepLogo();const its=itensDe(x.id),q=new 
     ${rodapeRecibo('Obrigado pelo pedido!')}</div>`;
   ajustaLogo(z);const st=document.createElement('style');st.id='pgsz';st.textContent='@page{size:80mm auto;margin:0}';$('#pgsz')?.remove();document.head.appendChild(st);
   const im=z.querySelector('img');const go=()=>setTimeout(()=>window.print(),60);if(im&&!im.complete){im.onload=im.onerror=go;}else go();}
-function pedLigar(){prepLogo();clearInterval(timerPed);pedCarrega();timerPed=setInterval(()=>{if(!document.hidden)pedCarrega();},15000);}
+let canalPed=null,tRT=null,rtOk=false;
+function pedAgenda(){clearTimeout(tRT);tRT=setTimeout(pedCarrega,250);}
+function rtSinal(){const e=$('#pAoVivo');if(!e)return;e.className='aovivo'+(rtOk?' on':'');e.textContent=rtOk?'Ao vivo':'Conectando…';}
+function rtConecta(){if(!sb.channel||!R)return;if(canalPed){try{sb.removeChannel(canalPed);}catch(e){}canalPed=null;}
+  const f=`restaurante_id=eq.${R.id}`;rtOk=false;rtSinal();
+  canalPed=sb.channel('pedidos-'+R.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'pedidos',filter:f},pedAgenda)
+    .on('postgres_changes',{event:'*',schema:'public',table:'comandas',filter:f},pedAgenda)
+    .subscribe(st=>{const ok=st==='SUBSCRIBED';if(ok&&!rtOk)pedCarrega();rtOk=ok;rtSinal();
+      if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')setTimeout(()=>{if(!rtOk)rtConecta();},4000);});}
+function pedLigar(){prepLogo();clearInterval(timerPed);pedCarrega();rtConecta();
+  timerPed=setInterval(()=>{if(!document.hidden&&!rtOk)pedCarrega();},10000);}
+setInterval(()=>{if(R&&!document.hidden)pedCarrega();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R){pedCarrega();if(!rtOk)rtConecta();}});
+window.addEventListener('online',()=>{if(R){pedCarrega();rtConecta();}});
 
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')tela('login');});
 iniciar().catch(e=>{console.error(e);tela('login');});

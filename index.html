@@ -597,7 +597,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 const rota=()=>{const h=location.hash;const m=h.match(/^#prato-([0-9a-f-]{8,})$/);const it=m&&itens.find(i=>i.id===m[1]);if(it&&it.disponivel&&$('#sheet').classList.contains('hide'))abrirItem(it);};
 window.addEventListener('hashchange',rota);
 $('#secs').innerHTML='<p class="empty">Carregando cardápio…</p>';
-carregar().then(()=>{if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();if(pedAcomp)acompanhar(pedAcomp,false);timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},20000);}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
+carregar().then(()=>{if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();if(pedAcomp)acompanhar(pedAcomp,false);timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},10000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
 }
 </script>
 </body>

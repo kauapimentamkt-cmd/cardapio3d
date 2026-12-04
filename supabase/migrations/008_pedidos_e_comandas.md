@@ -32,3 +32,6 @@ Aplicada no projeto Supabase `cardapio3d` em 04/12/2026.
 - `pedidos.pago_em` (timestamptz): quando o restaurante confirma que o Pix caiu.
 - `entrega_config.pix` = `{tipo, chave, nome, cidade}` — chave Pix pública do restaurante para o delivery.
 - `acompanhar_pedido` passa a devolver `pago_em` e `pix`; o cardápio gera o BR Code (QR + copia e cola) com o valor do pedido via `pix.js` (padrão EMV do Banco Central, CRC16 conferido com o exemplo oficial).
+
+## 014_tempo_real_pedidos
+- `pedidos` e `comandas` entram na publicação `supabase_realtime`. O painel assina as mudanças do próprio restaurante (filtro `restaurante_id`), e o RLS de leitura (`ped_ler`, `com_ler`) garante que cada restaurante só recebe os seus pedidos. Consulta de reserva a cada 10 s só quando a conexão ao vivo cai, e a cada 60 s por segurança.
