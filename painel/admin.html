@@ -3,59 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin · Pratô Cardápio</title>
+<title>Administração · Pratô Cardápio</title>
 <meta name="robots" content="noindex">
 <style>
 /* VOICE: mesa de controle do dono do SaaS — direta, números primeiro
-   IDEA: o caixa do Pratô: quem está em teste, quem pagou, quem venceu
-   PICTURE: a fileira de números no topo e a lista com a situação de cada restaurante
-   COLOUR and TYPE: branco, grafite e o laranja-brasa só nas ações; Inter
-   LAYOUT: números em linha, filtros, lista que vira cartões no celular */
+   IDEA: o caixa do Pratô: clientes, planos e como receber
+   PICTURE: lateral grafite com três áreas; números no topo, lista de restaurantes
+   COLOUR and TYPE: branco, grafite e o laranja-brasa só nas ações; Inter / Jost no login
+   LAYOUT: login próprio; lateral no computador, abas no celular */
 :root{color-scheme:light;--bg:#faf9f7;--line:#e7e3de;--ink:#1c1917;--mute:#6f6a64;--ac:#d9480f;--ok:#15803d;--err:#b91c1c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;min-height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
-button.pri{background:var(--ac);border-color:var(--ac);color:#fff}button.del{color:var(--err)}button:disabled{opacity:.5}
-input,select{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}button.del{color:var(--err)}button:disabled{opacity:.5;cursor:default}
+button.sm{min-height:34px;font-size:13px;padding:0 10px}
+input,select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;width:100%}
+label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:14px 0 5px}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .hide{display:none!important}
+.mute{color:var(--mute)}.small{font-size:13px}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 4px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+@media(max-width:700px){.g2{grid-template-columns:1fr}}
+.barra{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Jost:wght@300;400&display=swap" rel="stylesheet">
 </head>
 <body>
 
+<!-- ================= LOGIN ================= -->
 <style>
-.top{background:#1c1917;color:#fff}
-.top .in,.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,14px)}
-.top .in{display:flex;align-items:center;gap:14px;min-height:60px}
-.top img{height:30px;width:auto}.top b{margin-left:4px;font-weight:600;opacity:.7}
-.top a{margin-left:auto;color:#fdba74;font-weight:600;text-decoration:none}
-.wrap{padding-block:24px 60px}
-h1{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 4px}
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.login .lado{background:radial-gradient(120% 90% at 0% 100%,#c2410c 0%,#7c2d12 35%,#1c1917 75%);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:8vh 7vw}
+.login .lado img{width:min(300px,70%);height:auto}
+.login .lado h1{font:400 clamp(26px,3vw,38px)/1.2 Jost,Inter,sans-serif;margin:0;color:#fff}
+.login .lado p{font:300 17px/1.6 Jost,Inter,sans-serif;margin:0;color:#fff;max-width:440px}
+.login .form{display:flex;align-items:center;justify-content:center;padding:6vh 6vw}
+.login .form>div{width:min(380px,100%)}
+.login .form h2{font-size:26px;margin:0 0 4px}
+.soc{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;font-size:15px;margin-top:18px}
+.ou{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 0}.ou::before,.ou::after{content:"";flex:1;border-top:1px solid var(--line)}
+.msg{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:var(--err)}
+@media(max-width:820px){.login{grid-template-columns:1fr}.login .lado{padding:36px 24px;gap:14px}.login .lado img{width:180px}.login .lado p{display:none}}
+</style>
+<div id="v-login" class="login hide">
+  <div class="lado"><img src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" width="1024" height="330"><h1>Administração da plataforma</h1><p>Seus clientes, planos, valores e recebimentos em um só lugar.</p></div>
+  <div class="form"><div>
+    <h2>Entrar</h2><p class="mute" style="margin:0">Acesso exclusivo da administração Pratô.</p>
+    <button type="button" class="soc" id="lGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Entrar com Google</button>
+    <div class="ou">ou com e-mail</div>
+    <form id="fLogin"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" required>
+      <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
+      <button class="pri" id="lBtn" style="width:100%;margin-top:16px;min-height:46px">Entrar</button></form>
+    <div class="msg hide" id="lMsg" role="alert"></div>
+  </div></div>
+</div>
+
+<!-- ================= SEM PERMISSÃO ================= -->
+<div id="v-negado" class="hide" style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center"><div style="max-width:440px">
+  <h1>Área restrita</h1><p class="mute">Esta conta (<b id="ngEmail"></b>) não é da administração do Pratô Cardápio.</p>
+  <button type="button" id="ngSair">Sair e entrar com outra conta</button></div></div>
+
+<!-- ================= APP ================= -->
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:#1c1917;color:#e7e5e4;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.side img{width:132px;height:auto;margin:4px 10px 4px}
+.side .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a8a29e;font-weight:700;padding:0 10px 14px}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.side nav button{background:none;border:0;color:#d6d3d1;text-align:left;font-size:15px;min-height:44px;padding:0 12px;border-radius:10px}
+.side nav button[aria-current=true]{background:#292524;color:#fff;box-shadow:inset 3px 0 var(--ac)}
+.side .pe{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.side .pe .quem{font-size:12px;color:#a8a29e;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side .pe button{background:none;border:1px solid #44403c;color:#d6d3d1;text-align:left}
+.main{padding:clamp(18px,3vw,36px);max-width:1240px;width:100%}
+.cab{margin-bottom:18px}
+@media(max-width:860px){.app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px 0;gap:0}
+  .side img{width:96px;margin:0 8px 0 2px}.side .tag{display:none}
+  .side .pe{margin:0 0 0 auto;flex-direction:row}.side .pe .quem{display:none}.side .pe button{min-height:36px}
+  .side nav{flex-direction:row;width:100%;overflow-x:auto;margin-top:8px}.side nav button{white-space:nowrap;border-radius:0;flex:none}
+  .side nav button[aria-current=true]{background:none;box-shadow:inset 0 -3px var(--ac)}}
+</style>
+<div id="v-app" class="app hide">
+  <aside class="side">
+    <img src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" width="1024" height="330"><div class="tag">Administração</div>
+    <nav aria-label="Seções">
+      <button data-aba="rest" aria-current="true">Restaurantes</button>
+      <button data-aba="planos" aria-current="false">Planos e valores</button>
+      <button data-aba="receb" aria-current="false">Recebimento</button>
+    </nav>
+    <div class="pe"><div class="quem" id="aQuem"></div><button type="button" id="aSair">Sair</button></div>
+  </aside>
+  <main class="main">
+
+<!-- ---------- RESTAURANTES ---------- -->
+<style>
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:18px 0}
 .nums div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .nums small{display:block;color:var(--mute);font-size:13px}.nums b{font-size:28px;line-height:1.2}
 .nums .mrr{background:#1c1917;color:#fff;border-color:#1c1917}.nums .mrr small{color:#d6d3d1}
 .filtros{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
-</style>
-<header class="top"><div class="in"><img src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" width="1024" height="330"><b>Admin</b><a href="./">Voltar ao painel</a></div></header>
-
-<main class="wrap">
-  <div id="aviso" class="hide" style="max-width:520px;margin:10vh auto;text-align:center"></div>
-  <div id="app" class="hide">
-    <h1>Restaurantes e assinaturas</h1>
-    <p style="color:var(--mute);margin:0">Libere quem pagou, dê mais dias de teste ou pause quem não pagou. Vale na hora para o cardápio e o painel do cliente.</p>
-    <div class="nums" id="nums"></div>
-    <div class="filtros"><input id="busca" type="search" placeholder="Buscar por código (PRT-1001), nome ou e-mail"><select id="filtro" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="teste">Em teste</option><option value="ativo">Ativos</option><option value="atrasado">Pagamento pendente</option><option value="pausado">Pausados</option></select></div>
-
-<style>
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:12px;color:var(--mute);font-weight:600;background:#f5f3f0}
 td small{display:block;color:var(--mute);font-size:12px}
 td a{color:var(--ink);font-weight:700;text-decoration:none}td a:hover{text-decoration:underline}
+td a.wa{color:#15803d;font-weight:600;font-size:13px}
 .num{text-align:right;white-space:nowrap}
 .st{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .st.ativo{background:#dcfce7;color:#166534}.st.teste{background:#ffedd5;color:#9a3412}.st.atrasado{background:#fee2e2;color:#991b1b}.st.pausado{background:#1c1917;color:#fff}
@@ -63,29 +122,78 @@ td a{color:var(--ink);font-weight:700;text-decoration:none}td a:hover{text-decor
 .cod{display:inline-block;font:700 12px/1 ui-monospace,monospace;background:#1c1917;color:#fff;border-radius:6px;padding:4px 6px;margin-right:8px;vertical-align:middle;letter-spacing:.03em}
 @media(max-width:860px){.filtros{grid-template-columns:1fr}thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:6px 14px}td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:600}.num{text-align:left}}
 </style>
-    <table>
-      <thead><tr><th>Restaurante</th><th>Dono</th><th>Situação</th><th>Vencimento</th><th class="num">Valor</th><th class="num">Pratos</th><th>Ações</th></tr></thead>
-      <tbody id="lista"></tbody>
-    </table>
-    <p id="vazio" class="hide" style="color:var(--mute);padding:20px 0">Nenhum restaurante nesse filtro.</p>
+<section id="t-rest">
+  <div class="cab"><h1>Restaurantes</h1><p class="mute" style="margin:0">Seus clientes. Libere quem pagou, ajuste valor e vencimento, ou pause quem não pagou. Vale na hora no cardápio e no painel do restaurante.</p></div>
+  <div class="nums" id="nums"></div>
+  <div class="filtros"><input id="busca" type="search" placeholder="Buscar por código (PRT-1001), nome ou e-mail" aria-label="Buscar restaurante"><select id="filtro" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="teste">Em teste</option><option value="ativo">Ativos</option><option value="atrasado">Pagamento pendente</option><option value="pausado">Pausados</option></select></div>
+  <table>
+    <thead><tr><th>Restaurante</th><th>Dono</th><th>Situação</th><th>Vencimento</th><th class="num">Valor</th><th class="num">Pedidos 30 d</th><th>Ações</th></tr></thead>
+    <tbody id="lista"></tbody>
+  </table>
+  <p id="vazio" class="hide mute" style="padding:20px 0">Nenhum restaurante nesse filtro.</p>
+</section>
+
+<!-- ---------- PLANOS ---------- -->
+<section id="t-planos" class="hide">
+  <div class="cab"><h1>Planos e valores</h1><p class="mute" style="margin:0">Regras para os restaurantes que se cadastrarem daqui pra frente. Valor e vencimento de cada cliente você ajusta em Restaurantes → Editar.</p></div>
+  <div class="box"><h2>Plano Pratô Cardápio</h2>
+    <div class="g2">
+      <div><label for="cValor">Mensalidade padrão (R$)</label><input id="cValor" type="number" min="0" step="0.01" inputmode="decimal"><p class="small mute" style="margin:6px 0 0">Valor que todo restaurante novo recebe ao se cadastrar.</p></div>
+      <div><label for="cTeste">Dias de teste grátis</label><input id="cTeste" type="number" min="0" max="90" step="1"><p class="small mute" style="margin:6px 0 0">0 = sem teste (começa já vencido, precisa pagar para usar).</p></div>
+      <div><label for="cTol">Dias de tolerância após o vencimento</label><input id="cTol" type="number" min="0" max="30" step="1"><p class="small mute" style="margin:6px 0 0">Depois disso, o cardápio do restaurante é pausado automaticamente. Vale para todos.</p></div>
+      <div><label for="cFranq">Avisos automáticos de WhatsApp por mês</label><input id="cFranq" type="number" min="0" step="50"><p class="small mute" style="margin:6px 0 0">Franquia inclusa no plano. Entra em uso quando a API do WhatsApp for conectada.</p></div>
+    </div>
+    <div class="barra"><button class="pri" id="cSalvar" type="button">Salvar planos e valores</button></div>
   </div>
-</main>
+</section>
+
+<!-- ---------- RECEBIMENTO ---------- -->
+<style>
+.px-teste{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+#rQr:not(:empty){width:100%;display:flex;gap:14px;align-items:center;flex-wrap:wrap}#rQr img,#rQr canvas{width:150px;height:150px}
+#rQr code{font-size:11px;word-break:break-all;background:#f5f3f0;border-radius:8px;padding:8px;flex:1;min-width:200px}
+</style>
+<section id="t-receb" class="hide">
+  <div class="cab"><h1>Recebimento</h1><p class="mute" style="margin:0">Como os restaurantes pagam a mensalidade para você. Aparece em "Meu plano" no painel de cada restaurante, já com o valor dele.</p></div>
+  <div class="box"><h2>Pix</h2><p class="small mute" style="margin:0 0 4px">O restaurante vê um QR code e o Pix copia e cola com o valor exato da mensalidade dele.</p>
+    <div class="g2">
+      <div><label for="rTipo">Tipo de chave</label><select id="rTipo"><option value="">Sem Pix</option><option value="cnpj">CNPJ</option><option value="cpf">CPF</option><option value="telefone">Celular</option><option value="email">E-mail</option><option value="aleatoria">Chave aleatória</option></select></div>
+      <div class="rx"><label for="rChave">Chave Pix</label><input id="rChave" autocomplete="off" spellcheck="false"></div>
+      <div class="rx"><label for="rNome">Nome de quem recebe</label><input id="rNome" maxlength="60" placeholder="Como aparece no banco"></div>
+      <div class="rx"><label for="rCidade">Cidade</label><input id="rCidade" maxlength="40" placeholder="Ex.: Angra dos Reis"></div>
+    </div>
+    <div class="px-teste rx"><button type="button" class="sm" id="rTestar">Gerar QR de teste (R$ 1,00)</button><span class="small mute">Escaneie no app do banco e confira o nome. Não precisa pagar.</span><div id="rQr"></div></div>
+  </div>
+  <div class="box"><h2>Outras formas e contato</h2>
+    <div class="g2">
+      <div><label for="rLink">Link de pagamento (cartão / assinatura)</label><input id="rLink" type="url" placeholder="https://… (opcional)"><p class="small mute" style="margin:6px 0 0">Ex.: link do Mercado Pago, Asaas ou InfinitePay. Vira o botão "Pagar com cartão".</p></div>
+      <div><label for="rWpp">WhatsApp para receber comprovantes</label><input id="rWpp" type="tel" inputmode="tel" placeholder="(24) 99999-9999"></div>
+      <div><label for="rEmail">E-mail de cobrança</label><input id="rEmail" type="email"></div>
+    </div>
+    <div class="barra"><button class="pri" id="rSalvar" type="button">Salvar recebimento</button></div>
+  </div>
+</section>
+
+  </main>
+</div>
 
 <style>
-.dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);display:grid;place-items:center;padding:20px;z-index:20}
-.dlg>div{background:#fff;border-radius:16px;padding:20px;width:min(420px,100%)}
-.dlg h2{margin:0 0 6px;font-size:20px}.dlg label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:12px 0 4px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1917;color:#fff;padding:12px 18px;border-radius:12px;z-index:30}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);display:grid;place-items:center;padding:20px;z-index:40}
+.dlg>div{background:#fff;border-radius:16px;padding:20px;width:min(460px,100%);max-height:92vh;overflow:auto}
+.dlg h2{margin:0 0 6px;font-size:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1917;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw}
 .toast.err{background:var(--err)}
 </style>
-<div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div>
-  <h2 id="dTit"></h2><p id="dTx" style="color:var(--mute);margin:0"></p>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dTit"><div>
+  <h2 id="dTit"></h2><p id="dTx" class="mute" style="margin:0"></p>
   <div id="dCampos"></div>
   <div class="acoes" style="justify-content:flex-end;margin-top:16px"><button id="dNao" type="button">Cancelar</button><button class="pri" id="dSim" type="button">Confirmar</button></div>
 </div></div>
-<div class="toast hide" id="toast" role="status"></div>
+<div class="toast hide" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../pix.js"></script>
 <script>
 {
 const sb=window.supabase.createClient('https://rycuetmixnzcbuvmdocz.supabase.co','sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG');
@@ -93,17 +201,40 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const data=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
-const SITE=new URL('../',location.href).href,DIA=864e5,TOL=3;
-let lista=[];
-let tT;const toast=(t,e)=>{const x=$('#toast');x.textContent=t;x.className='toast'+(e?' err':'');clearTimeout(tT);tT=setTimeout(()=>x.classList.add('hide'),3000);};
+const SITE=new URL('../',location.href).href,DIA=864e5;
+let lista=[],CFG=null;
+let tT;const toast=(t,e)=>{const x=$('#toast');x.textContent=t;x.className='toast'+(e?' err':'');clearTimeout(tT);tT=setTimeout(()=>x.classList.add('hide'),3200);};
+const tela=v=>['login','negado','app'].forEach(n=>$('#v-'+n).classList.toggle('hide',n!==v));
+const ocupado=async(b,fn)=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};
+
+/* ---------- login ---------- */
+$('#lGoogle').onclick=async()=>{try{sessionStorage.setItem('prato:irAdmin','1');}catch(e){}
+  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  if(error){const m=$('#lMsg');m.textContent='Não foi possível abrir o login com Google.';m.classList.remove('hide');}};
+$('#fLogin').addEventListener('submit',e=>{e.preventDefault();const m=$('#lMsg');m.classList.add('hide');
+  ocupado($('#lBtn'),async()=>{const{error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lSenha').value});
+    if(error){m.textContent=/invalid/i.test(error.message)?'E-mail ou senha incorretos.':error.message;m.classList.remove('hide');return;}iniciar();});});
+const sair=async()=>{await sb.auth.signOut();location.reload();};
+$('#aSair').onclick=$('#ngSair').onclick=sair;
+
+/* ---------- navegação ---------- */
+let aba='rest';
+document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>mostra(b.dataset.aba));
+function mostra(a){aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));
+  ['rest','planos','receb'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
+  if(a==='planos')planosRender();if(a==='receb')recebRender();window.scrollTo(0,0);}
+
+/* ---------- restaurantes ---------- */
 function situacao(r){
-  if(!r.status)return{e:'pausado',d:0};
-  const v=new Date(r.vence_em).getTime(),a=Date.now(),lim=v+TOL*DIA;
+  if(!r.status)return{e:'pausado',d:0};const tol=CFG?.tolerancia_dias??3;
+  const v=new Date(r.vence_em).getTime(),a=Date.now(),lim=v+tol*DIA;
   if(r.status==='bloqueado'||r.status==='cancelado'||a>=lim)return{e:'pausado',d:Math.floor((a-v)/DIA)};
   if(a>v)return{e:'atrasado',d:Math.ceil((lim-a)/DIA)};
   return{e:r.status==='teste'?'teste':'ativo',d:Math.ceil((v-a)/DIA)};
 }
 const ROT={teste:'Teste',ativo:'Ativo',atrasado:'Pendente',pausado:'Pausado'};
+const waNum=t=>{const d=String(t||'').replace(/\D/g,'');return d?(d.length<=11?'55'+d:d):'';};
+const fmtTel=w=>{const d=String(w||'').replace(/^55/,'');return d.length>=10?`(${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`:'';};
 function render(){
   const q=$('#busca').value.trim().toLowerCase(),f=$('#filtro').value;
   const comS=lista.map(r=>({...r,s:situacao(r)}));
@@ -113,42 +244,84 @@ function render(){
     <div><small>Em teste</small><b>${cont('teste')}</b></div><div><small>Ativos</small><b>${cont('ativo')}</b></div><div><small>Pendentes / pausados</small><b>${cont('atrasado')} / ${cont('pausado')}</b></div>`;
   const vis=comS.filter(r=>(!f||r.s.e===f)&&(!q||((r.codigo||'')+' '+r.nome+' '+(r.dono_email||'')+' '+r.slug).toLowerCase().includes(q)));
   $('#vazio').classList.toggle('hide',vis.length>0);
-  $('#lista').innerHTML=vis.map(r=>{const s=r.s;const quando=s.e==='teste'?`termina em ${s.d} dia${s.d!==1?'s':''}`:s.e==='ativo'?`em ${s.d} dia${s.d!==1?'s':''}`:s.e==='atrasado'?`pausa em ${s.d} dia${s.d!==1?'s':''}`:r.status==='bloqueado'?'bloqueado manualmente':r.status==='cancelado'?'cancelado':`vencido há ${s.d} dias`;
+  $('#lista').innerHTML=vis.map(r=>{const s=r.s,w=waNum(r.whatsapp);const quando=s.e==='teste'?`termina em ${s.d} dia${s.d!==1?'s':''}`:s.e==='ativo'?`em ${s.d} dia${s.d!==1?'s':''}`:s.e==='atrasado'?`pausa em ${s.d} dia${s.d!==1?'s':''}`:r.status==='bloqueado'?'pausado manualmente':r.status==='cancelado'?'cancelado':`vencido há ${s.d} dias`;
     return `<tr>
     <td data-l="Restaurante"><span class="cod" title="Código do restaurante">${esc(r.codigo||'')}</span><a href="${SITE}?r=${encodeURIComponent(r.slug)}" target="_blank" rel="noopener">${esc(r.nome)}</a><small>criado em ${data(r.criado_em)}${r.observacao?' · '+esc(r.observacao):''}</small></td>
-    <td data-l="Dono">${esc(r.dono_email||'—')}</td>
+    <td data-l="Dono">${esc(r.dono_email||'—')}${w?`<small><a class="wa" href="https://wa.me/${w}" target="_blank" rel="noopener">${esc(fmtTel(r.whatsapp))}</a></small>`:''}</td>
     <td data-l="Situação"><span class="st ${s.e}">${ROT[s.e]}</span></td>
     <td data-l="Vencimento">${r.vence_em?data(r.vence_em):'—'}<small>${quando}</small></td>
-    <td data-l="Valor" class="num">${brl(r.valor_mensal)}</td>
-    <td data-l="Pratos" class="num">${r.pratos}</td>
+    <td data-l="Valor" class="num">${brl(r.valor_mensal)}<small>${r.franquia_whats!=null?`${r.franquia_whats} avisos/mês`:''}</small></td>
+    <td data-l="Pedidos 30 d" class="num">${r.pedidos_30d??0}<small>${r.pratos} pratos</small></td>
     <td data-l="Ações"><div class="acoes">
-      <button class="pri" data-a="pago" data-id="${r.id}">Recebi pagamento</button>
-      <button data-a="dias" data-id="${r.id}">+ Dias</button>
-      ${r.status==='bloqueado'||r.status==='cancelado'?`<button data-a="desbloquear" data-id="${r.id}">Desbloquear</button>`:`<button class="del" data-a="bloquear" data-id="${r.id}">Pausar</button>`}
-      <button data-a="valor" data-id="${r.id}">Valor</button></div></td></tr>`;}).join('');
+      <button class="pri sm" data-a="pago" data-id="${r.id}">Recebi pagamento</button>
+      <button class="sm" data-a="editar" data-id="${r.id}">Editar</button>
+      <button class="sm" data-a="dias" data-id="${r.id}">+ Dias</button>
+      ${r.status==='bloqueado'||r.status==='cancelado'?`<button class="sm" data-a="desbloquear" data-id="${r.id}">Desbloquear</button>`:`<button class="del sm" data-a="bloquear" data-id="${r.id}">Pausar</button>`}</div></td></tr>`;}).join('');
 }
 function pergunta(tit,tx,campos){return new Promise(ok=>{$('#dTit').textContent=tit;$('#dTx').textContent=tx;$('#dCampos').innerHTML=campos||'';$('#dlg').classList.remove('hide');
   const fim=v=>{$('#dlg').classList.add('hide');ok(v);};$('#dSim').onclick=()=>fim(true);$('#dNao').onclick=()=>fim(false);setTimeout(()=>($('#dCampos input')||$('#dSim')).focus(),30);});}
-$('#lista').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=lista.find(x=>x.id===b.dataset.id),a=b.dataset.a;let args={p_rid:r.id,p_acao:a};
-  if(a==='pago'){if(!await pergunta('Confirmar pagamento',`${r.nome}: ativa o plano e soma os dias a partir do vencimento atual (ou de hoje, se já venceu).`,'<label for="fDias">Quantos dias liberar</label><input id="fDias" type="number" min="1" value="30">'))return;args.p_dias=+$('#fDias').value||30;}
+const isoDia=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
+$('#lista').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=lista.find(x=>x.id===b.dataset.id),a=b.dataset.a;
+  if(a==='editar'){
+    if(!await pergunta(`Editar · ${r.codigo||''}`,r.nome,`<label for="fVal">Mensalidade (R$)</label><input id="fVal" type="number" min="0" step="0.01" value="${(+r.valor_mensal||0).toFixed(2)}">
+      <label for="fVence">Vencimento</label><input id="fVence" type="date" value="${r.vence_em?isoDia(r.vence_em):isoDia(Date.now())}">
+      <label for="fFranq">Avisos de WhatsApp por mês</label><input id="fFranq" type="number" min="0" step="50" placeholder="Padrão (${CFG?.franquia_whats??900})" value="${r.franquia_whats??''}">
+      <label for="fObs">Observação interna</label><input id="fObs" maxlength="140" placeholder="Ex.: desconto de parceiro até março" value="${esc(r.observacao||'')}">`))return;
+    const fr=$('#fFranq').value.trim();
+    const args={p_rid:r.id,p_valor:+$('#fVal').value,p_vence:new Date($('#fVence').value+'T23:59:00').toISOString(),p_franquia:fr===''?null:Math.max(0,Math.round(+fr)),p_obs:$('#fObs').value};
+    if(!(args.p_valor>=0)||!$('#fVence').value){toast('Confira o valor e a data',true);return;}
+    b.disabled=true;const{error}=await sb.rpc('admin_editar',args);b.disabled=false;
+    if(error){toast('Não deu certo: '+error.message,true);return;}toast(`${r.codigo} atualizado`);carrega();return;}
+  let args={p_rid:r.id,p_acao:a};
+  if(a==='pago'){if(!await pergunta('Confirmar pagamento',`${r.nome} (${r.codigo}): ativa o plano e soma os dias a partir do vencimento atual (ou de hoje, se já venceu).`,'<label for="fDias">Quantos dias liberar</label><input id="fDias" type="number" min="1" value="30">'))return;args.p_dias=+$('#fDias').value||30;}
   if(a==='dias'){if(!await pergunta('Dar mais dias',`${r.nome}: estende o vencimento sem mudar a situação (bom para estender o teste).`,'<label for="fDias">Dias a mais</label><input id="fDias" type="number" min="1" value="7">'))return;args.p_dias=+$('#fDias').value||7;}
   if(a==='bloquear'&&!await pergunta('Pausar restaurante',`${r.nome}: o cardápio sai do ar na hora e o painel fica só para consulta. Os dados ficam guardados.`))return;
   if(a==='desbloquear'&&!await pergunta('Desbloquear',`${r.nome}: volta a funcionar na hora (com pelo menos 3 dias até o vencimento).`))return;
-  if(a==='valor'){if(!await pergunta('Valor da mensalidade',r.nome,`<label for="fVal">Valor por mês (R$)</label><input id="fVal" type="number" min="0" step="0.01" value="${(+r.valor_mensal).toFixed(2)}">`))return;args.p_valor=+$('#fVal').value;}
   b.disabled=true;const{error}=await sb.rpc('admin_plano',args);b.disabled=false;
   if(error){toast('Não deu certo: '+error.message,true);return;}
-  toast({pago:'Pagamento registrado — restaurante liberado',dias:'Dias adicionados',bloquear:'Restaurante pausado',desbloquear:'Restaurante liberado',valor:'Valor atualizado'}[a]);carrega();
+  toast({pago:'Pagamento registrado — restaurante liberado',dias:'Dias adicionados',bloquear:'Restaurante pausado',desbloquear:'Restaurante liberado'}[a]);carrega();
 });
 $('#busca').oninput=render;$('#filtro').onchange=render;
-async function carrega(){const{data,error}=await sb.rpc('admin_restaurantes');if(error){aviso('Não foi possível carregar: '+error.message);return;}lista=data||[];render();}
-function aviso(t){$('#app').classList.add('hide');const a=$('#aviso');a.classList.remove('hide');a.innerHTML=t;}
-(async()=>{
+async function carrega(){const{data,error}=await sb.rpc('admin_restaurantes');if(error){toast('Não foi possível carregar: '+error.message,true);return;}lista=data||[];render();}
+
+/* ---------- planos ---------- */
+function planosRender(){if(!CFG)return;$('#cValor').value=(+CFG.valor_padrao).toFixed(2);$('#cTeste').value=CFG.dias_teste;$('#cTol').value=CFG.tolerancia_dias;$('#cFranq').value=CFG.franquia_whats;}
+async function salvaCfg(d,msg){const{data,error}=await sb.from('plataforma').update({...d,atualizado_em:new Date().toISOString()}).eq('id',1).select().single();
+  if(error){toast('Não deu certo: '+error.message,true);return false;}CFG=data;toast(msg);render();return true;}
+$('#cSalvar').onclick=e=>ocupado(e.target,async()=>{const n=(id,min,max)=>{const v=+$('#'+id).value;return Number.isFinite(v)&&v>=min&&v<=max?v:null;};
+  const d={valor_padrao:n('cValor',0,100000),dias_teste:n('cTeste',0,90),tolerancia_dias:n('cTol',0,30),franquia_whats:n('cFranq',0,1000000)};
+  if(Object.values(d).some(v=>v===null)){toast('Confira os números: teste até 90 dias, tolerância até 30',true);return;}
+  d.dias_teste=Math.round(d.dias_teste);d.tolerancia_dias=Math.round(d.tolerancia_dias);d.franquia_whats=Math.round(d.franquia_whats);
+  await salvaCfg(d,'Planos e valores salvos');});
+
+/* ---------- recebimento ---------- */
+const PXPH={cnpj:'00.000.000/0000-00',cpf:'000.000.000-00',telefone:'(24) 99999-9999',email:'pix@pratocardapio.com.br',aleatoria:'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'};
+function rTipo(){const t=$('#rTipo').value;document.querySelectorAll('.rx').forEach(e=>e.classList.toggle('hide',!t));$('#rChave').placeholder=PXPH[t]||'';$('#rChave').inputMode=['cpf','cnpj','telefone'].includes(t)?'numeric':t==='email'?'email':'text';}
+$('#rTipo').onchange=()=>{rTipo();$('#rQr').innerHTML='';if($('#rTipo').value)$('#rChave').focus();};
+function recebRender(){if(!CFG)return;const p=CFG.pix||{};$('#rTipo').value=p.chave?(p.tipo||''):'';$('#rChave').value=p.chave||'';$('#rNome').value=p.nome||'';$('#rCidade').value=p.cidade||'';
+  $('#rLink').value=CFG.link_pagamento||'';$('#rWpp').value=fmtTel(CFG.contato_whatsapp)||CFG.contato_whatsapp||'';$('#rEmail').value=CFG.contato_email||'';$('#rQr').innerHTML='';rTipo();}
+function rPix(){const tipo=$('#rTipo').value;if(!tipo)return{pix:null};const chave=$('#rChave').value.trim(),er=Pix.valida(tipo,chave);if(er)return{erro:er};
+  const nome=$('#rNome').value.trim(),cidade=$('#rCidade').value.trim();if(!nome)return{erro:'Informe o nome de quem recebe.'};if(!cidade)return{erro:'Informe a cidade.'};return{pix:{tipo,chave,nome,cidade}};}
+$('#rTestar').onclick=()=>{const r=rPix();if(r.erro){toast(r.erro,true);return;}const cod=Pix.codigo(r.pix,1,'TESTE'),z=$('#rQr');z.innerHTML='<div id="rQrImg"></div><code></code>';z.querySelector('code').textContent=cod;
+  try{new QRCode($('#rQrImg'),{text:cod,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});}catch(e){}};
+$('#rSalvar').onclick=e=>ocupado(e.target,async()=>{const r=rPix();if(r.erro){toast('Pix: '+r.erro,true);return;}
+  const link=$('#rLink').value.trim();if(link&&!/^https:\/\/\S+\.\S+/.test(link)){toast('O link de pagamento precisa começar com https://',true);return;}
+  const em=$('#rEmail').value.trim();if(em&&!/^\S+@\S+\.\S+$/.test(em)){toast('E-mail inválido',true);return;}
+  const w=$('#rWpp').value.replace(/\D/g,'');
+  await salvaCfg({pix:r.pix,link_pagamento:link,contato_whatsapp:w?(w.length<=11?'55'+w:w):'',contato_email:em},'Recebimento salvo — já aparece para os restaurantes');});
+
+/* ---------- início ---------- */
+async function iniciar(){
+  try{sessionStorage.removeItem('prato:irAdmin');}catch(e){}
   const{data:{session}}=await sb.auth.getSession();
-  if(!session)return aviso('<h1>Entre primeiro</h1><p style="color:var(--mute)">Faça login no painel com a conta de administrador.</p><p><a href="./" style="color:var(--ac);font-weight:700">Ir para o painel</a></p>');
+  if(!session){tela('login');return;}
   const{data:ok}=await sb.rpc('sou_admin');
-  if(!ok)return aviso('<h1>Área restrita</h1><p style="color:var(--mute)">Esta página é só para a administração do Pratô Cardápio.</p><p><a href="./" style="color:var(--ac);font-weight:700">Voltar ao painel</a></p>');
-  $('#app').classList.remove('hide');carrega();
-})();
+  if(!ok){$('#ngEmail').textContent=session.user.email||'';tela('negado');return;}
+  $('#aQuem').textContent=session.user.email||'';
+  const c=await sb.from('plataforma').select('*').eq('id',1).single();CFG=c.data||null;
+  tela('app');mostra(aba);carrega();
+}
+iniciar().catch(e=>{console.error(e);tela('login');});
 }
 </script>
 </body>

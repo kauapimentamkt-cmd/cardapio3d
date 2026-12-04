@@ -15,3 +15,10 @@ Aplicadas no projeto Supabase `cardapio3d` em 04/12/2026 (ver Database → Migra
 - `restaurantes.codigo` (ex.: `PRT-1001`), gerado automaticamente pela sequência `privado.restaurante_codigo_seq` no cadastro, único e imutável (trigger `codigo_fixo`).
 - Aparece em "Meu plano" no painel do restaurante e no Admin (busca por código). `admin_restaurantes()` passou a devolver `codigo`.
 - Para mudar o valor de um restaurante: Admin → botão "Valor", ou `admin_plano(<id>, 'valor', p_valor => 290)`.
+
+## 017_plataforma_admin
+- `public.plataforma` (linha única id=1): valor_padrao, dias_teste, tolerancia_dias, franquia_whats, pix, link_pagamento, contato_whatsapp, contato_email. Leitura para usuários logados (o "Meu plano" mostra o Pix), alteração só para admin (RLS `plat_admin`).
+- `privado.tolerancia()` lê `tolerancia_dias`; `criar_restaurante` usa `valor_padrao` e `dias_teste`.
+- `assinaturas.franquia_whats` (null = padrão da plataforma).
+- `admin_editar(rid, valor, vence, franquia, obs)` e `admin_restaurantes()` com whatsapp, modalidade, franquia e pedidos dos últimos 30 dias.
+- `painel/admin.html` virou painel próprio com login (Google ou e-mail), sem precisar de restaurante.

@@ -192,6 +192,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .plano-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
 .plano-g div{background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.plano-g small{display:block;color:var(--mute)}.plano-g b{font-size:20px}
 .inclui{columns:2 240px;padding-left:18px;margin:8px 0 0}.inclui li{margin:4px 0}
+.pl-pix{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:#faf9f7;border:1px solid var(--line);border-radius:14px;padding:16px}
+.pl-qr{width:176px;height:176px;background:#fff;border-radius:12px;padding:8px;flex:none}.pl-qr img,.pl-qr canvas{width:160px!important;height:160px!important}
+.pl-pix-i{display:grid;gap:6px;flex:1;min-width:220px}.pl-pix-i #plPixValor{font-size:26px;line-height:1.1}.pl-pix-i button{justify-self:start}
+.btn-pag{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
+.btn-pag.wa{border-color:#86efac;background:#f0fdf4;color:#15803d}
 </style>
   <div id="faixa" class="faixa hide" role="status"></div>
 
@@ -362,8 +367,15 @@ h2.sec{font-size:18px;margin:26px 0 10px}
   </div>
   <div class="box">
     <h2>Como pagar</h2>
-    <p class="mute" style="margin:6px 0 12px">Pagamento por Pix ou cartão. Fale com a equipe Pratô e liberamos seu acesso assim que o pagamento for confirmado.</p>
-    <div class="acoes"><a class="pri" id="plPagar" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--ac);color:#fff;font-weight:600;text-decoration:none">Pagar meu plano</a><span class="small mute">ou escreva para <b>kauapimentamkt@gmail.com</b></span></div>
+    <p class="mute" style="margin:6px 0 12px" id="plPagTx">Pagamento por Pix ou cartão. Assim que o pagamento for confirmado, seu acesso é liberado.</p>
+    <div class="pl-pix hide" id="plPix">
+      <div class="pl-qr" id="plQr" aria-label="QR code Pix da mensalidade"></div>
+      <div class="pl-pix-i"><small class="mute">Pix da mensalidade</small><b id="plPixValor"></b>
+        <span class="small mute">Abra o app do banco, escolha <b>Pix › Ler QR code</b> ou copie o código.</span>
+        <button class="pri" type="button" id="plCopiar">Copiar código Pix</button>
+        <span class="small mute" id="plPixDados"></span></div>
+    </div>
+    <div class="acoes" style="margin-top:12px"><a class="btn-pag" id="plCartao" target="_blank" rel="noopener">Pagar com cartão</a><a class="btn-pag wa" id="plComprov" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a><a class="btn-pag" id="plPagar">Falar por e-mail</a></div>
   </div>
 </section>
 
@@ -628,6 +640,7 @@ $('#aSair').onclick=$('#semSair').onclick=async()=>{await sb.auth.signOut();loca
 async function iniciar(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){tela('login');return;}
+  try{if(sessionStorage.getItem('prato:irAdmin')){location.replace('admin.html');return;}}catch(e){}
   USER=session.user;UID=USER.id;
   try{const f=JSON.parse(sessionStorage.getItem('prato:destravar')||'null');if(f){sessionStorage.removeItem('prato:destravar');if(f.uid===UID||f.uid==='*'){localStorage.removeItem(chaveTrava());if(f.aba)aba=f.aba;}}}catch(e){}
   if(trancado()&&GESTAO.includes(aba))aba='pedidos';
@@ -642,7 +655,7 @@ async function carregaTudo(rid){
     sb.from('categorias').select('*').eq('restaurante_id',rid).order('ordem'),sb.from('itens').select('*').eq('restaurante_id',rid).order('ordem')]);
   const e=a.error||b.error||c.error||d.error;if(e)throw e;
   R=a.data;cards=b.data;cats=c.data;itens=d.data;
-  const s=await sb.from('assinaturas').select('*').eq('restaurante_id',rid).maybeSingle();ASS=s.data||null;
+  const s=await sb.from('assinaturas').select('*').eq('restaurante_id',rid).maybeSingle();ASS=s.data||null;await carregaPlat();
   sb.rpc('sou_admin').then(({data})=>$('#aAdmin').classList.toggle('hide',!data));
   planoRender();pedLigar();
   $('#aNome').textContent=R.nome;$('#aNomeM').textContent=R.nome;$('#aVer').href=SITE+'?r='+encodeURIComponent(R.slug);
@@ -705,7 +718,17 @@ $('#hLista').addEventListener('change',async e=>{const id=e.target.dataset.hit;i
   if(error){e.target.checked=!v;return falhou(error);}it.disponivel=v;hRender();toast(v?`${it.nome} voltou ao cardápio`:`${it.nome} marcado como esgotado`);});
 
 /* ---------- PLANO / ASSINATURA ---------- */
-const DIA=864e5,TOLERANCIA=3;
+const DIA=864e5;let TOLERANCIA=3,PLAT=null;
+async function carregaPlat(){try{const{data}=await sb.from('plataforma').select('*').eq('id',1).maybeSingle();if(data){PLAT=data;TOLERANCIA=+data.tolerancia_dias||0;}}catch(e){}}
+function plPixRender(){const v=+(ASS?.valor_mensal||0),px=PLAT?.pix,box=$('#plPix');
+  const wpp=String(PLAT?.contato_whatsapp||'').replace(/\D/g,'');const comp=`Olá! Segue o comprovante do plano Pratô do restaurante ${R?.nome||''} (${R?.codigo||''}) — ${brl(v)}.`;
+  $('#plComprov').classList.toggle('hide',!wpp);if(wpp)$('#plComprov').href=`https://wa.me/${wpp}?text=${encodeURIComponent(comp)}`;
+  $('#plCartao').classList.toggle('hide',!PLAT?.link_pagamento);if(PLAT?.link_pagamento)$('#plCartao').href=PLAT.link_pagamento;
+  if(!px?.chave||!(v>0)||!window.Pix){box.classList.add('hide');return;}
+  const cod=Pix.codigo(px,v,(R?.codigo||'PRATO').replace(/\W/g,''));box.classList.remove('hide');$('#plPixValor').textContent=brl(v);
+  $('#plPixDados').textContent=`Recebedor: ${px.nome} · Chave (${Pix.TIPOS[px.tipo]||'Pix'}): ${px.chave}`;
+  const q=$('#plQr');if(q.dataset.c!==cod){q.dataset.c=cod;q.innerHTML='';try{new QRCode(q,{text:cod,width:320,height:320,correctLevel:QRCode.CorrectLevel.M});}catch(e){q.classList.add('hide');}}
+  $('#plCopiar').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(cod);}catch(x){const t=document.createElement('textarea');t.value=cod;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(y){}t.remove();}b.textContent='✓ Código copiado';setTimeout(()=>b.textContent='Copiar código Pix',3000);};}
 function situacao(){
   if(!ASS)return{estado:'pausado',dias:0};
   const v=new Date(ASS.vence_em).getTime(),agora=Date.now(),limite=v+TOLERANCIA*DIA;
@@ -718,7 +741,9 @@ function planoRender(){
   const s=situacao(),f=$('#faixa'),pausado=s.estado==='pausado';
   document.querySelectorAll('[data-aba]').forEach(b=>b.disabled=pausado&&b.dataset.aba!=='plano');
   const msg=`Olá! Quero pagar o plano do Pratô Cardápio do restaurante ${R?.nome||''} (código ${R?.codigo||R?.slug||''}).`;
-  $('#plPagar').href='mailto:kauapimentamkt@gmail.com?subject='+encodeURIComponent('Pagamento do plano Pratô — '+(R?.nome||''))+'&body='+encodeURIComponent(msg);
+  const em=PLAT?.contato_email||'kauapimentamkt@gmail.com';
+  $('#plPagar').href='mailto:'+em+'?subject='+encodeURIComponent('Pagamento do plano Pratô — '+(R?.nome||''))+'&body='+encodeURIComponent(msg);
+  plPixRender();
   const rot={teste:'Teste grátis',ativo:'Ativo',atrasado:'Pagamento pendente',pausado:'Pausado'}[s.estado];
   $('#plSt').textContent=rot;$('#plSt').className='st-plano '+s.estado;
   $('#plCod').textContent=R?.codigo||'—';
