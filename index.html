@@ -559,7 +559,7 @@ async function acompanhar(id,novo){
   pedBarra();if(novo===false)return;
   const d=infoPed,et=ETAPAS[d.modo]||ETAPAS.entrega,idx=d.status==='cancelado'?-1:et.findIndex(x=>x[0]===d.status);
   const prev=new Date(new Date(d.criado_em).getTime()+(d.tempo_max||50)*6e4).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  const msg=`Olá! Sobre o meu pedido nº ${d.numero} no ${d.restaurante}.`;
+  const msg=msgPedidoWa(d);
   abrirSheet(`<div id="acompSheet"><div class="x"><button data-close>Fechar</button></div>
     ${novo?`<div class="ok-ped" style="padding:0 0 6px"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2>${d.pagamento==='pix'&&d.pix&&!d.pago_em?'<p style="margin:4px 0 0">Agora é só pagar o Pix abaixo.</p>':''}</div>`:''}
     <h2 style="margin:4px 0 2px">Pedido nº ${d.numero}</h2>
@@ -574,6 +574,19 @@ async function acompanhar(id,novo){
     ${d.whatsapp?`<a class="wa" href="https://wa.me/${esc(String(d.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Falar com o restaurante no WhatsApp</a>`:''}</div>`,true);
   pixLigar(d);
 }
+function msgPedidoWa(d){const v=x=>brl(x).replace(/ /g,' '),L=[],ret=d.modo==='retirada';
+  L.push(`Olá, *${d.restaurante}*! 😃 Acabei de fazer um pedido pelo cardápio.`,'',`🧾 *Pedido nº ${d.numero}* · ${ret?'Retirada no local':'Entrega'}`,'');
+  (d.itens||[]).forEach(i=>{L.push(`${i.qtd}x ${i.nome} — ${v(i.qtd*i.preco)}`);if(i.obs)L.push(`   _${i.obs}_`);});
+  L.push('',`Subtotal: ${v(+d.subtotal)}`);if(!ret)L.push(`Entrega: ${+d.taxa?v(+d.taxa):'grátis'}`);L.push(`*Total: ${v(+d.total)}*`,'');
+  let pg=`💳 *Pagamento:* ${PAGS[d.pagamento]||d.pagamento||''}`;
+  if(d.pagamento==='pix'&&d.pix)pg+=d.pago_em?' (pago ✅)':' (pelo QR code do cardápio)';
+  else if(d.pagamento==='pix'||d.pagamento==='credito'||d.pagamento==='debito')pg+=ret?' na retirada':' na entrega';
+  if(d.troco_para)pg+=` — troco para ${v(+d.troco_para)}`;L.push(pg);
+  if(ret)L.push(`📍 *Vou retirar em:* ${d.endereco_restaurante||d.restaurante}`);
+  else{L.push(`📍 *Entregar em:* ${d.endereco||''}`);if(d.referencia)L.push(`Ref.: ${d.referencia}`);}
+  if(d.cliente_nome)L.push(`👤 *Nome:* ${d.cliente_nome}`);
+  if(d.observacao)L.push(`📝 *Obs.:* ${d.observacao}`);
+  return L.join('\n');}
 function blocoPix(d){if(d.pagamento!=='pix'||!d.pix||d.status==='cancelado')return '';
   if(d.pago_em)return `<div class="ck pix-pago"><b>✓ Pix recebido</b><span class="sample">O restaurante confirmou o seu pagamento.</span></div>`;
   return `<div class="ck pix"><h3>Pague com Pix</h3><div class="pix-v">${brl(+d.total)}</div>

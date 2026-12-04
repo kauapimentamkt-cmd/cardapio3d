@@ -326,13 +326,15 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .hist-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.hist-r:last-child{border-bottom:0}
 .hist-r small{display:block;color:var(--mute)}
 h2.sec{font-size:18px;margin:26px 0 10px}
+.wa-b{display:inline-flex;align-items:center;text-decoration:none;color:#15803d;border:1px solid #86efac;background:#f0fdf4;border-radius:10px;min-height:36px;padding:0 12px;font-size:14px;font-weight:600}.wa-b::before{content:'';width:8px;height:8px;border-radius:50%;background:#25d366;margin-right:6px}
+.ped-top{flex-wrap:wrap}
 .aovivo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}.aovivo::before{content:"";width:9px;height:9px;border-radius:50%;background:#d6d3d1}
 .aovivo.on{color:var(--ok)}.aovivo.on::before{background:#16a34a;box-shadow:0 0 0 0 rgb(22 163 74/.5);animation:pulso 2s infinite}
 @keyframes pulso{0%{box-shadow:0 0 0 0 rgb(22 163 74/.45)}70%{box-shadow:0 0 0 8px rgb(22 163 74/0)}100%{box-shadow:0 0 0 0 rgb(22 163 74/0)}}
 </style>
 <section id="t-pedidos" class="hide">
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
-    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
+    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><label class="sw sec-delivery" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
   <div class="sec-salao"><h2 class="sec">Mesas abertas</h2><div class="mesas" id="pMesas"></div></div>
   <div class="sec-delivery"><h2 class="sec">Delivery (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
   <div class="sec-salao"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
@@ -941,6 +943,18 @@ async function pedCarrega(){
   $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);$('#bdgPedM').textContent=n+(n===1?' novo':' novos');$('#bdgPedM').classList.toggle('hide',!n);
   if(aba==='pedidos')pedRender(true);
 }
+const waNum=t=>{const d=String(t||'').replace(/\D/g,'');return d?(d.length<=11?'55'+d:d):'';};
+function msgStatusWa(x,st){const nome=(String(x.cliente_nome||'').trim().split(/\s+/)[0])||'tudo bem',n=x.numero?`nº ${x.numero} `:'';
+  const M={novo:`Olá, ${nome} 😃! *Recebemos o seu pedido* ${n}e em breve vamos começar a prepará-lo.\nVou te atualizando sobre o status do seu pedido por aqui 😉`,
+    preparo:`Olá, ${nome}! Vim aqui te dizer que *já estamos preparando* o seu pedido ${n}🚀`,
+    saiu:`Oba, ${nome}! 🛵 Seu pedido ${n}*saiu para entrega* e já está a caminho.${x.endereco?`\n📍 ${x.endereco}`:''}`,
+    pronto:`${nome}, seu pedido ${n}está *pronto para retirar* ✅${R.endereco?`\n📍 ${R.endereco}`:''}`,
+    entregue:`Pedido ${n}*entregue* ✅ Obrigado pela preferência, ${nome}! Bom apetite 😋`,
+    cancelado:`Olá, ${nome}. Infelizmente o seu pedido ${n}foi *cancelado*. Qualquer dúvida, é só chamar por aqui.`,
+    pix:`Olá, ${nome}! *Pix recebido* ✅ Obrigado! Seu pedido ${n}segue normalmente.`};
+  return (M[st]||M.novo).replace(/  +/g,' ');}
+const waLink=(x,st)=>`https://wa.me/${waNum(x.telefone)}?text=${encodeURIComponent(msgStatusWa(x,st))}`;
+const avisoAuto=()=>{try{return localStorage.getItem('prato:avisoWa')!=='0';}catch(e){return true;}};
 const pixApp=x=>x.tipo==='entrega'&&x.pagamento==='pix'&&!!(R?.entrega_config?.pix?.chave||x.pago_em);
 function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${STP[x.status]}</span></div>
   ${x.tipo==='entrega'?`<div class="ent"><span class="modo ${x.modo||'entrega'}">${x.modo==='retirada'?'Retirada no local':'Entrega'}</span>
@@ -951,7 +965,7 @@ function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefo
   <ul>${its.map(i=>`<li><span>${i.qtd}× ${esc(i.nome)}${i.obs?`<small>${esc(i.obs)}</small>`:''}</span><span>${brl(i.qtd*i.preco_unit)}</span></li>`).join('')}</ul>
   ${x.tipo==='entrega'&&x.subtotal!=null?`<div class="tots"><span>Subtotal ${brl(x.subtotal)}</span><span>Entrega ${+x.taxa_entrega?brl(x.taxa_entrega):'grátis'}</span></div>`:''}
   ${pixApp(x)&&!x.pago_em&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-pixok="${x.id}">✓ Confirmar Pix recebido</button></div>`:''}
-  ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${BTN[px]}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button></div>`:''}</div>`;}
+  ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${BTN[px]}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
 function pedRender(soDados){
   if(!soDados)pedCarrega();
   const md=R?.modalidade||'ambos';document.querySelectorAll('.sec-salao').forEach(e=>e.classList.toggle('hide',md==='delivery'));document.querySelectorAll('.sec-delivery').forEach(e=>e.classList.toggle('hide',md==='salao'));
@@ -969,8 +983,11 @@ function pedRender(soDados){
   $('#pFechadas').innerHTML=fe.length?`<div class="hist">${fe.map(c=>`<div class="hist-r"><span><b>Mesa ${esc(c.mesa)}</b> · comanda nº ${c.numero}<small>${hora(c.fechada_em)}${c.forma_pagamento?' · '+esc(c.forma_pagamento):''}</small></span><b>${brl(c.total)}</b><button class="sm" data-reimp="${c.id}">Reimprimir</button></div>`).join('')}<div class="hist-r" style="background:#faf9f7"><b>Total do dia</b><b>${brl(somaDia)}</b><span></span></div></div>`:'<div class="vazio">Nenhuma conta fechada hoje.</div>';
 }
 $('#pAtualizar').onclick=()=>pedCarrega();
+$('#pAvisoWa').checked=avisoAuto();$('#pAvisoWa').onchange=e=>{try{localStorage.setItem('prato:avisoWa',e.target.checked?'1':'0');}catch(x){}};
 $('#t-pedidos').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.pst){if(b.dataset.v==='cancelado'&&!await confirma('Cancelar este pedido? Ele sai da conta da mesa.'))return;
+  if(b.dataset.pst){const xp=pedidos.find(x=>x.id===b.dataset.pst);
+    if(xp&&xp.tipo==='entrega'&&b.dataset.v!=='cancelado'&&avisoAuto()&&waNum(xp.telefone))window.open(waLink(xp,b.dataset.v),'_blank','noopener');
+    if(b.dataset.v==='cancelado'&&!await confirma('Cancelar este pedido? Ele sai da conta da mesa.'))return;
     b.disabled=true;const{error}=await sb.from('pedidos').update({status:b.dataset.v}).eq('id',b.dataset.pst);if(error)return falhou(error);
     pedidos.find(x=>x.id===b.dataset.pst).status=b.dataset.v;pedCarrega();}
   if(b.dataset.imp)imprimeEntrega(pedidos.find(x=>x.id===b.dataset.imp));
