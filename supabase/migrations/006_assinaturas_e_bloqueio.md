@@ -10,3 +10,8 @@ Aplicadas no projeto Supabase `cardapio3d` em 04/12/2026 (ver Database → Migra
 - `criar_restaurante` já cria a assinatura com 7 dias de teste.
 - Admin (`privado.admins`): `public.admin_restaurantes()`, `public.admin_plano(rid, acao, dias, valor, obs)`
   com ações `pago`, `dias`, `bloquear`, `desbloquear`, `cancelar`, `valor`; `public.sou_admin()`.
+
+## 015_codigo_restaurante
+- `restaurantes.codigo` (ex.: `PRT-1001`), gerado automaticamente pela sequência `privado.restaurante_codigo_seq` no cadastro, único e imutável (trigger `codigo_fixo`).
+- Aparece em "Meu plano" no painel do restaurante e no Admin (busca por código). `admin_restaurantes()` passou a devolver `codigo`.
+- Para mudar o valor de um restaurante: Admin → botão "Valor", ou `admin_plano(<id>, 'valor', p_valor => 290)`.

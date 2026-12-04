@@ -48,7 +48,7 @@ h1{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 4px}
     <h1>Restaurantes e assinaturas</h1>
     <p style="color:var(--mute);margin:0">Libere quem pagou, dê mais dias de teste ou pause quem não pagou. Vale na hora para o cardápio e o painel do cliente.</p>
     <div class="nums" id="nums"></div>
-    <div class="filtros"><input id="busca" type="search" placeholder="Buscar restaurante ou e-mail"><select id="filtro" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="teste">Em teste</option><option value="ativo">Ativos</option><option value="atrasado">Pagamento pendente</option><option value="pausado">Pausados</option></select></div>
+    <div class="filtros"><input id="busca" type="search" placeholder="Buscar por código (PRT-1001), nome ou e-mail"><select id="filtro" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="teste">Em teste</option><option value="ativo">Ativos</option><option value="atrasado">Pagamento pendente</option><option value="pausado">Pausados</option></select></div>
 
 <style>
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -60,6 +60,7 @@ td a{color:var(--ink);font-weight:700;text-decoration:none}td a:hover{text-decor
 .st{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .st.ativo{background:#dcfce7;color:#166534}.st.teste{background:#ffedd5;color:#9a3412}.st.atrasado{background:#fee2e2;color:#991b1b}.st.pausado{background:#1c1917;color:#fff}
 .acoes{display:flex;gap:6px;flex-wrap:wrap}
+.cod{display:inline-block;font:700 12px/1 ui-monospace,monospace;background:#1c1917;color:#fff;border-radius:6px;padding:4px 6px;margin-right:8px;vertical-align:middle;letter-spacing:.03em}
 @media(max-width:860px){.filtros{grid-template-columns:1fr}thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:6px 14px}td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:600}.num{text-align:left}}
 </style>
     <table>
@@ -110,11 +111,11 @@ function render(){
   const mrr=comS.filter(r=>r.s.e==='ativo'||r.s.e==='atrasado').reduce((s,r)=>s+(+r.valor_mensal||0),0);
   $('#nums').innerHTML=`<div class="mrr"><small>Receita mensal (ativos)</small><b>${brl(mrr)}</b></div><div><small>Restaurantes</small><b>${comS.length}</b></div>
     <div><small>Em teste</small><b>${cont('teste')}</b></div><div><small>Ativos</small><b>${cont('ativo')}</b></div><div><small>Pendentes / pausados</small><b>${cont('atrasado')} / ${cont('pausado')}</b></div>`;
-  const vis=comS.filter(r=>(!f||r.s.e===f)&&(!q||(r.nome+' '+(r.dono_email||'')+' '+r.slug).toLowerCase().includes(q)));
+  const vis=comS.filter(r=>(!f||r.s.e===f)&&(!q||((r.codigo||'')+' '+r.nome+' '+(r.dono_email||'')+' '+r.slug).toLowerCase().includes(q)));
   $('#vazio').classList.toggle('hide',vis.length>0);
   $('#lista').innerHTML=vis.map(r=>{const s=r.s;const quando=s.e==='teste'?`termina em ${s.d} dia${s.d!==1?'s':''}`:s.e==='ativo'?`em ${s.d} dia${s.d!==1?'s':''}`:s.e==='atrasado'?`pausa em ${s.d} dia${s.d!==1?'s':''}`:r.status==='bloqueado'?'bloqueado manualmente':r.status==='cancelado'?'cancelado':`vencido há ${s.d} dias`;
     return `<tr>
-    <td data-l="Restaurante"><a href="${SITE}?r=${encodeURIComponent(r.slug)}" target="_blank" rel="noopener">${esc(r.nome)}</a><small>criado em ${data(r.criado_em)}${r.observacao?' · '+esc(r.observacao):''}</small></td>
+    <td data-l="Restaurante"><span class="cod" title="Código do restaurante">${esc(r.codigo||'')}</span><a href="${SITE}?r=${encodeURIComponent(r.slug)}" target="_blank" rel="noopener">${esc(r.nome)}</a><small>criado em ${data(r.criado_em)}${r.observacao?' · '+esc(r.observacao):''}</small></td>
     <td data-l="Dono">${esc(r.dono_email||'—')}</td>
     <td data-l="Situação"><span class="st ${s.e}">${ROT[s.e]}</span></td>
     <td data-l="Vencimento">${r.vence_em?data(r.vence_em):'—'}<small>${quando}</small></td>

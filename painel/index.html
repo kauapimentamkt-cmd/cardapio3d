@@ -354,9 +354,9 @@ h2.sec{font-size:18px;margin:26px 0 10px}
     <p class="mute" style="margin:6px 0 0">Enquanto o plano estiver pausado, o cardápio não aparece para os clientes e o painel fica só para consulta. Todos os seus pratos, fotos e configurações continuam guardados. É só regularizar que volta tudo na hora.</p>
   </div>
   <div class="box">
-    <div class="plano-g"><div><small>Plano</small><b>Pratô Cardápio</b></div><div><small>Valor</small><b id="plValor"></b></div><div><small id="plVenceTx">Vencimento</small><b id="plVence"></b></div></div>
+    <div class="plano-g"><div><small>Código do restaurante</small><b id="plCod" style="font-family:ui-monospace,monospace;letter-spacing:.02em"></b></div><div><small>Plano</small><b>Pratô Cardápio</b></div><div><small>Valor</small><b id="plValor"></b></div><div><small id="plVenceTx">Vencimento</small><b id="plVence"></b></div></div>
     <h2 style="margin-top:14px">O que está incluso</h2>
-    <ul class="inclui"><li>Cardápio digital com seu link e QR code</li><li>Pratos ilimitados com fotos</li><li>Giro 360° e modelo 3D dos pratos</li><li>"Ver na minha mesa" em realidade aumentada</li><li>Pedidos pelo WhatsApp</li><li>Painel para editar tudo na hora</li></ul>
+    <ul class="inclui"><li>Cardápio digital com seu link e QR code</li><li>Pratos ilimitados com fotos</li><li>Giro 360° e modelo 3D dos pratos</li><li>"Ver na minha mesa" em realidade aumentada</li><li>Pedidos de mesa e delivery em tempo real no painel</li><li>Pix com QR code no delivery</li><li>Conta impressa com a sua marca</li><li>Painel para editar tudo na hora</li></ul>
   </div>
   <div class="box">
     <h2>Como pagar</h2>
@@ -715,10 +715,11 @@ const dataBR=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'lon
 function planoRender(){
   const s=situacao(),f=$('#faixa'),pausado=s.estado==='pausado';
   document.querySelectorAll('[data-aba]').forEach(b=>b.disabled=pausado&&b.dataset.aba!=='plano');
-  const msg=`Olá! Quero pagar o plano do Pratô Cardápio do restaurante ${R?.nome||''} (${R?.slug||''}).`;
+  const msg=`Olá! Quero pagar o plano do Pratô Cardápio do restaurante ${R?.nome||''} (código ${R?.codigo||R?.slug||''}).`;
   $('#plPagar').href='mailto:kauapimentamkt@gmail.com?subject='+encodeURIComponent('Pagamento do plano Pratô — '+(R?.nome||''))+'&body='+encodeURIComponent(msg);
   const rot={teste:'Teste grátis',ativo:'Ativo',atrasado:'Pagamento pendente',pausado:'Pausado'}[s.estado];
   $('#plSt').textContent=rot;$('#plSt').className='st-plano '+s.estado;
+  $('#plCod').textContent=R?.codigo||'—';
   $('#plValor').textContent=ASS?brl(ASS.valor_mensal)+'/mês':'—';
   $('#plVenceTx').textContent=s.estado==='teste'?'Teste grátis até':'Vencimento';$('#plVence').textContent=ASS?dataBR(ASS.vence_em):'—';
   $('#plPausado').classList.toggle('hide',!pausado);
