@@ -10,3 +10,8 @@ Aplicada no projeto Supabase `cardapio3d` em 04/12/2026.
 - `public.fazer_pedido(slug, tipo, itens, mesa, nome, endereco)`: preço vem do banco, só itens disponíveis,
   restaurante com plano liberado, até 40 linhas, limite de 30 pedidos/minuto por restaurante.
 - `public.pedir_conta(slug, mesa)`: marca a comanda aberta da mesa como "pediu a conta".
+
+## 009 — Minha mesa
+- `fazer_pedido` devolve também `comanda` (código da comanda).
+- `public.minha_mesa(comanda)`: o cliente vê os pedidos, status e subtotal só da comanda cujo código recebeu (aberta ou fechada há até 6 h).
+- `public.pedir_conta_comanda(comanda)`: pede a conta pela própria comanda.

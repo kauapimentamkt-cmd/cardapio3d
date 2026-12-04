@@ -32,7 +32,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .top .in{display:flex;gap:12px;align-items:center;min-height:60px}
 .logo{font-weight:800;font-size:20px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:480px){.logo{font-size:17px}.top nav button{padding:0 10px}}
-.topst{font-size:14px;opacity:.8;white-space:nowrap}.contab{min-height:38px;border-radius:99px;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 35%,transparent);font-size:14px;font-weight:600;white-space:nowrap;padding:0 14px}
+.topst{font-size:14px;opacity:.8;white-space:nowrap}
 @media(max-width:520px){.topst{display:none}}
 .logo img{height:40px;width:auto;display:block;border-radius:6px}
 .top nav button{background:transparent;color:#d6d3d1;border-color:transparent}
@@ -41,7 +41,6 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 <header class="top"><div class="in">
   <span class="logo" id="logo"></span>
   <span class="topst" id="topSt"></span>
-  <button class="contab hide" id="pedirConta" type="button">Pedir a conta</button>
 </div></header>
 
 <!-- ============ CARDÁPIO ============ -->
@@ -123,7 +122,21 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 </style>
   <footer class="foot"><div class="in" id="foot"></div></footer>
 </main>
-<button class="pri hide" id="cartbar" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:center;z-index:6;box-shadow:0 8px 24px rgb(0 0 0/.25)"><span id="cartN"></span><span id="cartT"></span></button>
+<style>
+.barra-baixo{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;gap:8px;z-index:6}
+.barra-baixo button{min-height:54px;border-radius:14px;box-shadow:0 8px 24px rgb(0 0 0/.22)}
+#cartbar{flex:1;display:flex;justify-content:space-between;align-items:center}
+#mesaBtn{flex:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:700;padding:0 16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.15}
+#mesaBtn small{font-weight:500;color:var(--mute);font-size:12px}
+#cartbar span{white-space:nowrap}
+#mesaBtn:not(.hide)~#cartbar{justify-content:center}#mesaBtn:not(.hide)~#cartbar #cartN{display:none}
+.barra-baixo.so-mesa #mesaBtn{flex:1;flex-direction:row;justify-content:space-between;align-items:center}
+.barra-baixo.so-mesa #mesaBtn small{font-size:14px}
+</style>
+<div class="barra-baixo" id="barraBaixo">
+  <button class="hide" id="mesaBtn" type="button"><span id="mesaTx">Minha mesa</span><small id="mesaSub"></small></button>
+  <button class="pri hide" id="cartbar" type="button"><span id="cartN"></span><span id="cartT"></span></button>
+</div>
 
 <!-- ============ DETALHE / CARRINHO ============ -->
 <style>
@@ -159,6 +172,9 @@ model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(
 .seg{display:flex;gap:8px;margin:12px 0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .erro{color:#b91c1c;font-size:14px;margin:8px 0 0}
+.aviso-mesa{background:color-mix(in srgb,var(--ac) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-bottom:8px}
+.mp{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:8px}.mp .line:last-child{border-bottom:0}.mp.cancelado{opacity:.5;text-decoration:line-through}
+.mp-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:6px}.mp-st{font-weight:700;color:var(--ink)}
 .ok-ped{text-align:center;padding:18px 4px 6px}.ok-ped h2{margin:10px 0 6px;font-size:26px}.ok-ped p{color:var(--mute);margin:0 0 18px}
 .ok-ic{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);display:grid;place-items:center;font-size:28px;font-weight:800;margin:0 auto}
 .msg{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font-size:14px}
@@ -341,13 +357,53 @@ function atualizaBarra(){
   const n=carrinho.reduce((s,c)=>s+c.qtd,0),t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
   $('#cartN').textContent=n+(n===1?' item':' itens');$('#cartT').textContent='Ver pedido · '+brl(t);
   $('#cartbar').classList.toggle('hide',!n||$('#v-menu').classList.contains('hide'));
+  mesaBarra();
 }
 $('#cartbar').addEventListener('click',abrirCarrinho);
 const rpc=(fn,body)=>fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(d?.message||'Erro '+r.status);return d;});
-let mesaAtual=(new URLSearchParams(location.search).get('mesa')||'').slice(0,12);
-try{mesaAtual=mesaAtual||sessionStorage.getItem('mesa:'+(new URLSearchParams(location.search).get('r')||'exemplo'))||'';}catch(e){}
-const guardaMesa=m=>{mesaAtual=m;try{sessionStorage.setItem('mesa:'+restaurante.slug,m);}catch(e){}contaBtn();};
-function contaBtn(){const b=$('#pedirConta');if(b)b.classList.toggle('hide',!mesaAtual||restaurante.indisponivel);if(b&&mesaAtual)b.textContent='Pedir a conta · Mesa '+mesaAtual;}
+/* ===== Minha mesa: o cliente acompanha o que pediu, pede mais e pede a conta ===== */
+const slugAtual=()=>restaurante.slug||new URLSearchParams(location.search).get('r')||'exemplo';
+const guarda={get:k=>{try{return sessionStorage.getItem(k+':'+slugAtual())||'';}catch(e){return '';}},set:(k,v)=>{try{v?sessionStorage.setItem(k+':'+slugAtual(),v):sessionStorage.removeItem(k+':'+slugAtual());}catch(e){}}};
+let mesaAtual=(new URLSearchParams(location.search).get('mesa')||'').slice(0,12),comanda='',mesaInfo=null,timerMesa=null;
+function mesaIni(){mesaAtual=mesaAtual||guarda.get('mesa');comanda=guarda.get('comanda');if(comanda)mesaAtualiza();}
+async function mesaAtualiza(){
+  if(!comanda){mesaInfo=null;return mesaBarra();}
+  try{const d=await rpc('minha_mesa',{p_comanda:comanda});
+    if(!d){comanda='';guarda.set('comanda','');mesaInfo=null;}else mesaInfo=d;}catch(e){}
+  mesaBarra();if(!$('#sheet').classList.contains('hide')&&$('#mesaSheet'))abrirMesa(true);
+}
+function mesaBarra(){
+  const b=$('#mesaBtn'),temCarrinho=carrinho.length>0,ativa=mesaInfo&&mesaInfo.status==='aberta';
+  b.classList.toggle('hide',!ativa||restaurante.indisponivel||$('#v-menu').classList.contains('hide'));
+  $('#barraBaixo').classList.toggle('so-mesa',ativa&&!temCarrinho);
+  if(ativa){$('#mesaTx').textContent='Minha mesa';$('#mesaSub').textContent=temCarrinho?'Mesa '+mesaInfo.mesa:`Mesa ${mesaInfo.mesa} · ${brl(+mesaInfo.subtotal)}`;}
+}
+const STC={novo:'Recebido',preparo:'Em preparo',entregue:'Entregue',cancelado:'Cancelado'};
+function abrirMesa(reaproveita){
+  const d=mesaInfo;if(!d)return;
+  if(d.status!=='aberta'){comanda='';guarda.set('comanda','');
+    abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Conta fechada</h2><p>Obrigado pela visita${d.total_fechado?` · total ${brl(+d.total_fechado)}`:''}!</p><button class="pri" data-close style="width:100%">Voltar ao cardápio</button></div>`,true);mesaInfo=null;mesaBarra();return;}
+  const sub=+d.subtotal,taxa=Math.round(sub*(+d.taxa_pct||0))/100;
+  const html=`<div id="mesaSheet"><div class="x"><button data-close>Fechar</button></div>
+    <h2 style="margin:4px 0 2px">Minha mesa</h2><p class="sample" style="margin:0 0 10px">Mesa ${esc(d.mesa)} · comanda nº ${d.numero}</p>
+    ${d.conta_pedida?'<div class="aviso-mesa">Conta pedida. A equipe já foi avisada e está a caminho.</div>':''}
+    ${d.pedidos.map(p=>`<div class="mp ${p.status}"><div class="mp-h"><span>${new Date(p.criado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><span class="mp-st">${STC[p.status]}</span></div>
+      ${p.itens.map(i=>`<div class="line"><div>${i.qtd}× ${esc(i.nome)}${i.obs?`<small>${esc(i.obs)}</small>`:''}</div><div style="white-space:nowrap">${brl(i.qtd*i.preco)}</div></div>`).join('')}</div>`).join('')}
+    <div class="line"><span>Subtotal</span><b>${brl(sub)}</b></div>
+    ${+d.taxa_pct?`<div class="line"><span>Taxa de serviço opcional (${String(+d.taxa_pct).replace('.',',')}%)</span><span>${brl(taxa)}</span></div>`:''}
+    <div class="line" style="border:0"><b>Total previsto</b><b>${brl(sub+taxa)}</b></div>
+    <div style="display:grid;gap:8px;margin-top:12px"><button class="pri" id="mPedirMais" type="button">Pedir mais coisas</button>
+    <button id="mConta" type="button" ${d.conta_pedida?'disabled':''}>${d.conta_pedida?'Conta já pedida':'Pedir a conta'}</button></div></div>`;
+  abrirSheet(html,true);
+  $('#mPedirMais').onclick=()=>{fecharSheet();if(carrinho.length)abrirCarrinho();else window.scrollTo({top:$('.bar').offsetTop,behavior:'smooth'});};
+  $('#mConta').onclick=pedirConta;
+}
+async function pedirConta(){
+  if(!comanda)return;const b=$('#mConta');if(b){b.disabled=true;b.textContent='Avisando a equipe…';}
+  try{await rpc('pedir_conta_comanda',{p_comanda:comanda});await mesaAtualiza();abrirMesa();}
+  catch(e){if(b){b.disabled=false;b.textContent='Pedir a conta';}alert('Não deu para pedir a conta agora. Chame o garçom, por favor.');}
+}
+$('#mesaBtn').addEventListener('click',()=>{abrirMesa();mesaAtualiza();});
 function abrirCarrinho(){
   const t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
   abrirSheet(`<div class="x"><button data-close>Fechar</button></div><h2 style="margin:4px 0 8px">Seu pedido</h2>
@@ -364,12 +420,13 @@ function abrirCarrinho(){
     if(tipoPedido==='mesa'){
       const mesa=$('#mesa').value.trim();if(!mesa){err.textContent='Informe o número da mesa.';err.classList.remove('hide');$('#mesa').focus();return;}
       $('#fin').disabled=true;$('#fin').textContent='Enviando…';
-      try{await rpc('fazer_pedido',{p_slug:restaurante.slug,p_tipo:'mesa',p_itens:itensP,p_mesa:mesa});}
+      let resp;try{resp=await rpc('fazer_pedido',{p_slug:restaurante.slug,p_tipo:'mesa',p_itens:itensP,p_mesa:mesa});}
       catch(e){$('#fin').disabled=false;$('#fin').textContent='Enviar pedido para a cozinha';err.textContent=/indispon/.test(e.message)?'Algum item ficou indisponível agora. Revise o pedido.':'Não conseguimos enviar. Tente de novo ou chame o garçom.';err.classList.remove('hide');return;}
-      guardaMesa(mesa);carrinho=[];atualizaBarra();
-      abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Já chegou na cozinha da <b>Mesa ${esc(mesa)}</b>. Pode pedir mais coisas quando quiser.</p>
-        <button class="pri" data-close style="width:100%">Voltar ao cardápio</button><button id="okConta" style="width:100%;margin-top:8px">Pedir a conta</button></div>`,true);
-      $('#okConta').onclick=pedirConta;return;
+      mesaAtual=mesa;guarda.set('mesa',mesa);if(resp?.comanda){comanda=resp.comanda;guarda.set('comanda',comanda);}
+      carrinho=[];atualizaBarra();mesaAtualiza();
+      abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Já chegou na cozinha da <b>Mesa ${esc(mesa)}</b>. Acompanhe tudo em <b>Minha mesa</b>, peça mais quando quiser e peça a conta por lá.</p>
+        <button class="pri" data-close style="width:100%">Continuar no cardápio</button><button id="okMesa" style="width:100%;margin-top:8px">Ver minha mesa</button></div>`,true);
+      $('#okMesa').onclick=()=>abrirMesa();return;
     }
     const nome=$('#nome').value.trim(),end=$('#end').value.trim();
     if(!nome||!end){err.textContent='Informe seu nome e endereço.';err.classList.remove('hide');return;}
@@ -377,12 +434,6 @@ function abrirCarrinho(){
     const msg=`Pedido · ${restaurante.nome}\n\n${carrinho.map(c=>`${c.qtd}x ${c.nome} — ${brl(c.qtd*c.preco)}${c.obs?`\n   obs: ${c.obs}`:''}`).join('\n')}\n\nTotal: ${brl(t)}\nNome: ${nome}\nEndereço: ${end}`;
     $('#out').innerHTML=`<p class="sample">Mensagem que vai pro WhatsApp do restaurante:</p><div class="msg"></div><p><a href="https://wa.me/${esc((restaurante.whatsapp||'').replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>`;
     $('#out .msg').textContent=msg;};
-}
-async function pedirConta(){
-  if(!mesaAtual)return;
-  try{const ok=await rpc('pedir_conta',{p_slug:restaurante.slug,p_mesa:mesaAtual});
-    abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">${ok?'✓':'!'}</div><h2>${ok?'Conta pedida':'Nenhum pedido aberto'}</h2><p>${ok?`A equipe já foi avisada e leva a conta da <b>Mesa ${esc(mesaAtual)}</b> em instantes.`:`Não encontramos pedidos abertos na Mesa ${esc(mesaAtual)}. Se precisar, chame o garçom.`}</p><button class="pri" data-close style="width:100%">Ok</button></div>`,true);}
-  catch(e){abrirSheet(`<div class="ok-ped"><h2>Não deu para pedir a conta</h2><p>Chame o garçom, por favor.</p><button class="pri" data-close style="width:100%">Ok</button></div>`,true);}
 }
 function abrirSheet(h,sm){$('#panel').innerHTML=h;$('#panel').className='panel'+(sm?' sm':'');$('#panel').onclick=null;$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';}
 function fecharSheet(){if(/^#prato-/.test(location.hash))history.replaceState(null,'','#menu');$('#sheet').classList.add('hide');$('#panel').innerHTML='';document.body.style.overflow='';}
@@ -392,7 +443,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 const rota=()=>{const h=location.hash;const m=h.match(/^#prato-([0-9a-f-]{8,})$/);const it=m&&itens.find(i=>i.id===m[1]);if(it&&it.disponivel&&$('#sheet').classList.contains('hide'))abrirItem(it);};
 window.addEventListener('hashchange',rota);
 $('#secs').innerHTML='<p class="empty">Carregando cardápio…</p>';
-carregar().then(()=>{if(restaurante.indisponivel)return indisponivel();renderMenu();rota();contaBtn();$('#pedirConta').onclick=pedirConta;}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
+carregar().then(()=>{if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();timerMesa=setInterval(()=>{if(comanda&&!document.hidden)mesaAtualiza();},20000);}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
 }
 </script>
 </body>
