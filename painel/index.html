@@ -54,7 +54,6 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
     <p class="mute small" id="lSub" style="margin:0 0 14px">Primeira vez aqui? Escolha como quer entrar.</p>
     <div class="soc">
       <button type="button" data-oauth="google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h6c-.3 1.4-1 2.5-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8C3.9 20.5 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7.1H2.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9l3.6-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>Continuar com Google</button>
-      <button type="button" data-oauth="apple"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9s-2-.9-3.3-.9c-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.8-4.1zM14 5.1c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>Continuar com Apple</button>
       <button type="button" data-oauth="facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continuar com Facebook</button>
     </div>
     <div id="socMsg" class="msg hide" role="status"></div>
@@ -335,7 +334,7 @@ function seletorPaleta(box,ini,nomeFn,aoMudar){
 /* ---------- login ---------- */
 let criando=true;let provedores=null;
 fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(d=>provedores=d.external||{}).catch(()=>{});
-document.querySelectorAll('[data-oauth]').forEach(b=>b.onclick=async()=>{const p=b.dataset.oauth,nome={google:'Google',apple:'Apple',facebook:'Facebook'}[p];
+document.querySelectorAll('[data-oauth]').forEach(b=>b.onclick=async()=>{const p=b.dataset.oauth,nome={google:'Google',facebook:'Facebook'}[p];
   const m=$('#socMsg');m.className='msg hide';
   if(!provedores){try{provedores=(await (await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}})).json()).external||{};}catch(e){provedores={};}}
   if(!provedores[p]){m.className='msg';m.textContent=`O login com ${nome} está sendo ativado. Por enquanto, crie sua conta com e-mail e senha logo abaixo.`;return;}
