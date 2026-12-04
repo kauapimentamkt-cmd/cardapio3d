@@ -91,6 +91,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .side .marca{font-weight:800;color:#fff;font-size:18px;padding:4px 10px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side nav{display:flex;flex-direction:column;gap:4px}
 .side nav button{background:none;border:0;color:#d6d3d1;text-align:left;font-weight:600}
+.bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--ac);color:#fff;font-size:12px;font-weight:800;margin-left:4px}
 .side nav button:disabled{opacity:.35;cursor:not-allowed}
 .side nav button[aria-current=true]{background:#292524;color:#fff;box-shadow:inset 3px 0 var(--ac)}
 .side .pe{margin-top:auto;display:flex;flex-direction:column;gap:6px}
@@ -117,12 +118,13 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
   <aside class="side">
     <div class="marca" id="aNome"></div>
     <nav aria-label="Seções do painel">
+      <button data-aba="pedidos" aria-current="false">Pedidos <span class="bdg hide" id="bdgPed"></span></button>
       <button data-aba="restaurante" aria-current="true">Restaurante</button>
       <button data-aba="cardapios" aria-current="false">Cardápios</button>
       <button data-aba="pratos" aria-current="false">Pratos</button>
       <button data-aba="plano" aria-current="false">Meu plano</button>
     </nav>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin<span class="lg"> ⚙</span></a><a id="aVer" target="_blank" rel="noopener"><span class="lg">Ver </span>Cardápio ↗</a><button id="aSair">Sair</button></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin<span class="lg">&nbsp;⚙</span></a><a id="aVer" target="_blank" rel="noopener"><span class="lg">Ver&nbsp;</span>cardápio ↗</a><button id="aSair">Sair</button></div>
   </aside>
   <main class="main">
 <style>
@@ -178,6 +180,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <div><label for="rPag">Formas de pagamento</label><input id="rPag"></div>
       <div><label for="rTaxa">Taxa de serviço (%)</label><input id="rTaxa" type="number" min="0" max="30" step="0.5"></div>
       <div class="full"><label for="rAviso">Aviso no rodapé</label><textarea id="rAviso" rows="2"></textarea></div>
+      <div><label for="rRazao">Razão social (aparece na conta)</label><input id="rRazao" maxlength="120" placeholder="Opcional"></div>
+      <div><label for="rCnpj">CNPJ (aparece na conta)</label><input id="rCnpj" inputmode="numeric" maxlength="18" placeholder="Opcional"></div>
     </div>
   </div>
   <div class="barra"><button class="pri" id="rSalvar">Salvar alterações</button></div>
@@ -199,6 +203,38 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
   <div class="cab"><div><h1>Cardápios e categorias</h1><p class="mute" style="margin:0">Os cardápios viram as abas do topo (ex.: Menu principal, Bebidas). As categorias viram os botões de navegação.</p></div>
     <button class="pri" id="cNovo">+ Novo cardápio</button></div>
   <div id="cLista"></div>
+</section>
+
+<!-- ---------- ABA PEDIDOS ---------- -->
+<style>
+.ped-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ped-top .sw{font-size:14px}
+.mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:8px}
+.mesa{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.mesa.conta{border:2px solid var(--ac);box-shadow:0 0 0 4px #ffedd5}
+.mesa-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:14px 16px 10px}
+.mesa-h b{font-size:22px;line-height:1.1;display:block}.mesa-h small{color:var(--mute)}
+.aviso-conta{background:var(--ac);color:#fff;font-weight:700;font-size:13px;padding:6px 16px}
+.ped{border-top:1px solid var(--line);padding:10px 16px}
+.ped-l{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:13px;color:var(--mute)}
+.ped ul{margin:0;padding:0;list-style:none;font-size:15px}.ped li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.ped li small{display:block;color:var(--mute);font-size:12px}
+.ped.cancelado{opacity:.45;text-decoration:line-through}
+.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.chip.novo{background:#fee2e2;color:#991b1b}.chip.preparo{background:#fef3c7;color:#92400e}.chip.entregue{background:#dcfce7;color:#166534}.chip.cancelado{background:#f5f5f4;color:#57534e}
+.mesa-f{margin-top:auto;border-top:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#faf9f7}
+.mesa-f b{font-size:18px}
+.vazio{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--mute);text-align:center}
+.hist{background:#fff;border:1px solid var(--line);border-radius:14px}
+.hist-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.hist-r:last-child{border-bottom:0}
+.hist-r small{display:block;color:var(--mute)}
+h2.sec{font-size:18px;margin:26px 0 10px}
+</style>
+<section id="t-pedidos" class="hide">
+  <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
+    <div class="ped-top"><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
+  <h2 class="sec">Mesas abertas</h2><div class="mesas" id="pMesas"></div>
+  <h2 class="sec">Entregas (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div>
+  <h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div>
 </section>
 
 <!-- ---------- ABA PLANO ---------- -->
@@ -296,6 +332,48 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
   <div class="extra"><label class="sw"><input type="checkbox" id="eDisp"> Disponível hoje</label></div>
   <div class="barra"><button class="del" id="eExcluir">Excluir prato</button><button class="pri" id="eSalvar">Salvar prato</button></div>
 </div></div>
+
+<style>
+.cc{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.cc-prev{background:#e7e5e4;border-radius:14px;padding:18px;display:flex;justify-content:center;max-height:70vh;overflow:auto}
+.cc .recibo{box-shadow:0 6px 20px rgb(0 0 0/.12)}
+@media(max-width:760px){.cc{grid-template-columns:1fr}.cc-prev{max-height:none}}
+/* ---- a conta impressa ---- */
+.recibo{background:#fff;color:#000;font:13px/1.45 "Courier New",ui-monospace,monospace;width:80mm;max-width:100%;padding:6mm 5mm}
+.recibo.a4{width:150mm;font-size:14px;padding:12mm}
+.recibo .rc{text-align:center}.recibo .logo{max-width:46mm;max-height:22mm;object-fit:contain;display:block;margin:0 auto 3mm;filter:grayscale(1)}
+.recibo .logo.inv{filter:grayscale(1) invert(1)}
+.recibo .nm{font:800 17px/1.2 Inter,system-ui,sans-serif;margin:0 0 1mm}
+.recibo .tit{font:700 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;margin:3mm 0 1mm}
+.recibo hr{border:0;border-top:1px dashed #000;margin:3mm 0}
+.recibo .ln{display:flex;justify-content:space-between;gap:3mm}.recibo .ln span:last-child{white-space:nowrap}
+.recibo .it{margin:1.2mm 0}.recibo .it small{display:block;color:#333;padding-left:4mm}
+.recibo .tot{font:800 17px/1.3 Inter,system-ui,sans-serif}
+.recibo .peq{font-size:11px}
+#impressao{display:none}
+@media print{
+  @page{margin:0}
+  body *{visibility:hidden!important}
+  #impressao,#impressao *{visibility:visible!important}
+  #impressao{display:block!important;position:absolute;left:0;top:0}
+  #impressao .recibo{box-shadow:none}
+}
+</style>
+<div class="modal hide" id="cc" role="dialog" aria-modal="true" aria-labelledby="ccTit" style="justify-content:center;align-items:center;padding:16px"><div class="gaveta" style="height:auto;max-height:94vh;width:min(920px,100%);border-radius:18px;padding-bottom:16px">
+  <div class="cab" style="margin-bottom:10px"><h2 id="ccTit">Fechar conta</h2><button id="ccFechar" type="button">Fechar</button></div>
+  <div class="cc">
+    <div class="cc-prev"><div id="ccRecibo"></div></div>
+    <div>
+      <label class="sw" style="margin-top:4px"><input type="checkbox" id="ccTaxa"> <span id="ccTaxaTx">Incluir taxa de serviço</span></label>
+      <label for="ccDesc">Desconto (R$)</label><input id="ccDesc" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+      <label for="ccPag">Forma de pagamento</label><select id="ccPag"><option value="">Ainda não definida</option><option>Pix</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Dinheiro</option><option>Vale-refeição</option></select>
+      <label for="ccPapel">Papel</label><select id="ccPapel"><option value="80">Impressora térmica (80 mm)</option><option value="a4">Folha A4</option></select>
+      <div style="display:grid;gap:8px;margin-top:18px"><button id="ccImprimir" type="button">Imprimir conta</button><button class="pri" id="ccReceber" type="button">Receber e fechar mesa</button></div>
+      <p class="small mute" style="margin:10px 0 0">A conta não é documento fiscal. A nota fiscal (NFC-e) vai ser ativada numa próxima etapa.</p>
+    </div>
+  </div>
+</div></div>
+<div id="impressao" aria-hidden="true"></div>
 
 <div class="dlg hide" id="dlg"><div><p id="dlgTx"></p><div class="acoes" style="justify-content:flex-end"><button id="dlgNao">Cancelar</button><button class="pri" id="dlgSim">Confirmar</button></div></div></div>
 <div class="toast hide" id="toast" role="status" aria-live="polite"></div>
@@ -412,15 +490,15 @@ async function carregaTudo(rid){
   R=a.data;cards=b.data;cats=c.data;itens=d.data;
   const s=await sb.from('assinaturas').select('*').eq('restaurante_id',rid).maybeSingle();ASS=s.data||null;
   sb.rpc('sou_admin').then(({data})=>$('#aAdmin').classList.toggle('hide',!data));
-  planoRender();
+  planoRender();pedLigar();
   $('#aNome').textContent=R.nome;$('#aVer').href=SITE+'?r='+encodeURIComponent(R.slug);
 }
 
 /* ---------- navegação ---------- */
 document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>mostraAba(b.dataset.aba));
 function mostraAba(a){if(situacao().estado==='pausado')a='plano';aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));
-  ['restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
-  ({restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();window.scrollTo(0,0);}
+  ['pedidos','restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
+  ({pedidos:pedRender,restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();window.scrollTo(0,0);}
 
 /* ---------- PLANO / ASSINATURA ---------- */
 const DIA=864e5,TOLERANCIA=3;
@@ -452,7 +530,7 @@ function planoRender(){
 $('#faixa').addEventListener('click',e=>{if(e.target.closest('[data-ir-plano]'))mostraAba('plano');});
 
 /* ---------- RESTAURANTE ---------- */
-const campos={rNome:'nome',rDesc:'descricao',rHorario:'horario',rEnd:'endereco',rWpp:'whatsapp',rInsta:'instagram',rPag:'pagamento',rTaxa:'taxa_servico',rAviso:'aviso_rodape'};
+const campos={rNome:'nome',rDesc:'descricao',rHorario:'horario',rEnd:'endereco',rWpp:'whatsapp',rInsta:'instagram',rPag:'pagamento',rTaxa:'taxa_servico',rAviso:'aviso_rodape',rRazao:'razao_social',rCnpj:'cnpj'};
 function rPrev(){const b=$('#pBanner');b.style.backgroundImage=R.banner_url?`url("${R.banner_url.replace(/["\\]/g,'')}")`:'';
   $('#pNome').textContent=$('#rNome').value||'Nome do restaurante';$('#pDesc').textContent=$('#rDesc').value;
   $('#pLogo').innerHTML=R.logo_url?`<img src="${esc(R.logo_url)}" alt="Logo">`:'Sem logo';
@@ -469,6 +547,7 @@ $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
   const d={};for(const[id,k]of Object.entries(campos))d[k]=$('#'+id).value.trim();
   if(!d.nome){toast('O nome do restaurante não pode ficar vazio',true);return;}
   const c=palRest.valor();Object.assign(d,{cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto});
+  d.cnpj=d.cnpj.replace(/\D/g,'').slice(0,14);if(d.cnpj&&d.cnpj.length!==14){toast('CNPJ precisa ter 14 números',true);return;}
   d.taxa_servico=Math.max(0,Math.min(30,parseFloat(d.taxa_servico)||0));d.whatsapp=d.whatsapp.replace(/\D/g,'');
   if(d.whatsapp&&d.whatsapp.length<=11)d.whatsapp='55'+d.whatsapp;d.instagram=d.instagram.replace(/^@/,'');
   const{data,error}=await sb.from('restaurantes').update(d).eq('id',R.id).select().single();if(error)return falhou(error);
@@ -601,6 +680,109 @@ $('#eExcluir').onclick=async()=>{if(!await confirma(`Excluir "${ed.nome}" do car
   const{error}=await sb.from('itens').delete().eq('id',ed.id);if(error)return falhou(error);
   const todas=[...(ed.fotos||[]),...ed.removidas,ed.modelo_3d].filter(u=>/\/storage\/v1\//.test(u||''));for(const u of todas)apagaMidia(u);
   itens=itens.filter(i=>i.id!==ed.id);ed.novasMidias=[];await fechaEditor(true);pRender();toast('Prato excluído');};
+
+/* ---------- PEDIDOS ---------- */
+let comandas=[],pedidos=[],pitens=[],vistos=null,timerPed=null,ccAtual=null;
+const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const minAtras=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'agora':m<60?`há ${m} min`:`há ${Math.floor(m/60)} h ${m%60} min`;};
+const STP={novo:'Novo',preparo:'Em preparo',entregue:'Entregue',cancelado:'Cancelado'},PROX={novo:'preparo',preparo:'entregue'};
+const BTN={novo:'Começar preparo',preparo:'Marcar entregue'};
+const itensDe=pid=>pitens.filter(i=>i.pedido_id===pid);
+const totalPed=pid=>itensDe(pid).reduce((s,i)=>s+i.qtd*i.preco_unit,0);
+const pedsDaComanda=cid=>pedidos.filter(x=>x.comanda_id===cid).sort((a,b)=>new Date(a.criado_em)-new Date(b.criado_em));
+const subtotal=cid=>pedsDaComanda(cid).filter(x=>x.status!=='cancelado').reduce((s,x)=>s+totalPed(x.id),0);
+function bip(){if(!$('#pSom').checked)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.18].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.15);o.start(c.currentTime+d);o.stop(c.currentTime+d+.16);});}catch(e){}}
+async function pedCarrega(){
+  if(!R)return;const desde=new Date(Date.now()-36*36e5).toISOString();
+  const [a,b]=await Promise.all([sb.from('comandas').select('*').eq('restaurante_id',R.id).gte('aberta_em',desde),sb.from('pedidos').select('*').eq('restaurante_id',R.id).gte('criado_em',desde)]);
+  if(a.error||b.error)return;
+  const abertas=new Set(a.data.filter(c=>c.status==='aberta').map(c=>c.id));
+  const ids=b.data.map(x=>x.id);let it=[];
+  if(ids.length){const c=await sb.from('pedido_itens').select('*').eq('restaurante_id',R.id).in('pedido_id',ids);if(!c.error)it=c.data;}
+  comandas=a.data;pedidos=b.data;pitens=it;
+  const novos=pedidos.filter(x=>x.status==='novo').map(x=>x.id).concat(comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).map(c=>'conta:'+c.id));
+  if(vistos&&novos.some(n=>!vistos.has(n)))bip();vistos=new Set(novos);
+  const n=pedidos.filter(x=>x.status==='novo').length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length;
+  $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);
+  if(aba==='pedidos')pedRender(true);
+}
+function pedHtml(x){const its=itensDe(x.id);return `<div class="ped ${x.status}"><div class="ped-l"><span>${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${STP[x.status]}</span></div>
+  ${x.tipo==='entrega'?`<p style="margin:0 0 4px;font-size:14px"><b>${esc(x.cliente_nome)}</b><br><span class="mute">${esc(x.endereco)}</span></p>`:''}
+  <ul>${its.map(i=>`<li><span>${i.qtd}× ${esc(i.nome)}${i.obs?`<small>${esc(i.obs)}</small>`:''}</span><span>${brl(i.qtd*i.preco_unit)}</span></li>`).join('')}</ul>
+  ${PROX[x.status]?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${PROX[x.status]}">${BTN[x.status]}</button><button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:''}</div>`;}
+function pedRender(soDados){
+  if(!soDados)pedCarrega();
+  const ab=comandas.filter(c=>c.status==='aberta').sort((a,b)=>(b.conta_pedida_em?1:0)-(a.conta_pedida_em?1:0)||new Date(a.aberta_em)-new Date(b.aberta_em));
+  $('#pMesas').innerHTML=ab.length?ab.map(c=>`<div class="mesa ${c.conta_pedida_em?'conta':''}">${c.conta_pedida_em?`<div class="aviso-conta">Pediu a conta ${minAtras(c.conta_pedida_em)}</div>`:''}
+    <div class="mesa-h"><div><b>Mesa ${esc(c.mesa)}</b><small>Comanda nº ${c.numero} · aberta ${minAtras(c.aberta_em)}</small></div></div>
+    ${pedsDaComanda(c.id).map(pedHtml).join('')}
+    <div class="mesa-f"><span><small class="mute">Parcial</small><br><b>${brl(subtotal(c.id))}</b></span><button class="pri" data-fechar="${c.id}">Fechar conta</button></div></div>`).join(''):'<div class="vazio">Nenhuma mesa aberta agora. Quando um cliente pedir pelo cardápio, a mesa aparece aqui.</div>';
+  const ent=pedidos.filter(x=>x.tipo==='entrega').sort((a,b)=>new Date(b.criado_em)-new Date(a.criado_em));
+  $('#pEntregas').innerHTML=ent.length?ent.map(x=>`<div class="mesa">${pedHtml(x)}<div class="mesa-f"><span><small class="mute">Total</small><br><b>${brl(totalPed(x.id))}</b></span></div></div>`).join(''):'<div class="vazio">Nenhuma entrega nas últimas 24 horas.</div>';
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const fe=comandas.filter(c=>c.status==='fechada'&&new Date(c.fechada_em)>=hoje).sort((a,b)=>new Date(b.fechada_em)-new Date(a.fechada_em));
+  const somaDia=fe.reduce((s,c)=>s+(+c.total||0),0);
+  $('#pFechadas').innerHTML=fe.length?`<div class="hist">${fe.map(c=>`<div class="hist-r"><span><b>Mesa ${esc(c.mesa)}</b> · comanda nº ${c.numero}<small>${hora(c.fechada_em)}${c.forma_pagamento?' · '+esc(c.forma_pagamento):''}</small></span><b>${brl(c.total)}</b><button class="sm" data-reimp="${c.id}">Reimprimir</button></div>`).join('')}<div class="hist-r" style="background:#faf9f7"><b>Total do dia</b><b>${brl(somaDia)}</b><span></span></div></div>`:'<div class="vazio">Nenhuma conta fechada hoje.</div>';
+}
+$('#pAtualizar').onclick=()=>pedCarrega();
+$('#t-pedidos').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pst){if(b.dataset.v==='cancelado'&&!await confirma('Cancelar este pedido? Ele sai da conta da mesa.'))return;
+    b.disabled=true;const{error}=await sb.from('pedidos').update({status:b.dataset.v}).eq('id',b.dataset.pst);if(error)return falhou(error);
+    pedidos.find(x=>x.id===b.dataset.pst).status=b.dataset.v;pedCarrega();}
+  if(b.dataset.fechar)abreConta(comandas.find(c=>c.id===b.dataset.fechar),false);
+  if(b.dataset.reimp)abreConta(comandas.find(c=>c.id===b.dataset.reimp),true);
+});
+/* ---- conta ---- */
+const fmtCnpj=c=>c&&c.length===14?c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):'';
+const fmtTel=w=>{const d=String(w||'').replace(/^55/,'');return d.length>=10?`(${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`:'';};
+function contaCalc(c,fechada){
+  const linhas={};pedsDaComanda(c.id).filter(x=>x.status!=='cancelado').forEach(x=>itensDe(x.id).forEach(i=>{const k=i.nome+'|'+i.preco_unit;(linhas[k]=linhas[k]||{nome:i.nome,preco:+i.preco_unit,qtd:0}).qtd+=i.qtd;}));
+  const sub=Object.values(linhas).reduce((s,l)=>s+l.qtd*l.preco,0);
+  const pct=fechada?+c.taxa_servico_pct:($('#ccTaxa').checked?+c.taxa_servico_pct:0);
+  const taxa=Math.round(sub*pct)/100;const desc=fechada?+c.desconto:Math.max(0,parseFloat($('#ccDesc').value)||0);
+  const total=Math.max(0,sub+taxa-desc);const pag=fechada?c.forma_pagamento:$('#ccPag').value;
+  return{linhas:Object.values(linhas),sub,pct,taxa,desc,total,pag};
+}
+function reciboHtml(c,fechada,papel){
+  const k=contaCalc(c,fechada),quando=new Date(fechada&&c.fechada_em?c.fechada_em:Date.now());
+  return `<div class="recibo ${papel==='a4'?'a4':''}"><div class="rc">
+    ${R.logo_url?`<img class="logo" id="rcLogo" src="${esc(R.logo_url)}" alt="" crossorigin="anonymous">`:''}
+    <p class="nm">${esc(R.nome)}</p>
+    ${R.razao_social?`<div class="peq">${esc(R.razao_social)}</div>`:''}${R.cnpj?`<div class="peq">CNPJ ${fmtCnpj(R.cnpj)}</div>`:''}
+    ${R.endereco?`<div class="peq">${esc(R.endereco)}</div>`:''}${R.whatsapp?`<div class="peq">${fmtTel(R.whatsapp)}</div>`:''}
+    <p class="tit">CONTA · MESA ${esc(c.mesa)}</p>
+    <div class="peq">Comanda nº ${c.numero} · ${quando.toLocaleDateString('pt-BR')} ${quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div></div>
+    <hr>${k.linhas.map(l=>`<div class="it"><div class="ln"><span>${l.qtd}× ${esc(l.nome)}</span><span>${brl(l.qtd*l.preco)}</span></div>${l.qtd>1?`<small>${l.qtd} × ${brl(l.preco)}</small>`:''}</div>`).join('')||'<div class="rc">Sem itens</div>'}
+    <hr><div class="ln"><span>Subtotal</span><span>${brl(k.sub)}</span></div>
+    ${k.pct?`<div class="ln"><span>Taxa de serviço (${String(k.pct).replace('.',',')}%)</span><span>${brl(k.taxa)}</span></div>`:''}
+    ${k.desc?`<div class="ln"><span>Desconto</span><span>− ${brl(k.desc)}</span></div>`:''}
+    <div class="ln tot" style="margin-top:2mm"><span>TOTAL</span><span>${brl(k.total)}</span></div>
+    ${k.pag?`<div class="ln" style="margin-top:1mm"><span>Pagamento</span><span>${esc(k.pag)}</span></div>`:''}
+    <hr><div class="rc"><div>Obrigado pela visita!</div><div class="peq" style="margin-top:2mm">Não é documento fiscal</div><div class="peq" style="margin-top:3mm;opacity:.7">by Pratô Cardápio</div></div></div>`;
+}
+function ajustaLogo(raiz){const im=raiz.querySelector('.logo');if(!im)return;const f=()=>{try{const c=document.createElement('canvas'),w=c.width=40,h=c.height=Math.max(1,Math.round(40*im.naturalHeight/im.naturalWidth));const g=c.getContext('2d');g.drawImage(im,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data;let s=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]>40){s+=(d[i]+d[i+1]+d[i+2])/3;n++;}}if(n&&s/n>200)im.classList.add('inv');}catch(e){}};im.complete?f():im.onload=f;}
+function ccRender(){const fechada=ccAtual.fechada;$('#ccRecibo').innerHTML=reciboHtml(ccAtual.c,fechada,$('#ccPapel').value);ajustaLogo($('#ccRecibo'));}
+function abreConta(c,fechada){
+  ccAtual={c,fechada};$('#ccTit').textContent=(fechada?'Conta fechada · ':'Fechar conta · ')+'Mesa '+c.mesa;
+  $('#ccTaxa').checked=+c.taxa_servico_pct>0;$('#ccTaxaTx').textContent=`Incluir taxa de serviço (${String(+c.taxa_servico_pct).replace('.',',')}%)`;
+  $('#ccDesc').value=(+c.desconto||0).toFixed(2);$('#ccPag').value=c.forma_pagamento||'';
+  ['ccTaxa','ccDesc','ccPag'].forEach(id=>$('#'+id).disabled=fechada);$('#ccReceber').classList.toggle('hide',fechada);
+  ccRender();$('#cc').classList.remove('hide');document.body.style.overflow='hidden';
+}
+['ccTaxa','ccDesc','ccPag','ccPapel'].forEach(id=>$('#'+id).addEventListener('input',ccRender));$('#ccTaxa').onchange=ccRender;
+const fechaCc=()=>{$('#cc').classList.add('hide');document.body.style.overflow='';ccAtual=null;};
+$('#ccFechar').onclick=fechaCc;$('#cc').addEventListener('click',e=>{if(e.target.id==='cc')fechaCc();});
+$('#ccImprimir').onclick=()=>{const z=$('#impressao');z.innerHTML=reciboHtml(ccAtual.c,ccAtual.fechada,$('#ccPapel').value);ajustaLogo(z);
+  const st=document.createElement('style');st.id='pgsz';st.textContent=`@page{size:${$('#ccPapel').value==='a4'?'A4':'80mm auto'};margin:0}`;$('#pgsz')?.remove();document.head.appendChild(st);
+  const im=z.querySelector('img');const go=()=>setTimeout(()=>window.print(),60);if(im&&!im.complete){im.onload=im.onerror=go;}else go();};
+$('#ccReceber').onclick=e=>ocupado(e.target,async()=>{const c=ccAtual.c,k=contaCalc(c,false);
+  if(!k.pag){toast('Escolha a forma de pagamento',true);$('#ccPag').focus();return;}
+  const{error}=await sb.from('comandas').update({status:'fechada',fechada_em:new Date().toISOString(),taxa_servico_pct:$('#ccTaxa').checked?+c.taxa_servico_pct:0,desconto:k.desc,forma_pagamento:k.pag,total:k.total}).eq('id',c.id);
+  if(error)return falhou(error);
+  await Promise.all(pedsDaComanda(c.id).filter(x=>x.status!=='cancelado'&&x.status!=='entregue').map(x=>sb.from('pedidos').update({status:'entregue'}).eq('id',x.id)));
+  fechaCc();toast(`Mesa ${c.mesa} fechada · ${brl(k.total)}`);pedCarrega();});
+function pedLigar(){clearInterval(timerPed);pedCarrega();timerPed=setInterval(()=>{if(!document.hidden)pedCarrega();},15000);}
 
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')tela('login');});
 iniciar().catch(e=>{console.error(e);tela('login');});
