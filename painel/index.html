@@ -380,10 +380,10 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .recibo{--rc:#111;background:#fff;color:#111;font:12.5px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;width:80mm;max-width:100%;padding:7mm 5mm 6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .recibo.a4{width:150mm;font-size:14px;padding:14mm 14mm 12mm}
 .recibo .rc{text-align:center}
-.recibo .lg{display:inline-flex;align-items:center;justify-content:center;margin:0 auto 3mm;border-radius:3mm}
-.recibo .lg.clara{background:var(--rc);padding:3mm 5mm}
-.recibo .logo{max-width:50mm;max-height:26mm;object-fit:contain;display:block}
-.recibo.a4 .logo{max-width:70mm;max-height:34mm}
+.recibo .lg{display:flex;align-items:center;justify-content:center;margin:0 auto 3.5mm}
+.recibo .logo{max-width:46mm;max-height:19mm;width:auto;height:auto;object-fit:contain;display:block}
+.recibo .logo.cru{max-height:22mm;border-radius:2mm}
+.recibo.a4 .logo{max-width:68mm;max-height:28mm}
 .recibo .mono{width:17mm;height:17mm;border-radius:50%;background:var(--rc);color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;margin:0 auto 3mm}
 .recibo .nm{font:800 18px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
 .recibo .slg{font-size:11px;font-style:italic;color:#444;margin:1mm 0 0}
@@ -838,9 +838,31 @@ const qrCache={};
 function qrData(u){if(qrCache[u])return qrCache[u];try{const d=document.createElement('div');new QRCode(d,{text:u,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});const cv=d.querySelector('canvas');if(cv)return qrCache[u]=cv.toDataURL('image/png');}catch(e){}return '';}
 const dtBR=d=>d.toLocaleDateString('pt-BR'),hrBR=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 function duracao(a,b){const m=Math.max(0,Math.round((b-a)/60000));return m<60?`${m} min`:`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`;}
+const logoCache={};
+function limpaLogo(im){
+  const K=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*K)),h=Math.max(1,Math.round(im.naturalHeight*K));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);const D=g.getImageData(0,0,w,h),d=D.data;
+  const bs=[];let tr=0;const add=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]<40)tr++;else bs.push([d[i],d[i+1],d[i+2]]);};
+  for(let x=0;x<w;x+=2){add(x,0);add(x,h-1);}for(let y=0;y<h;y+=2){add(0,y);add(w-1,y);}
+  const transp=tr>=bs.length;let bg=[255,255,255];
+  if(!transp){const med=k=>bs.map(q=>q[k]).sort((a,b)=>a-b)[bs.length>>1];bg=[med(0),med(1),med(2)];}
+  const al=new Float32Array(w*h);let x0=w,y0=h,x1=-1,y1=-1,ls=0,ln=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x,i=q*4;let a=d[i+3]/255;
+    if(!transp){const dist=Math.max(Math.abs(d[i]-bg[0]),Math.abs(d[i+1]-bg[1]),Math.abs(d[i+2]-bg[2]));a*=Math.min(1,Math.max(0,(dist-20)/80));}
+    al[q]=a;if(a>.3){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;ls+=d[i]*.299+d[i+1]*.587+d[i+2]*.114;ln++;}}
+  if(x1<0||ln<20)return null;
+  const claro=ls/ln>160;
+  for(let q=0;q<w*h;q++){const i=q*4;d[i+3]=Math.round(al[q]*255);if(claro){d[i]=d[i+1]=d[i+2]=17;}}
+  g.putImageData(D,0,0);const pd=Math.round(Math.max(x1-x0,y1-y0)*.02);x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(w-1,x1+pd);y1=Math.min(h-1,y1+pd);
+  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png');}
+function prepLogo(){const u=R?.logo_url;if(!u)return Promise.resolve(null);if(u in logoCache)return Promise.resolve(logoCache[u]);
+  return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const fim=v=>{logoCache[u]=v;res(v);};
+    im.onload=()=>{let v=null;try{v=limpaLogo(im);}catch(e){}fim(v);};im.onerror=()=>fim(null);im.src=u;setTimeout(()=>{if(!(u in logoCache))fim(null);},6000);});}
+function logoHtml(){const u=R.logo_url;if(!u)return `<div class="mono">${esc(iniciais(R.nome))}</div>`;
+  const v=logoCache[u];return v?`<div class="lg"><img class="logo" src="${v}" alt="${esc(R.nome)}"></div>`:`<div class="lg"><img class="logo cru" src="${esc(u)}" alt="${esc(R.nome)}"></div>`;}
 function topoRecibo(){const ig=String(R.instagram||'').replace(/^@/,'').trim(),tel=fmtTel(R.whatsapp),slg=String(R.descricao||'').trim();
   const contato=[tel,ig?'@'+ig:''].filter(Boolean).join('  ·  ');
-  return `<div class="rc">${R.logo_url?`<div class="lg"><img class="logo" src="${esc(R.logo_url)}" alt="${esc(R.nome)}" crossorigin="anonymous"></div>`:`<div class="mono">${esc(iniciais(R.nome))}</div>`}
+  return `<div class="rc">${logoHtml()}
     <p class="nm">${esc(R.nome)}</p>${slg&&slg.length<=90?`<p class="slg">${esc(slg)}</p>`:''}
     <div class="dd">${R.endereco?`${esc(R.endereco)}<br>`:''}${contato?`${esc(contato)}<br>`:''}${R.razao_social?`${esc(R.razao_social)}<br>`:''}${R.cnpj?`CNPJ ${fmtCnpj(R.cnpj)}`:''}</div></div>`;}
 function rodapeRecibo(msg){const u=SITE+'?r='+encodeURIComponent(R.slug),q=qrData(u);
@@ -867,20 +889,19 @@ function reciboHtml(c,fechada,papel){
     ${k.pag?`<div class="ln"><span>Forma de pagamento</span><span><b>${esc(k.pag)}</b></span></div>`:''}
     ${rodapeRecibo('Obrigado pela visita!')}</div>`;
 }
-function ajustaLogo(raiz){const im=raiz.querySelector('.logo');if(!im)return;const f=()=>{try{const c=document.createElement('canvas'),w=c.width=40,h=c.height=Math.max(1,Math.round(40*im.naturalHeight/im.naturalWidth));const g=c.getContext('2d');g.drawImage(im,0,0,w,h);
-  const d=g.getImageData(0,0,w,h).data;let s=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]>40){s+=(d[i]+d[i+1]+d[i+2])/3;n++;}}if(n&&s/n>200)im.parentElement.classList.add('clara');}catch(e){}};im.complete?f():im.onload=f;}
+function ajustaLogo(){}
 function ccRender(){const fechada=ccAtual.fechada;$('#ccRecibo').innerHTML=reciboHtml(ccAtual.c,fechada,$('#ccPapel').value);ajustaLogo($('#ccRecibo'));}
 function abreConta(c,fechada){
   ccAtual={c,fechada};$('#ccPessoas').value='1';$('#ccTit').textContent=(fechada?'Conta fechada · ':'Fechar conta · ')+'Mesa '+c.mesa;
   $('#ccTaxa').checked=+c.taxa_servico_pct>0;$('#ccTaxaTx').textContent=`Incluir taxa de serviço (${String(+c.taxa_servico_pct).replace('.',',')}%)`;
   $('#ccDesc').value=(+c.desconto||0).toFixed(2);$('#ccPag').value=c.forma_pagamento||'';
   ['ccTaxa','ccDesc','ccPag'].forEach(id=>$('#'+id).disabled=fechada);$('#ccReceber').classList.toggle('hide',fechada);
-  ccRender();$('#cc').classList.remove('hide');document.body.style.overflow='hidden';
+  ccRender();prepLogo().then(()=>{if(ccAtual)ccRender();});$('#cc').classList.remove('hide');document.body.style.overflow='hidden';
 }
 ['ccTaxa','ccDesc','ccPag','ccPapel','ccPessoas'].forEach(id=>$('#'+id).addEventListener('input',ccRender));$('#ccTaxa').onchange=ccRender;
 const fechaCc=()=>{$('#cc').classList.add('hide');document.body.style.overflow='';ccAtual=null;};
 $('#ccFechar').onclick=fechaCc;$('#cc').addEventListener('click',e=>{if(e.target.id==='cc')fechaCc();});
-$('#ccImprimir').onclick=()=>{const z=$('#impressao');z.innerHTML=reciboHtml(ccAtual.c,ccAtual.fechada,$('#ccPapel').value);ajustaLogo(z);
+$('#ccImprimir').onclick=async()=>{await prepLogo();const z=$('#impressao');z.innerHTML=reciboHtml(ccAtual.c,ccAtual.fechada,$('#ccPapel').value);ajustaLogo(z);
   const st=document.createElement('style');st.id='pgsz';st.textContent=`@page{size:${$('#ccPapel').value==='a4'?'A4':'80mm auto'};margin:0}`;$('#pgsz')?.remove();document.head.appendChild(st);
   const im=z.querySelector('img');const go=()=>setTimeout(()=>window.print(),60);if(im&&!im.complete){im.onload=im.onerror=go;}else go();};
 $('#ccReceber').onclick=e=>ocupado(e.target,async()=>{const c=ccAtual.c,k=contaCalc(c,false);
@@ -889,7 +910,7 @@ $('#ccReceber').onclick=e=>ocupado(e.target,async()=>{const c=ccAtual.c,k=contaC
   if(error)return falhou(error);
   await Promise.all(pedsDaComanda(c.id).filter(x=>x.status!=='cancelado'&&x.status!=='entregue').map(x=>sb.from('pedidos').update({status:'entregue'}).eq('id',x.id)));
   fechaCc();toast(`Mesa ${c.mesa} fechada · ${brl(k.total)}`);pedCarrega();});
-function imprimeEntrega(x){const its=itensDe(x.id),q=new Date(x.criado_em);
+async function imprimeEntrega(x){await prepLogo();const its=itensDe(x.id),q=new Date(x.criado_em);
   const z=$('#impressao');z.innerHTML=`<div class="recibo" style="--rc:${esc(R.cor_primaria||'#111')}">${topoRecibo()}
     <div class="faixa">${x.modo==='retirada'?'RETIRADA':'DELIVERY'} · Nº ${x.numero||''}</div>
     <div class="meta"><div><span>Pedido feito</span><b>${dtBR(q)} ${hrBR(q)}</b></div><div><span>Itens</span><b>${its.reduce((s,i)=>s+i.qtd,0)}</b></div></div><hr>
@@ -904,7 +925,7 @@ function imprimeEntrega(x){const its=itensDe(x.id),q=new Date(x.criado_em);
     ${rodapeRecibo('Obrigado pelo pedido!')}</div>`;
   ajustaLogo(z);const st=document.createElement('style');st.id='pgsz';st.textContent='@page{size:80mm auto;margin:0}';$('#pgsz')?.remove();document.head.appendChild(st);
   const im=z.querySelector('img');const go=()=>setTimeout(()=>window.print(),60);if(im&&!im.complete){im.onload=im.onerror=go;}else go();}
-function pedLigar(){clearInterval(timerPed);pedCarrega();timerPed=setInterval(()=>{if(!document.hidden)pedCarrega();},15000);}
+function pedLigar(){prepLogo();clearInterval(timerPed);pedCarrega();timerPed=setInterval(()=>{if(!document.hidden)pedCarrega();},15000);}
 
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')tela('login');});
 iniciar().catch(e=>{console.error(e);tela('login');});
