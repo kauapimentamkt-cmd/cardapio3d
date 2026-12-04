@@ -334,7 +334,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 </style>
 <section id="t-pedidos" class="hide">
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
-    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><label class="sw sec-delivery" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
+    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><label class="sw sec-delivery hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
   <div class="sec-salao"><h2 class="sec">Mesas abertas</h2><div class="mesas" id="pMesas"></div></div>
   <div class="sec-delivery"><h2 class="sec">Delivery (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
   <div class="sec-salao"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
@@ -954,7 +954,8 @@ function msgStatusWa(x,st){const nome=(String(x.cliente_nome||'').trim().split(/
     pix:`Olá, ${nome}! *Pix recebido* ✅ Obrigado! Seu pedido ${n}segue normalmente.`};
   return (M[st]||M.novo).replace(/  +/g,' ');}
 const waLink=(x,st)=>`https://wa.me/${waNum(x.telefone)}?text=${encodeURIComponent(msgStatusWa(x,st))}`;
-const avisoAuto=()=>{try{return localStorage.getItem('prato:avisoWa')!=='0';}catch(e){return true;}};
+const WA_REST=false; // avisos do restaurante: ligar quando a API oficial do WhatsApp estiver conectada
+const avisoAuto=()=>{if(!WA_REST)return false;try{return localStorage.getItem('prato:avisoWa')!=='0';}catch(e){return true;}};
 const pixApp=x=>x.tipo==='entrega'&&x.pagamento==='pix'&&!!(R?.entrega_config?.pix?.chave||x.pago_em);
 function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${STP[x.status]}</span></div>
   ${x.tipo==='entrega'?`<div class="ent"><span class="modo ${x.modo||'entrega'}">${x.modo==='retirada'?'Retirada no local':'Entrega'}</span>
@@ -965,7 +966,7 @@ function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefo
   <ul>${its.map(i=>`<li><span>${i.qtd}× ${esc(i.nome)}${i.obs?`<small>${esc(i.obs)}</small>`:''}</span><span>${brl(i.qtd*i.preco_unit)}</span></li>`).join('')}</ul>
   ${x.tipo==='entrega'&&x.subtotal!=null?`<div class="tots"><span>Subtotal ${brl(x.subtotal)}</span><span>Entrega ${+x.taxa_entrega?brl(x.taxa_entrega):'grátis'}</span></div>`:''}
   ${pixApp(x)&&!x.pago_em&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-pixok="${x.id}">✓ Confirmar Pix recebido</button></div>`:''}
-  ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${BTN[px]}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
+  ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${BTN[px]}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
 function pedRender(soDados){
   if(!soDados)pedCarrega();
   const md=R?.modalidade||'ambos';document.querySelectorAll('.sec-salao').forEach(e=>e.classList.toggle('hide',md==='delivery'));document.querySelectorAll('.sec-delivery').forEach(e=>e.classList.toggle('hide',md==='salao'));

@@ -561,7 +561,7 @@ async function acompanhar(id,novo){
   const prev=new Date(new Date(d.criado_em).getTime()+(d.tempo_max||50)*6e4).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const msg=msgPedidoWa(d);
   abrirSheet(`<div id="acompSheet"><div class="x"><button data-close>Fechar</button></div>
-    ${novo?`<div class="ok-ped" style="padding:0 0 6px"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2>${d.pagamento==='pix'&&d.pix&&!d.pago_em?'<p style="margin:4px 0 0">Agora é só pagar o Pix abaixo.</p>':''}</div>`:''}
+    ${novo?`<div class="ok-ped" style="padding:0 0 6px"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2>${d.whatsapp?`<p style="margin:4px 0 12px">O restaurante já recebeu. Envie também pelo WhatsApp com todos os detalhes:</p><a class="wa" href="https://wa.me/${esc(String(d.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar meu pedido no WhatsApp</a>`:''}${d.pagamento==='pix'&&d.pix&&!d.pago_em?'<p style="margin:12px 0 0">Depois, é só pagar o Pix abaixo.</p>':''}</div>`:''}
     <h2 style="margin:4px 0 2px">Pedido nº ${d.numero}</h2>
     <p class="sample" style="margin:0 0 12px">${d.status==='cancelado'?'Este pedido foi cancelado pelo restaurante.':d.status==='entregue'?'Pedido concluído. Bom apetite!':`Previsão: até ${prev} · ${d.modo==='entrega'?'entrega':'retirada'}`}</p>
     ${d.status!=='cancelado'?`<ol class="etapas">${et.map((e,k)=>`<li class="${k<idx?'ok':k===idx?'agora':''}">${e[1]}</li>`).join('')}</ol>`:''}
@@ -571,7 +571,7 @@ async function acompanhar(id,novo){
       <div class="line" style="border:0"><b>Total</b><b>${brl(+d.total)}</b></div>
       <p class="sample" style="margin:0">Pagamento: ${PAGS[d.pagamento]||esc(d.pagamento)}${d.troco_para?` · troco para ${brl(+d.troco_para)}`:''}</p></div>
     ${blocoPix(d)}
-    ${d.whatsapp?`<a class="wa" href="https://wa.me/${esc(String(d.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Falar com o restaurante no WhatsApp</a>`:''}</div>`,true);
+    ${d.whatsapp&&!novo?`<a class="wa" href="https://wa.me/${esc(String(d.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Falar com o restaurante no WhatsApp</a>`:''}</div>`,true);
   pixLigar(d);
 }
 function msgPedidoWa(d){const v=x=>brl(x).replace(/ /g,' '),L=[],ret=d.modo==='retirada';
