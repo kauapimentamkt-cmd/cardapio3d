@@ -124,8 +124,14 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .dt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
 .x{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;margin:-4px 0 8px}
 #add{white-space:nowrap}
-model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(circle at 50% 40%,#3f3a36,#1c1917);border-radius:14px;display:block;overflow:hidden}
+model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(circle at 50% 40%,#f5f3f0,#d6d3d1);border-radius:14px;display:block;overflow:hidden}
 .no3d svg{width:100%;height:100%}
+.arbtn{width:100%;margin-top:12px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;font-size:17px;border-radius:14px}
+.arbtn small{font-weight:400;opacity:.7;font-size:13px}
+.arqr{display:flex;gap:16px;align-items:center;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px}
+.arqr p{margin:4px 0;font-size:14px;color:var(--mute)}.arqr a{font-size:13px;overflow-wrap:anywhere}
+#qr{flex:none;background:#fff;padding:8px;border-radius:8px;line-height:0}
+@media(max-width:480px){.arqr{flex-direction:column;align-items:flex-start}}
 .giro{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#efedea;cursor:grab;touch-action:none;user-select:none}
 .giro:active{cursor:grabbing}.giro img{width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:center;will-change:transform}
 .gctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.gctl button{min-width:42px;padding:0 9px}@media(max-width:480px){.gsep{display:none}.gctl{gap:4px}}.gctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.gsep{width:1px;height:24px;background:var(--line);margin:0 2px}#gz{min-width:4ch;text-align:center}
@@ -168,6 +174,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 </main>
 
 
+<script>if(!/github\.io$/.test(location.hostname))document.write('<script src="models/embutidos.js"><\/script>')</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <script>
 {
@@ -184,7 +191,7 @@ const categorias=[
 const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'];
 const CARAC=['Vegetariano','Picante','Mais pedido','Novidade'];
 let itens=[
- ['c1','Guacamole da casa','Abacate amassado, tomate em cubos, coentro e nachos crocantes.',32,['Vegetariano','Mais pedido'],['Glúten'],'#65a30d',null,null,['fotos/guacamole-1.webp','fotos/guacamole-2.webp','fotos/guacamole-3.webp','fotos/guacamole-4.webp']],
+ ['c1','Guacamole da casa','Abacate amassado, tomate em cubos, coentro e nachos crocantes.',32,['Vegetariano','Mais pedido'],['Glúten'],'#65a30d','models/guacamole.glb',null,['fotos/guacamole-1.webp','fotos/guacamole-2.webp','fotos/guacamole-3.webp','fotos/guacamole-4.webp']],
  ['c1','Bruschetta de tomate','Pão de fermentação natural, tomate e manjericão.',28,['Vegetariano'],['Glúten'],'#dc2626'],
  ['c1','Bolinho de costela','Costela desfiada, catupiry e geleia de pimenta.',36,['Picante'],['Glúten','Lactose'],'#b45309'],
  ['c2','Tábua de frios','Queijos, embutidos, castanhas e pães.',89,[],['Lactose','Castanhas','Glúten'],'#ca8a04'],
@@ -269,7 +276,8 @@ $('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-item]');
 /* ===== Detalhe do prato ===== */
 function abrirItem(it){
   let q=1;if(it.modelo_3d||it.giro)abertos3d++;
-  const v3d=it.modelo_3d?`<model-viewer src="${esc(urlModelo(it.modelo_3d))}" alt="${esc(it.nome)} em 3D" camera-controls auto-rotate rotation-per-second="18deg" camera-orbit="0deg 65deg auto" exposure="1.05" ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" touch-action="pan-y"></model-viewer><p class="sample" style="margin:6px 0 0">Arraste para girar · role ou pince para aproximar · no celular, toque no ícone para ver na sua mesa</p>`:'';
+  const v3d=it.modelo_3d?`<model-viewer id="mv" src="${esc(urlModelo(it.modelo_3d))}" alt="${esc(it.nome)} em 3D" camera-controls camera-orbit="0deg 55deg 0.5m" min-camera-orbit="auto 0deg 0.25m" max-camera-orbit="auto 80deg 0.9m" exposure="1.05" shadow-intensity="1" shadow-softness="0.8" environment-image="neutral" interaction-prompt="none" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" touch-action="none"><span slot="ar-button"></span></model-viewer><p class="sample" style="margin:6px 0 0">Arraste para girar · role ou pince para aproximar</p>`:'';
+  const vAR=it.modelo_3d?`<button class="arbtn" id="arbtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Ver na minha mesa <small>tamanho real</small></button><div id="arqr" class="arqr hide"></div>`:'';
   const vfot=it.fotos.length?`<div class="gal" id="gal">${it.fotos.map((f,k)=>`<img src="${esc(f)}" alt="${esc(it.nome)}, foto ${k+1}">`).join('')}</div>${it.fotos.length>1?`<div class="row" style="margin-top:6px"><button data-g="-1" aria-label="Foto anterior">‹</button><span class="sample" id="gn">1 / ${it.fotos.length}</span><button data-g="1" aria-label="Próxima foto">›</button></div>`:''}`:'';
   const vgir=it.giro?`<div class="giro" id="giro"><img id="gimg" alt="${esc(it.nome)} girando em 360°" draggable="false"><div class="gload" id="gload">Carregando 0%</div><span class="ghint">⟷ Arraste para girar o prato</span></div>
     <div class="gctl" id="gctl"><button data-gr="-1" aria-label="Girar para a esquerda">⟲</button><button data-gr="1" aria-label="Girar para a direita">⟳</button>
@@ -278,7 +286,7 @@ function abrirItem(it){
   const ab=[vgir&&['giro','360°'],v3d&&['3d','Modelo 3D'],vfot&&['fotos',`Fotos (${it.fotos.length})`]].filter(Boolean);
   const abas=ab.length>1?`<div class="seg" style="margin:0 0 10px">${ab.map((a,k)=>`<button data-aba="${a[0]}" aria-pressed="${k===0}">${a[1]}</button>`).join('')}</div>`:'';
   const vis=abas+(vgir?`<div id="a-giro">${vgir}</div>`:'')+(v3d?`<div id="a-3d" class="${ab[0][0]==='3d'?'':'hide'}">${v3d}</div>`:'')+(vfot?`<div id="a-fotos" class="${ab[0][0]==='fotos'?'':'hide'}">${vfot}</div>`:'')+(!ab.length?`<div class="no3d">${prato(it.cor)}</div>`:'');
-  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="dt"><div>${vis}</div>
+  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="dt"><div>${vis}${vAR}</div>
     <div><h2 style="margin:4px 0;font-size:28px;line-height:1.1">${esc(it.nome)}</h2><p style="font-size:22px;font-weight:700;margin:6px 0">${brl(it.preco)}</p>
     <p style="color:var(--mute);margin:0">${esc(it.descricao)}</p>
     <div class="tags">${it.caracteristicas.map(t=>`<span>${esc(t)}</span>`).join('')}${it.alergenicos.map(t=>`<span>Contém ${esc(t.toLowerCase())}</span>`).join('')}</div>
@@ -290,6 +298,7 @@ function abrirItem(it){
     const a=e.target.closest('[data-aba]');if(a){document.querySelectorAll('[data-aba]').forEach(x=>x.setAttribute('aria-pressed',x===a));['giro','3d','fotos'].forEach(n=>$('#a-'+n)?.classList.toggle('hide',a.dataset.aba!==n));return;}
     const g=e.target.closest('[data-g]');if(g){const el=$('#gal');el.scrollBy({left:+g.dataset.g*el.clientWidth,behavior:'smooth'});}};
   if(it.giro)iniciaGiro(it.giro);
+  if(it.modelo_3d){if(location.hash!=='#prato-'+it.id)history.replaceState(null,'','#prato-'+it.id);$('#arbtn').onclick=()=>abrirAR(it);}
   const gal=$('#gal');if(gal)gal.addEventListener('scroll',()=>{const n=$('#gn');if(n)n.textContent=`${Math.round(gal.scrollLeft/gal.clientWidth)+1} / ${it.fotos.length}`;});
   $('#m').onclick=()=>{if(q>1){q--;up()}};$('#p').onclick=()=>{q++;up()};
   $('#add').onclick=()=>{carrinho.push({nome:it.nome,preco:it.preco,qtd:q,obs:$('#obs').value.trim()});fecharSheet();atualizaBarra();};
@@ -329,6 +338,19 @@ function iniciaGiro(g){
     if(e.key==='ArrowLeft')mostra(f-N/24);if(e.key==='ArrowRight')mostra(f+N/24);});
 }
 
+/* ===== Realidade aumentada: abre a câmera e põe o prato na mesa em tamanho real ===== */
+const SITE='https://kauapimentamkt-cmd.github.io/cardapio3d/';
+async function abrirAR(it){
+  const mv=$('#mv');const box=$('#arqr');
+  if(mv){try{await customElements.whenDefined('model-viewer');}catch(e){}}
+  if(mv&&mv.canActivateAR){mv.activateAR();return;}
+  const link=SITE+'#prato-'+it.id;
+  box.classList.remove('hide');
+  box.innerHTML=`<div id="qr"></div><div><b>Abra no celular para ver na sua mesa</b><p>Aponte a câmera do celular para o código. O prato abre direto e você toca em <b>Ver na minha mesa</b>.</p><p class="sample">Funciona em celulares Android com Google Play Services para RA e em iPhones com iOS 12 ou mais novo.</p><a href="${link}" target="_blank" rel="noopener">${esc(link.replace('https://',''))}</a></div>`;
+  const desenha=()=>{try{new QRCode($('#qr'),{text:link,width:132,height:132,correctLevel:QRCode.CorrectLevel.M});}catch(e){$('#qr').textContent='';}};
+  if(window.QRCode)desenha();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=desenha;document.head.appendChild(sc);}
+}
+
 /* ===== Carrinho ===== */
 function atualizaBarra(){
   const n=carrinho.reduce((s,c)=>s+c.qtd,0),t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
@@ -354,7 +376,7 @@ function abrirCarrinho(){
     $('#out .msg').textContent=msg;};
 }
 function abrirSheet(h,sm){$('#panel').innerHTML=h;$('#panel').className='panel'+(sm?' sm':'');$('#panel').onclick=null;$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';}
-function fecharSheet(){$('#sheet').classList.add('hide');$('#panel').innerHTML='';document.body.style.overflow='';}
+function fecharSheet(){if(/^#prato-/.test(location.hash))history.replaceState(null,'','#menu');$('#sheet').classList.add('hide');$('#panel').innerHTML='';document.body.style.overflow='';}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))fecharSheet();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 
@@ -394,7 +416,7 @@ function abrirForm(it){
   $('#fn').focus();
 }
 
-const rota=()=>show(location.hash==='#painel'?'painel':'menu');
+const rota=()=>{const h=location.hash;show(h==='#painel'?'painel':'menu');const m=h.match(/^#prato-(i\d+)$/);const it=m&&itens.find(i=>i.id===m[1]);if(it&&it.disponivel&&$('#sheet').classList.contains('hide'))abrirItem(it);};
 window.addEventListener('hashchange',rota);rota();
 }
 </script>
