@@ -126,6 +126,11 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 #add{white-space:nowrap}
 model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(circle at 50% 40%,#3f3a36,#1c1917);border-radius:14px;display:block;overflow:hidden}
 .no3d svg{width:100%;height:100%}
+.giro{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#efedea;cursor:grab;touch-action:pan-y;user-select:none}
+.giro:active{cursor:grabbing}.giro img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.gload{position:absolute;left:12px;top:12px;font-size:13px;background:rgb(0 0 0/.6);color:#fff;padding:4px 10px;border-radius:99px}
+.ghint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:13px;background:rgb(0 0 0/.55);color:#fff;padding:5px 12px;border-radius:99px;white-space:nowrap}
+
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;height:min(460px,52vh);background:#fff;scrollbar-width:none}
 .gal img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start}
 @media(max-width:760px){.gal{height:42vh}}
@@ -161,7 +166,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
   <div id="plist"></div>
 </main>
 
-<script src="models/embutidos.js"></script>
+
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <script>
 {
@@ -178,7 +183,7 @@ const categorias=[
 const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'];
 const CARAC=['Vegetariano','Picante','Mais pedido','Novidade'];
 let itens=[
- ['c1','Guacamole da casa','Abacate amassado, tomate em cubos, coentro e nachos crocantes.',32,['Vegetariano','Mais pedido'],['Glúten'],'#65a30d','models/guacamole.glb',null,['fotos/guacamole-1.webp','fotos/guacamole-2.webp','fotos/guacamole-3.webp','fotos/guacamole-4.webp']],
+ ['c1','Guacamole da casa','Abacate amassado, tomate em cubos, coentro e nachos crocantes.',32,['Vegetariano','Mais pedido'],['Glúten'],'#65a30d',null,null,['fotos/guacamole-1.webp','fotos/guacamole-2.webp','fotos/guacamole-3.webp','fotos/guacamole-4.webp']],
  ['c1','Bruschetta de tomate','Pão de fermentação natural, tomate e manjericão.',28,['Vegetariano'],['Glúten'],'#dc2626'],
  ['c1','Bolinho de costela','Costela desfiada, catupiry e geleia de pimenta.',36,['Picante'],['Glúten','Lactose'],'#b45309'],
  ['c2','Tábua de frios','Queijos, embutidos, castanhas e pães.',89,[],['Lactose','Castanhas','Glúten'],'#ca8a04'],
@@ -198,7 +203,7 @@ let itens=[
  ['c10','Caipirinha de limão','Cachaça, limão e açúcar.',24,[],[],'#a3e635'],
  ['c11','Petit gâteau','Bolo de chocolate quente e sorvete de creme.',34,['Mais pedido'],['Glúten','Lactose'],'#451a03'],
  ['c11','Pudim de leite','Receita da casa com calda de caramelo.',22,[],['Lactose'],'#fbbf24']
-].map((r,k)=>({id:'i'+(k+1),categoria_id:r[0],nome:r[1],descricao:r[2],preco:r[3],caracteristicas:r[4],alergenicos:r[5],cor:r[6],modelo_3d:r[7]||null,subgrupo:r[8]||null,fotos:r[9]||[],disponivel:k!==6}));
+].map((r,k)=>({id:'i'+(k+1),categoria_id:r[0],nome:r[1],descricao:r[2],preco:r[3],caracteristicas:r[4],alergenicos:r[5],cor:r[6],modelo_3d:r[7]||null,subgrupo:r[8]||null,fotos:r[9]||[],giro:k===0?{pasta:'giro/guacamole/',total:72}:null,disponivel:k!==6}));
 
 let menuAtivo='m1',catAtiva=null,fAl=new Set(),fCa=new Set(),carrinho=[],tipoPedido='mesa',abertos3d=0;
 const $=s=>document.querySelector(s);
@@ -233,7 +238,7 @@ function renderMenu(){
   $('#fCa').innerHTML=CARAC.map(a=>`<button data-ca="${esc(a)}" aria-pressed="${fCa.has(a)}">${esc(a)}</button>`).join('');
   const nf=fAl.size+fCa.size;$('#fN').textContent=nf?`(${nf})`:'';
   const card=i=>`<button class="card ${i.disponivel?'':'off'}" data-item="${i.id}" ${i.disponivel?'':'aria-disabled="true"'}>
-    <div class="img">${i.fotos.length?`<img src="${esc(i.fotos[0])}" alt="" loading="lazy">`:prato(i.cor)}${i.caracteristicas.includes('Mais pedido')?'<span class="badge">Mais pedido</span>':i.caracteristicas.includes('Novidade')?'<span class="badge">Novidade</span>':''}${i.modelo_3d?'<span class="badge d3">Ver em 3D</span>':''}</div>
+    <div class="img">${i.fotos.length?`<img src="${esc(i.fotos[0])}" alt="" loading="lazy">`:prato(i.cor)}${i.caracteristicas.includes('Mais pedido')?'<span class="badge">Mais pedido</span>':i.caracteristicas.includes('Novidade')?'<span class="badge">Novidade</span>':''}${i.modelo_3d||i.giro?'<span class="badge d3">Ver em 360°</span>':''}</div>
     <div class="tx"><h4>${esc(i.nome)}</h4><p>${esc(i.descricao)}</p><span class="pr">${i.disponivel?brl(i.preco):'Indisponível hoje'}</span></div></button>`;
   const html=cats.map(c=>{
     const its=itens.filter(i=>i.categoria_id===c.id&&passa(i)); if(!its.length)return'';
@@ -262,11 +267,13 @@ $('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-item]');
 
 /* ===== Detalhe do prato ===== */
 function abrirItem(it){
-  let q=1;if(it.modelo_3d)abertos3d++;
+  let q=1;if(it.modelo_3d||it.giro)abertos3d++;
   const v3d=it.modelo_3d?`<model-viewer src="${esc(urlModelo(it.modelo_3d))}" alt="${esc(it.nome)} em 3D" camera-controls auto-rotate rotation-per-second="18deg" camera-orbit="0deg 65deg auto" exposure="1.05" ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" touch-action="pan-y"></model-viewer><p class="sample" style="margin:6px 0 0">Arraste para girar · role ou pince para aproximar · no celular, toque no ícone para ver na sua mesa</p>`:'';
   const vfot=it.fotos.length?`<div class="gal" id="gal">${it.fotos.map((f,k)=>`<img src="${esc(f)}" alt="${esc(it.nome)}, foto ${k+1}">`).join('')}</div>${it.fotos.length>1?`<div class="row" style="margin-top:6px"><button data-g="-1" aria-label="Foto anterior">‹</button><span class="sample" id="gn">1 / ${it.fotos.length}</span><button data-g="1" aria-label="Próxima foto">›</button></div>`:''}`:'';
-  const abas=v3d&&vfot?`<div class="seg" style="margin:0 0 10px"><button data-aba="3d" aria-pressed="true">Ver em 3D</button><button data-aba="fotos" aria-pressed="false">Fotos (${it.fotos.length})</button></div>`:'';
-  const vis=abas+(v3d?`<div id="a-3d">${v3d}</div>`:'')+(vfot?`<div id="a-fotos" class="${v3d?'hide':''}">${vfot}</div>`:'')+(!v3d&&!vfot?`<div class="no3d">${prato(it.cor)}</div>`:'');
+  const vgir=it.giro?`<div class="giro" id="giro"><img id="gimg" alt="${esc(it.nome)} girando em 360°" draggable="false"><div class="gload" id="gload">Carregando 0%</div><span class="ghint">⟷ Arraste para girar</span></div>`:'';
+  const ab=[vgir&&['giro','360°'],v3d&&['3d','Modelo 3D'],vfot&&['fotos',`Fotos (${it.fotos.length})`]].filter(Boolean);
+  const abas=ab.length>1?`<div class="seg" style="margin:0 0 10px">${ab.map((a,k)=>`<button data-aba="${a[0]}" aria-pressed="${k===0}">${a[1]}</button>`).join('')}</div>`:'';
+  const vis=abas+(vgir?`<div id="a-giro">${vgir}</div>`:'')+(v3d?`<div id="a-3d" class="${ab[0][0]==='3d'?'':'hide'}">${v3d}</div>`:'')+(vfot?`<div id="a-fotos" class="${ab[0][0]==='fotos'?'':'hide'}">${vfot}</div>`:'')+(!ab.length?`<div class="no3d">${prato(it.cor)}</div>`:'');
   abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="dt"><div>${vis}</div>
     <div><h2 style="margin:4px 0;font-size:28px;line-height:1.1">${esc(it.nome)}</h2><p style="font-size:22px;font-weight:700;margin:6px 0">${brl(it.preco)}</p>
     <p style="color:var(--mute);margin:0">${esc(it.descricao)}</p>
@@ -276,11 +283,28 @@ function abrirItem(it){
     <button class="pri" id="add" style="flex:1">Adicionar · <span id="sub">${brl(it.preco)}</span></button></div></div></div>`);
   const up=()=>{$('#q').textContent=q;$('#sub').textContent=brl(q*it.preco)};
   $('#panel').onclick=e=>{
-    const a=e.target.closest('[data-aba]');if(a){document.querySelectorAll('[data-aba]').forEach(x=>x.setAttribute('aria-pressed',x===a));$('#a-3d').classList.toggle('hide',a.dataset.aba!=='3d');$('#a-fotos').classList.toggle('hide',a.dataset.aba!=='fotos');return;}
+    const a=e.target.closest('[data-aba]');if(a){document.querySelectorAll('[data-aba]').forEach(x=>x.setAttribute('aria-pressed',x===a));['giro','3d','fotos'].forEach(n=>$('#a-'+n)?.classList.toggle('hide',a.dataset.aba!==n));return;}
     const g=e.target.closest('[data-g]');if(g){const el=$('#gal');el.scrollBy({left:+g.dataset.g*el.clientWidth,behavior:'smooth'});}};
+  if(it.giro)iniciaGiro(it.giro);
   const gal=$('#gal');if(gal)gal.addEventListener('scroll',()=>{const n=$('#gn');if(n)n.textContent=`${Math.round(gal.scrollLeft/gal.clientWidth)+1} / ${it.fotos.length}`;});
   $('#m').onclick=()=>{if(q>1){q--;up()}};$('#p').onclick=()=>{q++;up()};
   $('#add').onclick=()=>{carrinho.push({nome:it.nome,preco:it.preco,qtd:q,obs:$('#obs').value.trim()});fecharSheet();atualizaBarra();};
+}
+
+/* ===== Giro 360° a partir de vídeo: quadros em sequência, arrasta para girar ===== */
+let giroTimer=null;
+function iniciaGiro(g){
+  const img=$('#gimg'),box=$('#giro'),N=g.total,fr=[];let ok=0,f=0,dir=1,auto=true,x0=null,f0=0;
+  const nome=k=>g.pasta+String(k+1).padStart(2,'0')+'.webp';
+  const mostra=k=>{f=Math.max(0,Math.min(N-1,Math.round(k)));if(fr[f]?.complete)img.src=fr[f].src;};
+  for(let k=0;k<N;k++){const im=new Image();im.onload=im.onerror=()=>{ok++;const l=$('#gload');if(l){l.textContent=`Carregando ${Math.round(ok/N*100)}%`;if(ok===N)l.remove();}};im.src=nome(k);fr.push(im);}
+  img.src=nome(0);
+  clearInterval(giroTimer);
+  giroTimer=setInterval(()=>{if(!document.body.contains(img)){clearInterval(giroTimer);return;}if(!auto||ok<N)return;if(f+dir>=N||f+dir<0)dir=-dir;mostra(f+dir);},70);
+  box.addEventListener('pointerdown',e=>{auto=false;x0=e.clientX;f0=f;box.setPointerCapture(e.pointerId);});
+  box.addEventListener('pointermove',e=>{if(x0===null)return;mostra(f0+(e.clientX-x0)/box.clientWidth*N*1.2);});
+  const solta=()=>{x0=null;setTimeout(()=>{if(x0===null)auto=true;},2500);};
+  box.addEventListener('pointerup',solta);box.addEventListener('pointercancel',solta);
 }
 
 /* ===== Carrinho ===== */
@@ -308,7 +332,7 @@ function abrirCarrinho(){
     $('#out .msg').textContent=msg;};
 }
 function abrirSheet(h,sm){$('#panel').innerHTML=h;$('#panel').className='panel'+(sm?' sm':'');$('#panel').onclick=null;$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';}
-function fecharSheet(){$('#sheet').classList.add('hide');$('#panel').innerHTML='';document.body.style.overflow='';}
+function fecharSheet(){clearInterval(giroTimer);$('#sheet').classList.add('hide');$('#panel').innerHTML='';document.body.style.overflow='';}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))fecharSheet();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 
