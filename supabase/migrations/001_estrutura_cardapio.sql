@@ -94,3 +94,33 @@ on conflict (id) do nothing;
 create policy midia_ins on storage.objects for insert to authenticated with check (bucket_id = 'midia' and privado.e_membro(((storage.foldername(name))[1])::uuid));
 create policy midia_upd on storage.objects for update to authenticated using (bucket_id = 'midia' and privado.e_membro(((storage.foldername(name))[1])::uuid));
 create policy midia_del on storage.objects for delete to authenticated using (bucket_id = 'midia' and privado.e_membro(((storage.foldername(name))[1])::uuid));
+
+-- 003/004: cadastro sozinho — o dono logado cria o próprio restaurante e já vira "dono"
+create or replace function public.criar_restaurante(p_nome text, p_whatsapp text default '')
+returns table(id uuid, slug text)
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := (select auth.uid());
+  base text; s text; n int := 1; rid uuid; w text;
+begin
+  if uid is null then raise exception 'faça login primeiro'; end if;
+  if coalesce(trim(p_nome),'') = '' or length(p_nome) > 80 then raise exception 'nome inválido'; end if;
+  if exists (select 1 from public.membros m where m.user_id = uid) then raise exception 'sua conta já tem um restaurante'; end if;
+  base := lower(trim(p_nome));
+  base := translate(base,'áàâãäéèêëíìîïóòôõöúùûüçñ','aaaaaeeeeiiiiooooouuuucn');
+  base := trim(both '-' from regexp_replace(base,'[^a-z0-9]+','-','g'));
+  if length(base) < 2 then base := 'restaurante'; end if;
+  base := left(base,50); s := base;
+  while exists (select 1 from public.restaurantes r where r.slug = s) loop n := n + 1; s := base || '-' || n; end loop;
+  w := regexp_replace(coalesce(p_whatsapp,''),'\D','','g');
+  if length(w) between 10 and 11 then w := '55' || w; end if;
+  insert into public.restaurantes(slug,nome,whatsapp,descricao,aviso_rodape)
+  values (s, trim(p_nome), w, 'Veja nossos pratos e faça seu pedido.', 'Imagens meramente ilustrativas.')
+  returning restaurantes.id into rid;
+  insert into public.membros(restaurante_id,user_id,papel) values (rid, uid, 'dono');
+  with c as (insert into public.cardapios(restaurante_id,nome,ordem) values (rid,'Menu principal',0) returning cardapios.id)
+  insert into public.categorias(restaurante_id,cardapio_id,nome,ordem) select rid, c.id, 'Destaques', 0 from c;
+  return query select rid, s;
+end $$;
+revoke all on function public.criar_restaurante(text,text) from public, anon;
+grant execute on function public.criar_restaurante(text,text) to authenticated;
