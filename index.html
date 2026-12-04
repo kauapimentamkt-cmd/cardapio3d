@@ -5,254 +5,341 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cardápio 3D — estrutura</title>
 <style>
-/* VOICE: estrutura funcional, neutra — o design vem depois
-   IDEA: cardápio de mesa que vira app: cliente de um lado, painel do dono do outro
-   PICTURE: o próprio prato em 3D girando no detalhe do item
-   COLOUR and TYPE: branco/grafite com um acento só; Inter
-   LAYOUT: barra de visões no topo; cardápio em coluna única; painel em lista */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--card:light-dark(#f4f4f5,#1b1c1f);--line:light-dark(#e4e4e7,#2a2b30);--ink:light-dark(#18181b,#f4f4f5);--mute:light-dark(#6b6b74,#a1a1aa);--ac:#e4572e}
+/* VOICE: estrutura funcional de cardápio de restaurante; design final vem depois
+   IDEA: cardápio de casa de carnes: banner, menus, categorias, filtros, grade de pratos
+   PICTURE: ilustração do prato em cada card; o 3D no detalhe
+   COLOUR and TYPE: grafite quente + acento laranja-brasa; Inter
+   LAYOUT: celular 1 coluna em lista; notebook grade de 3-4 com barra de categorias fixa */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121110);--card:light-dark(#f5f3f0,#1d1b19);--line:light-dark(#e7e3de,#2d2a27);--ink:light-dark(#1c1917,#f5f3f0);--mute:light-dark(#6f6a64,#a8a29e);--ac:#d9480f;--dark:#1c1917}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
 button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
-.hide{display:none!important}
+.hide{display:none!important}.in{max-width:1240px;margin:0 auto;padding-inline:max(4vw,14px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
+<!-- ============ TOPO ============ -->
 <style>
-.top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px max(4vw,12px);background:var(--bg);border-bottom:1px solid var(--line)}
-.top b{margin-right:auto;font-size:14px;color:var(--mute);font-weight:600}
-.top button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.top{background:var(--dark);color:#f5f3f0}
+.top .in{display:flex;gap:12px;align-items:center;min-height:60px}
+.logo{font-weight:800;font-size:20px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.logo{font-size:17px}.top nav button{padding:0 10px}}
+.top nav{display:flex;gap:6px}
+.top nav button{background:transparent;color:#d6d3d1;border-color:transparent}
+.top nav button[aria-pressed=true]{color:#fff;border-color:#57534e}
 </style>
-<nav class="top">
-  <b>Estrutura v0.1</b>
-  <button data-view="menu" aria-pressed="true">Cardápio</button>
-  <button data-view="painel" aria-pressed="false">Painel</button>
-</nav>
+<header class="top"><div class="in">
+  <span class="logo" id="logo"></span>
+  <nav aria-label="Visões"><button data-view="menu" aria-pressed="true">Cardápio</button><button data-view="painel" aria-pressed="false">Painel</button></nav>
+</div></header>
 
-<!-- ============ CARDÁPIO (cliente) ============ -->
+<!-- ============ CARDÁPIO ============ -->
+<main id="v-menu">
 <style>
-.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 120px}
-.rest h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:8px 0 4px;text-wrap:balance}
-.rest p{margin:0;color:var(--mute)}
-.status{display:inline-block;margin-top:8px;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--card)}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:16px 0 8px;scroll-snap-type:x mandatory}
-.cats button{flex:none;scroll-snap-align:start}
+.hero{background:linear-gradient(120deg,#1c1917 30%,#7c2d12);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:clamp(28px,5vw,56px)}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0;color:#e7e5e4;max-width:46ch}
+.hero .st{display:inline-block;margin-top:14px;font-size:14px;padding:4px 12px;border-radius:99px;background:rgb(255 255 255/.12)}
+.hero svg{width:100%;max-height:240px}
+@media(max-width:700px){.hero .in{grid-template-columns:1fr}.hero svg{max-height:150px}}
+.menus{border-bottom:1px solid var(--line)}
+.menus .in{display:flex;gap:4px;overflow-x:auto}
+.menus button{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600;color:var(--mute)}
+.menus button[aria-pressed=true]{color:var(--ink);border-color:var(--ac)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;gap:10px;align-items:center;padding-block:10px}
+.cats{display:flex;gap:8px;overflow-x:auto;flex:1;scroll-snap-type:x mandatory;scrollbar-width:none}
+.cats button{flex:none;scroll-snap-align:start;border-radius:99px;font-size:15px}
 .cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.cat h2{font-size:20px;margin:24px 0 8px}
-.item{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-radius:0;border-inline:0;border-top:0;text-align:left;width:100%;min-height:0}
-.item h3{margin:0;font-size:17px}
-.item p{margin:2px 0 6px;color:var(--mute);font-size:14px}
-.item .pr{font-weight:600;white-space:nowrap}
-.thumb{aspect-ratio:1;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:12px;color:var(--mute);text-align:center;padding:6px}
-.thumb.has3d{border:1px solid var(--ac);color:var(--ac);font-weight:600}
-.off{opacity:.45}
-.cartbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:center;z-index:6}
+.fbtn{flex:none}.fbtn b{color:var(--ac)}
+.filt{background:var(--card);border-bottom:1px solid var(--line)}
+.filt .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px;padding-block:16px}
+.filt h3{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:99px;font-size:14px;min-height:38px;background:var(--bg)}
+.chips button[aria-pressed=true]{border-color:var(--ac);color:var(--ac);font-weight:600}
 </style>
-<main id="v-menu" class="wrap">
-  <header class="rest" id="rest"></header>
-  <div class="cats" id="cats" role="tablist" aria-label="Categorias"></div>
-  <div id="list"></div>
-  <p style="font-size:13px;color:var(--mute);margin-top:24px">Restaurante, pratos e preços de exemplo, só para testar a estrutura.</p>
-</main>
-<button class="pri cartbar hide" id="cartbar"><span id="cartN"></span><span id="cartT"></span></button>
+  <section class="hero"><div class="in">
+    <div><h1 id="hNome"></h1><p id="hDesc"></p><span class="st" id="hSt"></span></div>
+    <svg viewBox="0 0 400 220" aria-hidden="true"><ellipse cx="200" cy="190" rx="170" ry="22" fill="#000" opacity=".25"/><ellipse cx="200" cy="150" rx="170" ry="52" fill="#f5f3f0"/><ellipse cx="200" cy="146" rx="130" ry="36" fill="#e7e5e4"/><ellipse cx="200" cy="130" rx="92" ry="30" fill="#7c2d12"/><ellipse cx="190" cy="120" rx="70" ry="18" fill="#9a3412"/><ellipse cx="170" cy="112" rx="28" ry="6" fill="#fdba74" opacity=".6"/><circle cx="268" cy="132" r="14" fill="#65a30d"/><circle cx="285" cy="140" r="10" fill="#84cc16"/></svg>
+  </div></section>
+  <nav class="menus" aria-label="Cardápios"><div class="in" id="menus"></div></nav>
+  <div class="bar"><div class="in">
+    <div class="cats" id="cats" aria-label="Categorias"></div>
+    <button class="fbtn" id="fbtn" aria-expanded="false">Filtrar <b id="fN"></b></button>
+  </div></div>
+  <div class="filt hide" id="filt"><div class="in">
+    <div><h3>Sem alergênicos</h3><div class="chips" id="fAl"></div></div>
+    <div><h3>Características</h3><div class="chips" id="fCa"></div></div>
+    <div style="align-self:end"><button id="fClear">Limpar filtros</button></div>
+  </div></div>
 
-<!-- ============ GAVETA (detalhe do item / carrinho) ============ -->
 <style>
-.sheet{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center}
-.panel{background:var(--bg);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px max(4vw,16px) 24px}
-.panel .x{float:right}
-model-viewer,.no3d{width:100%;height:clamp(240px,48vh,420px);background:var(--card);border-radius:14px;margin:8px 0 12px}
-.no3d{display:grid;place-items:center;color:var(--mute);font-size:14px}
-.qty{display:flex;align-items:center;gap:10px}
-.qty span{min-width:2ch;text-align:center;font-weight:600}
+.secs{padding-block:8px 120px}
+.sec h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:32px 0 4px}
+.sec h3{font-size:15px;color:var(--mute);margin:16px 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:16px;background:var(--card);border:1px solid var(--line);min-height:0;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card .img{position:relative;aspect-ratio:4/3;background:#292524}
+.card .img svg{width:100%;height:100%;display:block}
+.badge{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#fff;color:#1c1917}
+.badge.d3{left:auto;right:10px;background:var(--ac);color:#fff}
+.card .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h4{margin:0;font-size:17px;line-height:1.25}
+.card p{margin:0;color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .pr{margin-top:auto;padding-top:6px;font-weight:700;white-space:nowrap}
+.card.off{opacity:.5;cursor:not-allowed}
+.empty{padding:40px 0;color:var(--mute)}
+.sample{font-size:13px;color:var(--mute)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{flex-direction:row}.card .img{width:118px;flex:none;aspect-ratio:1}.badge{font-size:11px;top:6px;left:6px}.badge.d3{right:auto;top:auto;bottom:6px}}
+</style>
+  <div class="in secs" id="secs"></div>
+
+<style>
+.foot{background:var(--dark);color:#d6d3d1;font-size:14px}
+.foot .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding-block:32px}
+.foot b{color:#fff;display:block;margin-bottom:6px}
+.foot a{color:#fdba74}
+.foot .legal{grid-column:1/-1;border-top:1px solid #44403c;padding-top:16px;color:#a8a29e;font-size:13px;margin:0}
+</style>
+  <footer class="foot"><div class="in" id="foot"></div></footer>
+</main>
+<button class="pri hide" id="cartbar" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:center;z-index:6;box-shadow:0 8px 24px rgb(0 0 0/.25)"><span id="cartN"></span><span id="cartT"></span></button>
+
+<!-- ============ DETALHE / CARRINHO ============ -->
+<style>
+.sheet{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.panel{background:var(--bg);width:min(980px,100%);max-height:calc(100vh - 48px);overflow:auto;border-radius:18px;padding:20px}
+.panel.sm{width:min(560px,100%)}
+.dt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+.x{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;margin:-4px 0 8px}
+#add{white-space:nowrap}
+model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(circle at 50% 40%,#3f3a36,#1c1917);border-radius:14px;display:block;overflow:hidden}
+.no3d svg{width:100%;height:100%}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tags span{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.qty{display:flex;align-items:center;gap:10px}.qty span{min-width:2ch;text-align:center;font-weight:600}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .line small{display:block;color:var(--mute)}
-.seg{display:flex;gap:8px;margin:12px 0}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:flex;gap:8px;margin:12px 0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .msg{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;font-size:14px}
+@media(max-width:760px){.sheet{padding:0;align-items:flex-end}.panel,.panel.sm{border-radius:18px 18px 0 0;max-height:94vh;padding:16px}.dt{grid-template-columns:1fr;gap:8px}model-viewer,.no3d{height:42vh}}
 </style>
 <div class="sheet hide" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 
-<!-- ============ PAINEL (dono do restaurante) ============ -->
+<!-- ============ PAINEL ============ -->
 <style>
-.pgrid{display:grid;gap:12px}
-.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-radius:12px}
+.pg{padding-block:24px 80px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0 24px}
+.stats div{background:var(--card);border-radius:12px;padding:14px}.stats b{display:block;font-size:26px}.stats small{color:var(--mute)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-radius:12px;margin-top:8px}
 .prow small{color:var(--mute);display:block}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px;padding:16px;border:1px dashed var(--line);border-radius:14px;margin-top:12px}
 .form .full{grid-column:1/-1}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 20px}
-.stats div{background:var(--card);border-radius:12px;padding:12px}
-.stats b{display:block;font-size:24px}
-.stats small{color:var(--mute)}
 </style>
-<main id="v-painel" class="wrap hide">
-  <h1 style="font-size:32px;margin:8px 0">Painel do restaurante</h1>
-  <p style="color:var(--mute);margin:0">Aqui o dono edita o cardápio. Por enquanto os dados ficam só nesta tela; o próximo passo é salvar no Supabase.</p>
+<main id="v-painel" class="in pg hide">
+  <h1 style="font-size:32px;margin:0 0 4px">Painel do restaurante</h1>
+  <p style="color:var(--mute);margin:0">O dono edita o cardápio aqui. Por enquanto as mudanças ficam só nesta tela; o próximo passo é salvar no Supabase.</p>
   <div class="stats" id="stats"></div>
   <div class="row"><h2 style="margin:0;font-size:20px">Itens do cardápio</h2><button class="pri" id="novo">+ Novo item</button></div>
   <div id="form" class="hide"></div>
-  <div class="pgrid" id="plist" style="margin-top:12px"></div>
+  <div id="plist"></div>
 </main>
 
 <script src="models/embutidos.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <script>
 {
-/* ---- Dados de exemplo no mesmo formato das futuras tabelas do Supabase ---- */
-const restaurante={id:'r1',nome:'Restaurante Exemplo',slug:'exemplo',descricao:'Cozinha contemporânea · Angra dos Reis',whatsapp:'5524999999999',aberto:true};
-const categorias=[{id:'c1',nome:'Entradas',ordem:1},{id:'c2',nome:'Pratos principais',ordem:2},{id:'c3',nome:'Bebidas',ordem:3}];
+/* ===== Dados de exemplo — mesmo formato das futuras tabelas do Supabase ===== */
+const restaurante={nome:'Restaurante Exemplo',descricao:'Carnes na brasa, massas frescas e drinks autorais. Escolha seu prato e veja ele em 3D antes de pedir.',whatsapp:'5524999999999',aberto:true,horario:'Ter a dom · 11h às 23h',endereco:'Rua de Exemplo, 100 · Angra dos Reis/RJ',instagram:'restauranteexemplo',taxa_servico:10};
+const menus=[{id:'m1',nome:'Menu principal'},{id:'m2',nome:'Almoço executivo'},{id:'m3',nome:'Bebidas'},{id:'m4',nome:'Sobremesas'}];
+const categorias=[
+ {id:'c1',menu_id:'m1',nome:'Entradas'},{id:'c2',menu_id:'m1',nome:'Para compartilhar'},
+ {id:'c3',menu_id:'m1',nome:'Carnes',sub:['Individuais','Para compartilhar']},{id:'c4',menu_id:'m1',nome:'Massas'},
+ {id:'c5',menu_id:'m1',nome:'Frangos & peixes'},{id:'c6',menu_id:'m1',nome:'Saladas'},{id:'c7',menu_id:'m1',nome:'Acompanhamentos'},
+ {id:'c8',menu_id:'m2',nome:'Pratos executivos'},
+ {id:'c9',menu_id:'m3',nome:'Sucos & refrigerantes'},{id:'c10',menu_id:'m3',nome:'Drinks'},
+ {id:'c11',menu_id:'m4',nome:'Sobremesas'}];
+const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'];
+const CARAC=['Vegetariano','Picante','Mais pedido','Novidade'];
 let itens=[
- {id:'i1',categoria_id:'c1',nome:'Guacamole da casa',descricao:'Abacate, limão, coentro e tortilhas crocantes.',preco:32,modelo_3d:'models/guacamole.glb',disponivel:true,destaque:true},
- {id:'i2',categoria_id:'c1',nome:'Bruschetta de tomate',descricao:'Pão de fermentação natural, tomate e manjericão.',preco:28,modelo_3d:null,disponivel:true},
- {id:'i3',categoria_id:'c2',nome:'Risoto de camarão',descricao:'Arbóreo, camarão grelhado e limão-siciliano.',preco:78,modelo_3d:null,disponivel:true},
- {id:'i4',categoria_id:'c2',nome:'Filé ao molho de vinho',descricao:'Filé mignon, purê rústico e redução de vinho.',preco:89,modelo_3d:null,disponivel:false},
- {id:'i5',categoria_id:'c3',nome:'Suco natural',descricao:'Laranja, abacaxi com hortelã ou maracujá.',preco:12,modelo_3d:null,disponivel:true}
-];
-/* Prévia: troca o caminho do .glb por um blob local quando o modelo vem embutido */
-const urlModelo=p=>{const e=window.MODELOS_EMBUTIDOS?.[p];if(!e)return p;if(!urlModelo.c)urlModelo.c={};
-  if(!urlModelo.c[p]){const bin=atob(e),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);urlModelo.c[p]=URL.createObjectURL(new Blob([u],{type:'model/gltf-binary'}));}
-  return urlModelo.c[p];};
-let carrinho=[]; let tipoPedido='mesa'; let catAtiva=categorias[0].id; let editando=null;
-const views={abertos3d:0};
+ ['c1','Guacamole da casa','Abacate, limão, coentro e tortilhas crocantes.',32,['Vegetariano','Mais pedido'],['Glúten'],'#65a30d','models/guacamole.glb'],
+ ['c1','Bruschetta de tomate','Pão de fermentação natural, tomate e manjericão.',28,['Vegetariano'],['Glúten'],'#dc2626'],
+ ['c1','Bolinho de costela','Costela desfiada, catupiry e geleia de pimenta.',36,['Picante'],['Glúten','Lactose'],'#b45309'],
+ ['c2','Tábua de frios','Queijos, embutidos, castanhas e pães.',89,[],['Lactose','Castanhas','Glúten'],'#ca8a04'],
+ ['c2','Batata rústica com cheddar','Batatas com casca, cheddar cremoso e bacon.',48,['Mais pedido'],['Lactose'],'#eab308'],
+ ['c3','Picanha na brasa','300 g, farofa da casa e vinagrete.',89,['Mais pedido'],[],'#9a3412',null,'Individuais'],
+ ['c3','Filé ao molho de vinho','Filé mignon, purê rústico e redução de vinho.',92,[],['Lactose'],'#7c2d12',null,'Individuais'],
+ ['c3','Costela no bafo para 2','Costela de 12 h, mandioca e salada.',168,['Novidade'],[],'#92400e',null,'Para compartilhar'],
+ ['c4','Fettuccine Alfredo','Massa fresca, creme de parmesão e frango.',64,[],['Glúten','Lactose'],'#fde68a'],
+ ['c4','Penne arrabbiata','Molho de tomate apimentado e manjericão.',54,['Vegetariano','Picante'],['Glúten'],'#ef4444'],
+ ['c5','Salmão grelhado','Legumes na manteiga e arroz de limão.',86,[],['Lactose'],'#fb923c'],
+ ['c5','Frango crocante','Peito empanado, purê e molho de mostarda e mel.',58,[],['Glúten','Lactose'],'#d97706'],
+ ['c6','Salada Caesar','Alface, parmesão, croutons e molho caesar.',44,['Vegetariano'],['Glúten','Lactose'],'#84cc16'],
+ ['c7','Arroz biro-biro','Arroz, ovo, batata palha e cebolinha.',22,['Vegetariano'],[],'#fcd34d'],
+ ['c8','Executivo do dia','Proteína do dia, arroz, feijão, salada e suco.',39,['Mais pedido'],[],'#a16207'],
+ ['c9','Suco natural','Laranja, abacaxi com hortelã ou maracujá.',12,['Vegetariano'],[],'#f97316'],
+ ['c9','Refrigerante lata','350 ml.',7,[],[],'#b91c1c'],
+ ['c10','Caipirinha de limão','Cachaça, limão e açúcar.',24,[],[],'#a3e635'],
+ ['c11','Petit gâteau','Bolo de chocolate quente e sorvete de creme.',34,['Mais pedido'],['Glúten','Lactose'],'#451a03'],
+ ['c11','Pudim de leite','Receita da casa com calda de caramelo.',22,[],['Lactose'],'#fbbf24']
+].map((r,k)=>({id:'i'+(k+1),categoria_id:r[0],nome:r[1],descricao:r[2],preco:r[3],caracteristicas:r[4],alergenicos:r[5],cor:r[6],modelo_3d:r[7]||null,subgrupo:r[8]||null,disponivel:k!==6}));
 
+let menuAtivo='m1',catAtiva=null,fAl=new Set(),fCa=new Set(),carrinho=[],tipoPedido='mesa',abertos3d=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const cache={};
+const urlModelo=p=>{const e=window.MODELOS_EMBUTIDOS?.[p];if(!e)return p;
+  if(!cache[p]){const b=atob(e),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);cache[p]=URL.createObjectURL(new Blob([u],{type:'model/gltf-binary'}));}return cache[p];};
+/* Ilustração provisória do prato (no sistema real entra a foto) */
+const prato=c=>`<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="120" fill="#292524"/><ellipse cx="80" cy="70" rx="58" ry="34" fill="#f5f3f0"/><ellipse cx="80" cy="68" rx="42" ry="22" fill="#e7e5e4"/><ellipse cx="80" cy="62" rx="30" ry="15" fill="${esc(c)}"/><ellipse cx="72" cy="57" rx="12" ry="4" fill="#fff" opacity=".35"/></svg>`;
 
-/* ---- Navegação Cardápio / Painel ---- */
+/* ===== Navegação ===== */
 function show(v){
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
-  $('#v-menu').classList.toggle('hide',v!=='menu');
-  $('#v-painel').classList.toggle('hide',v!=='painel');
-  $('#cartbar').classList.toggle('hide',v!=='menu'||!carrinho.length);
-  if(v==='painel')renderPainel(); else renderMenu();
+  $('#v-menu').classList.toggle('hide',v!=='menu');$('#v-painel').classList.toggle('hide',v!=='painel');
+  v==='painel'?renderPainel():renderMenu();
   if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
 
-/* ---- Cardápio ---- */
+/* ===== Cardápio ===== */
+const passa=i=>[...fAl].every(a=>!i.alergenicos.includes(a))&&[...fCa].every(c=>i.caracteristicas.includes(c));
 function renderMenu(){
-  $('#rest').innerHTML=`<h1>${esc(restaurante.nome)}</h1><p>${esc(restaurante.descricao)}</p><span class="status">${restaurante.aberto?'Aberto agora':'Fechado'}</span>`;
-  $('#cats').innerHTML=categorias.map(c=>`<button role="tab" data-cat="${c.id}" aria-pressed="${c.id===catAtiva}">${esc(c.nome)}</button>`).join('');
-  $('#list').innerHTML=categorias.map(c=>{
-    const its=itens.filter(i=>i.categoria_id===c.id);
-    if(!its.length)return'';
-    return `<section class="cat" id="cat-${c.id}"><h2>${esc(c.nome)}</h2>${its.map(i=>`
-      <button class="item ${i.disponivel?'':'off'}" data-item="${i.id}" ${i.disponivel?'':'aria-disabled="true"'}>
-        <div><h3>${esc(i.nome)}</h3><p>${esc(i.descricao)}</p><span class="pr">${i.disponivel?brl(i.preco):'Indisponível'}</span></div>
-        <div class="thumb ${i.modelo_3d?'has3d':''}">${i.modelo_3d?'Ver em 3D':'Foto do prato'}</div>
-      </button>`).join('')}</section>`;
+  $('#logo').textContent=restaurante.nome;
+  $('#hNome').textContent=restaurante.nome;$('#hDesc').textContent=restaurante.descricao;
+  $('#hSt').textContent=(restaurante.aberto?'Aberto agora · ':'Fechado · ')+restaurante.horario;
+  $('#menus').innerHTML=menus.map(m=>`<button data-menu="${m.id}" aria-pressed="${m.id===menuAtivo}">${esc(m.nome)}</button>`).join('');
+  const cats=categorias.filter(c=>c.menu_id===menuAtivo);
+  if(!cats.some(c=>c.id===catAtiva))catAtiva=cats[0]?.id;
+  $('#cats').innerHTML=cats.map(c=>`<button data-cat="${c.id}" aria-pressed="${c.id===catAtiva}">${esc(c.nome)}</button>`).join('');
+  $('#fAl').innerHTML=ALERG.map(a=>`<button data-al="${esc(a)}" aria-pressed="${fAl.has(a)}">Sem ${esc(a.toLowerCase())}</button>`).join('');
+  $('#fCa').innerHTML=CARAC.map(a=>`<button data-ca="${esc(a)}" aria-pressed="${fCa.has(a)}">${esc(a)}</button>`).join('');
+  const nf=fAl.size+fCa.size;$('#fN').textContent=nf?`(${nf})`:'';
+  const card=i=>`<button class="card ${i.disponivel?'':'off'}" data-item="${i.id}" ${i.disponivel?'':'aria-disabled="true"'}>
+    <div class="img">${prato(i.cor)}${i.caracteristicas.includes('Mais pedido')?'<span class="badge">Mais pedido</span>':i.caracteristicas.includes('Novidade')?'<span class="badge">Novidade</span>':''}${i.modelo_3d?'<span class="badge d3">Ver em 3D</span>':''}</div>
+    <div class="tx"><h4>${esc(i.nome)}</h4><p>${esc(i.descricao)}</p><span class="pr">${i.disponivel?brl(i.preco):'Indisponível hoje'}</span></div></button>`;
+  const html=cats.map(c=>{
+    const its=itens.filter(i=>i.categoria_id===c.id&&passa(i)); if(!its.length)return'';
+    const corpo=c.sub?c.sub.map(s=>{const g=its.filter(i=>i.subgrupo===s);return g.length?`<h3>${esc(s)}</h3><div class="grid">${g.map(card).join('')}</div>`:''}).join(''):`<div class="grid">${its.map(card).join('')}</div>`;
+    return `<section class="sec" id="sec-${c.id}"><h2>${esc(c.nome)}</h2>${corpo}</section>`;
   }).join('');
+  $('#secs').innerHTML=(html||'<p class="empty">Nenhum prato com esses filtros. Tente limpar algum.</p>')+'<p class="sample">Restaurante, pratos, preços e ilustrações de exemplo, só para testar a estrutura.</p>';
+  $('#foot').innerHTML=`<div><b>${esc(restaurante.nome)}</b>${esc(restaurante.endereco)}<br>${esc(restaurante.horario)}</div>
+    <div><b>Fale com a gente</b><a href="https://wa.me/${restaurante.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="https://instagram.com/${esc(restaurante.instagram)}" target="_blank" rel="noopener">@${esc(restaurante.instagram)}</a></div>
+    <div><b>Pagamento</b>Pix, cartões e dinheiro</div>
+    <p class="legal">Taxa de serviço opcional de ${restaurante.taxa_servico}%. Imagens meramente ilustrativas. Consulte a equipe sobre ingredientes e alergênicos.</p>`;
   atualizaBarra();
 }
+$('#menus').addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(!b)return;menuAtivo=b.dataset.menu;catAtiva=null;renderMenu();});
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;catAtiva=b.dataset.cat;
   document.querySelectorAll('#cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $('#cat-'+catAtiva)?.scrollIntoView({behavior:'smooth',block:'start'});});
-$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const it=itens.find(i=>i.id===b.dataset.item);if(it?.disponivel)abrirItem(it);});
+  const s=$('#sec-'+catAtiva);if(s)window.scrollTo({top:s.getBoundingClientRect().top+scrollY-$('.bar').offsetHeight-8,behavior:'smooth'});});
+$('#fbtn').addEventListener('click',()=>{const h=$('#filt').classList.toggle('hide');$('#fbtn').setAttribute('aria-expanded',!h);});
+$('#filt').addEventListener('click',e=>{
+  const a=e.target.closest('[data-al]'),c=e.target.closest('[data-ca]');
+  if(a){fAl.has(a.dataset.al)?fAl.delete(a.dataset.al):fAl.add(a.dataset.al);}
+  else if(c){fCa.has(c.dataset.ca)?fCa.delete(c.dataset.ca):fCa.add(c.dataset.ca);}
+  else if(e.target.id==='fClear'){fAl.clear();fCa.clear();} else return;
+  renderMenu();});
+$('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const it=itens.find(i=>i.id===b.dataset.item);if(it?.disponivel)abrirItem(it);});
 
-/* ---- Detalhe do item com 3D ---- */
+/* ===== Detalhe do prato ===== */
 function abrirItem(it){
-  let q=1; if(it.modelo_3d)views.abertos3d++;
-  const viewer=it.modelo_3d
-    ?`<model-viewer src="${esc(urlModelo(it.modelo_3d))}" alt="${esc(it.nome)} em 3D" camera-controls auto-rotate ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" touch-action="pan-y"></model-viewer>`
-    :`<div class="no3d">Este prato ainda não tem modelo 3D</div>`;
-  abrirSheet(`<button class="x" data-close>Fechar</button><h2 style="margin:4px 0">${esc(it.nome)}</h2>${viewer}
-    <p style="color:var(--mute);margin:0 0 8px">${esc(it.descricao)}</p>
-    <label for="obs">Observação</label><input id="obs" placeholder="Ex.: sem cebola">
-    <div class="row" style="margin-top:16px"><div class="qty"><button id="m">−</button><span id="q">1</span><button id="p">+</button></div>
-    <button class="pri" id="add">Adicionar · <span id="sub">${brl(it.preco)}</span></button></div>`);
+  let q=1;if(it.modelo_3d)abertos3d++;
+  const vis=it.modelo_3d?`<model-viewer src="${esc(urlModelo(it.modelo_3d))}" alt="${esc(it.nome)} em 3D" camera-controls auto-rotate ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" touch-action="pan-y"></model-viewer>`:`<div class="no3d">${prato(it.cor)}</div>`;
+  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="dt"><div>${vis}${it.modelo_3d?'<p class="sample" style="margin:6px 0 0">Arraste para girar · no celular, toque no ícone para ver na sua mesa</p>':''}</div>
+    <div><h2 style="margin:4px 0;font-size:28px;line-height:1.1">${esc(it.nome)}</h2><p style="font-size:22px;font-weight:700;margin:6px 0">${brl(it.preco)}</p>
+    <p style="color:var(--mute);margin:0">${esc(it.descricao)}</p>
+    <div class="tags">${it.caracteristicas.map(t=>`<span>${esc(t)}</span>`).join('')}${it.alergenicos.map(t=>`<span>Contém ${esc(t.toLowerCase())}</span>`).join('')}</div>
+    <label for="obs">Observação</label><input id="obs" placeholder="Ex.: sem cebola, ponto da carne">
+    <div class="row" style="margin-top:16px"><div class="qty"><button id="m" aria-label="Menos">−</button><span id="q">1</span><button id="p" aria-label="Mais">+</button></div>
+    <button class="pri" id="add" style="flex:1">Adicionar · <span id="sub">${brl(it.preco)}</span></button></div></div></div>`);
   const up=()=>{$('#q').textContent=q;$('#sub').textContent=brl(q*it.preco)};
-  $('#m').onclick=()=>{if(q>1){q--;up()}}; $('#p').onclick=()=>{q++;up()};
-  $('#add').onclick=()=>{carrinho.push({item_id:it.id,nome:it.nome,preco:it.preco,qtd:q,obs:$('#obs').value.trim()});fecharSheet();atualizaBarra();};
+  $('#m').onclick=()=>{if(q>1){q--;up()}};$('#p').onclick=()=>{q++;up()};
+  $('#add').onclick=()=>{carrinho.push({nome:it.nome,preco:it.preco,qtd:q,obs:$('#obs').value.trim()});fecharSheet();atualizaBarra();};
 }
 
-/* ---- Carrinho e pedido ---- */
+/* ===== Carrinho ===== */
 function atualizaBarra(){
   const n=carrinho.reduce((s,c)=>s+c.qtd,0),t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
-  $('#cartN').textContent=n+(n===1?' item':' itens'); $('#cartT').textContent='Ver pedido · '+brl(t);
+  $('#cartN').textContent=n+(n===1?' item':' itens');$('#cartT').textContent='Ver pedido · '+brl(t);
   $('#cartbar').classList.toggle('hide',!n||$('#v-menu').classList.contains('hide'));
 }
 $('#cartbar').addEventListener('click',abrirCarrinho);
 function abrirCarrinho(){
   const t=carrinho.reduce((s,c)=>s+c.qtd*c.preco,0);
-  abrirSheet(`<button class="x" data-close>Fechar</button><h2 style="margin:4px 0 8px">Seu pedido</h2>
+  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><h2 style="margin:4px 0 8px">Seu pedido</h2>
     ${carrinho.map((c,k)=>`<div class="line"><div>${c.qtd}× ${esc(c.nome)}${c.obs?`<small>${esc(c.obs)}</small>`:''}</div><div style="white-space:nowrap">${brl(c.qtd*c.preco)} <button data-rm="${k}" aria-label="Remover">×</button></div></div>`).join('')}
     <div class="line"><b>Total</b><b>${brl(t)}</b></div>
     <div class="seg"><button data-tipo="mesa" aria-pressed="${tipoPedido==='mesa'}">Na mesa</button><button data-tipo="entrega" aria-pressed="${tipoPedido==='entrega'}">Entrega</button></div>
     ${tipoPedido==='mesa'?`<label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric">`:`<label for="nome">Nome</label><input id="nome"><label for="end">Endereço</label><input id="end">`}
-    <button class="pri" id="fin" style="width:100%;margin-top:16px">Finalizar pelo WhatsApp</button><div id="out"></div>`);
+    <button class="pri" id="fin" style="width:100%;margin-top:16px">Finalizar pelo WhatsApp</button><div id="out"></div>`,true);
   $('#panel').onclick=e=>{
-    const rm=e.target.closest('[data-rm]'); if(rm){carrinho.splice(+rm.dataset.rm,1);atualizaBarra();carrinho.length?abrirCarrinho():fecharSheet();return;}
-    const tp=e.target.closest('[data-tipo]'); if(tp){tipoPedido=tp.dataset.tipo;abrirCarrinho();}
-  };
+    const rm=e.target.closest('[data-rm]');if(rm){carrinho.splice(+rm.dataset.rm,1);atualizaBarra();carrinho.length?abrirCarrinho():fecharSheet();return;}
+    const tp=e.target.closest('[data-tipo]');if(tp){tipoPedido=tp.dataset.tipo;abrirCarrinho();}};
   $('#fin').onclick=()=>{
-    const extra=tipoPedido==='mesa'?`Mesa: ${$('#mesa').value||'—'}`:`Nome: ${$('#nome').value||'—'}\nEndereço: ${$('#end').value||'—'}`;
-    const msg=`Pedido · ${restaurante.nome}\n\n${carrinho.map(c=>`${c.qtd}x ${c.nome} — ${brl(c.qtd*c.preco)}${c.obs?`\n   obs: ${c.obs}`:''}`).join('\n')}\n\nTotal: ${brl(t)}\n${extra}`;
-    $('#out').innerHTML=`<p style="font-size:14px;color:var(--mute)">Mensagem que vai pro WhatsApp do restaurante:</p><div class="msg"></div>
-      <p><a href="https://wa.me/${restaurante.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>`;
-    $('#out .msg').textContent=msg;
-  };
+    const ex=tipoPedido==='mesa'?`Mesa: ${$('#mesa').value||'—'}`:`Nome: ${$('#nome').value||'—'}\nEndereço: ${$('#end').value||'—'}`;
+    const msg=`Pedido · ${restaurante.nome}\n\n${carrinho.map(c=>`${c.qtd}x ${c.nome} — ${brl(c.qtd*c.preco)}${c.obs?`\n   obs: ${c.obs}`:''}`).join('\n')}\n\nTotal: ${brl(t)}\n${ex}`;
+    $('#out').innerHTML=`<p class="sample">Mensagem que vai pro WhatsApp do restaurante:</p><div class="msg"></div><p><a href="https://wa.me/${restaurante.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>`;
+    $('#out .msg').textContent=msg;};
 }
-
-/* ---- Gaveta ---- */
-function abrirSheet(html){$('#panel').innerHTML=html;$('#panel').onclick=null;$('#sheet').classList.remove('hide');}
-function fecharSheet(){$('#sheet').classList.add('hide');$('#panel').innerHTML='';}
+function abrirSheet(h,sm){$('#panel').innerHTML=h;$('#panel').className='panel'+(sm?' sm':'');$('#panel').onclick=null;$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';}
+function fecharSheet(){$('#sheet').classList.add('hide');$('#panel').innerHTML='';document.body.style.overflow='';}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))fecharSheet();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 
-/* ---- Painel ---- */
+/* ===== Painel ===== */
+const nomeCat=id=>{const c=categorias.find(x=>x.id===id),m=menus.find(x=>x.id===c?.menu_id);return `${m?.nome} › ${c?.nome}`;};
 function renderPainel(){
-  $('#stats').innerHTML=`<div><b>${itens.length}</b><small>itens no cardápio</small></div>
-    <div><b>${itens.filter(i=>i.modelo_3d).length}</b><small>com modelo 3D</small></div>
-    <div><b>${itens.filter(i=>!i.disponivel).length}</b><small>pausados</small></div>
-    <div><b>${views.abertos3d}</b><small>visualizações 3D nesta sessão</small></div>`;
-  $('#plist').innerHTML=categorias.map(c=>`<h3 style="margin:12px 0 0;font-size:15px;color:var(--mute)">${esc(c.nome)}</h3>`+
-    itens.filter(i=>i.categoria_id===c.id).map(i=>`<div class="prow"><div><b>${esc(i.nome)}</b><small>${brl(i.preco)}${i.modelo_3d?' · 3D':''}</small></div>
-      <button data-tog="${i.id}">${i.disponivel?'Pausar':'Ativar'}</button><button data-ed="${i.id}">Editar</button></div>`).join('')).join('');
+  $('#stats').innerHTML=`<div><b>${itens.length}</b><small>itens no cardápio</small></div><div><b>${itens.filter(i=>i.modelo_3d).length}</b><small>com modelo 3D</small></div>
+    <div><b>${itens.filter(i=>!i.disponivel).length}</b><small>pausados</small></div><div><b>${abertos3d}</b><small>visualizações 3D nesta sessão</small></div>`;
+  $('#plist').innerHTML=categorias.map(c=>{const its=itens.filter(i=>i.categoria_id===c.id);return its.length?`<h3 style="margin:20px 0 0;font-size:14px;color:var(--mute)">${esc(nomeCat(c.id))}</h3>`+
+    its.map(i=>`<div class="prow"><div><b>${esc(i.nome)}</b><small>${brl(i.preco)}${i.modelo_3d?' · 3D':''}${i.disponivel?'':' · pausado'}</small></div><button data-tog="${i.id}">${i.disponivel?'Pausar':'Ativar'}</button><button data-ed="${i.id}">Editar</button></div>`).join(''):''}).join('');
 }
 $('#plist').addEventListener('click',e=>{
-  const t=e.target.closest('[data-tog]'); if(t){const i=itens.find(x=>x.id===t.dataset.tog);i.disponivel=!i.disponivel;renderPainel();return;}
-  const d=e.target.closest('[data-ed]'); if(d)abrirForm(itens.find(x=>x.id===d.dataset.ed));
-});
+  const t=e.target.closest('[data-tog]');if(t){const i=itens.find(x=>x.id===t.dataset.tog);i.disponivel=!i.disponivel;renderPainel();return;}
+  const d=e.target.closest('[data-ed]');if(d)abrirForm(itens.find(x=>x.id===d.dataset.ed));});
 $('#novo').addEventListener('click',()=>abrirForm(null));
 function abrirForm(it){
-  editando=it;
-  $('#form').classList.remove('hide');
-  $('#form').innerHTML=`<div class="form">
-    <div class="full"><label for="fn">Nome do prato</label><input id="fn"></div>
+  const f=$('#form');f.classList.remove('hide');
+  const ck=(lista,sel,nm)=>lista.map(x=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;color:var(--ink)"><input type="checkbox" name="${nm}" value="${esc(x)}" style="width:auto;min-height:0" ${sel.includes(x)?'checked':''}>${esc(x)}</label>`).join('');
+  f.innerHTML=`<div class="form"><div class="full"><label for="fn">Nome do prato</label><input id="fn"></div>
     <div><label for="fp">Preço (R$)</label><input id="fp" type="number" step="0.01" min="0"></div>
-    <div><label for="fc">Categoria</label><select id="fc">${categorias.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></div>
+    <div><label for="fc">Cardápio › categoria</label><select id="fc">${categorias.map(c=>`<option value="${c.id}">${esc(nomeCat(c.id))}</option>`).join('')}</select></div>
     <div class="full"><label for="fd">Descrição</label><textarea id="fd" rows="2"></textarea></div>
+    <div class="full"><label>Características</label>${ck(CARAC,it?.caracteristicas||[],'car')}</div>
+    <div class="full"><label>Contém alergênicos</label>${ck(ALERG,it?.alergenicos||[],'alg')}</div>
     <div class="full"><label for="fm">Modelo 3D (.glb)</label><input id="fm" type="file" accept=".glb,.gltf"><small id="fmi" style="color:var(--mute)"></small></div>
     <div class="full row" style="margin-top:14px"><button id="fcan">Cancelar</button><button class="pri" id="fsav">${it?'Salvar alterações':'Adicionar item'}</button></div></div>`;
-  $('#fn').value=it?.nome||''; $('#fp').value=it?.preco??''; $('#fc').value=it?.categoria_id||categorias[0].id; $('#fd').value=it?.descricao||'';
+  $('#fn').value=it?.nome||'';$('#fp').value=it?.preco??'';$('#fc').value=it?.categoria_id||categorias[0].id;$('#fd').value=it?.descricao||'';
   $('#fmi').textContent=it?.modelo_3d?'Já tem um modelo 3D. Envie outro para trocar.':'';
-  $('#fcan').onclick=()=>$('#form').classList.add('hide');
+  $('#fcan').onclick=()=>f.classList.add('hide');
   $('#fsav').onclick=()=>{
     const nome=$('#fn').value.trim(),preco=parseFloat($('#fp').value);
     if(!nome||isNaN(preco)){$('#fmi').textContent='Preencha nome e preço.';return;}
-    const f=$('#fm').files[0]; const modelo=f?URL.createObjectURL(f):(it?.modelo_3d||null);
-    const dados={nome,preco,categoria_id:$('#fc').value,descricao:$('#fd').value.trim(),modelo_3d:modelo};
-    if(it)Object.assign(it,dados); else itens.push({id:'i'+Date.now(),disponivel:true,...dados});
-    $('#form').classList.add('hide'); renderPainel();
-  };
+    const arq=$('#fm').files[0],vals=n=>[...f.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
+    const d={nome,preco,categoria_id:$('#fc').value,descricao:$('#fd').value.trim(),caracteristicas:vals('car'),alergenicos:vals('alg'),modelo_3d:arq?URL.createObjectURL(arq):(it?.modelo_3d||null)};
+    if(it)Object.assign(it,d);else itens.push({id:'i'+Date.now(),disponivel:true,cor:'#a8a29e',subgrupo:categorias.find(c=>c.id===d.categoria_id).sub?.[0]||null,...d});
+    f.classList.add('hide');renderPainel();};
   $('#fn').focus();
 }
 
-show(location.hash==='#painel'?'painel':'menu');
-window.addEventListener('hashchange',()=>show(location.hash==='#painel'?'painel':'menu'));
+const rota=()=>show(location.hash==='#painel'?'painel':'menu');
+window.addEventListener('hashchange',rota);rota();
 }
 </script>
 </body>
