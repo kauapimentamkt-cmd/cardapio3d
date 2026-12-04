@@ -28,7 +28,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .mute{color:var(--mute)}.small{font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -37,8 +37,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .login .lado{background:linear-gradient(140deg,#1c1917 35%,#7c2d12);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
 .lado-logo{display:block;width:clamp(170px,20vw,260px);height:auto}
-.login .lado h1{font-size:clamp(32px,4vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
-.login .lado p{color:#e7e5e4;max-width:40ch;margin:0}
+.login .lado h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(38px,4.6vw,58px);line-height:1;letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance}
+.login .lado h1 em{font-style:italic;color:#fdba74}
+.login .lado p{font-family:Jost,Inter,sans-serif;font-weight:300;font-size:17px;line-height:1.6;letter-spacing:.01em;color:#e7e5e4;max-width:38ch;margin:0}
 .login form{align-self:center;justify-self:center;width:min(400px,100%);padding:32px 20px}
 .login h2{margin:0 0 4px;font-size:26px}
 .msg{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:var(--err)}
@@ -46,10 +47,10 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .soc{display:grid;gap:8px}.soc button{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;min-height:48px}
 .ou{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 6px}.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
 .trocar{background:none;border:0;color:var(--ac);padding:0;min-height:0;font-weight:600;margin-top:14px}
-@media(max-width:760px){.login{grid-template-columns:1fr}.login .lado{min-height:0;gap:22px}.lado-logo{width:150px}.login .lado h1{font-size:28px}}
+@media(max-width:760px){.login{grid-template-columns:1fr}.login .lado{min-height:0;gap:22px}.lado-logo{width:150px}.login .lado h1{font-size:36px}}
 </style>
 <main id="v-login" class="login hide">
-  <div class="lado"><img class="lado-logo" src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" width="1024" height="330"><div class="lado-tx"><h1>Seu cardápio 3D pronto em minutos</h1><p>Crie sua conta, monte seu restaurante e mostre seus pratos em 3D e na mesa do cliente. O que você salvar aparece na hora no cardápio.</p></div></div>
+  <div class="lado"><img class="lado-logo" src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" width="1024" height="330"><div class="lado-tx"><h1>Seu cardápio em 3D, <em>pronto em minutos</em></h1><p>Crie sua conta, monte seu restaurante e mostre seus pratos em 3D e na mesa do cliente. O que você salvar aparece na hora no cardápio.</p></div></div>
   <form id="fLogin" novalidate>
     <h2 id="lTit">Criar sua conta</h2>
     <p class="mute small" id="lSub" style="margin:0 0 14px">Primeira vez aqui? Escolha como quer entrar.</p>
