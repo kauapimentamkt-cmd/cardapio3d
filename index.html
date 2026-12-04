@@ -334,7 +334,7 @@ function abrirItem(it){
 function iniciaGiro(g){
   const img=$('#gimg'),box=$('#giro'),N=g.total,fr=[];let ok=0,f=0,z=1,px=0,py=0;
   const pts=new Map();let ini=null;
-  const nome=k=>g.pasta+String(k+1).padStart(2,'0')+'.webp';
+  const nome=k=>g.pasta+String(k+1).padStart(2,'0')+'.'+(g.ext||'webp');
   const aplica=()=>{const m=(z-1)/2;px=Math.max(-m*box.clientWidth,Math.min(m*box.clientWidth,px));py=Math.max(-m*box.clientHeight,Math.min(m*box.clientHeight,py));
     img.style.transform=`translate(${px}px,${py}px) scale(${z})`;$('#gz').textContent=Math.round(z*100)+'%';};
   const mostra=k=>{f=((Math.round(k)%N)+N)%N;if(fr[f]?.complete&&fr[f].naturalWidth)img.src=fr[f].src;};
