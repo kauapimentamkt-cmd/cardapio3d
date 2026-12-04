@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do restaurante</title>
+<meta name="robots" content="noindex">
+<style>
+/* VOICE: ferramenta de trabalho do dono do restaurante — clara, rápida, sem enfeite
+   IDEA: a cozinha por trás do cardápio: tudo que o cliente vê nasce aqui
+   PICTURE: a prévia viva (banner, logo, foto do prato) ao lado de cada formulário
+   COLOUR and TYPE: branco, grafite quente e o laranja-brasa do cardápio; Inter
+   LAYOUT: barra lateral no notebook, abas no topo no celular; formulários em uma coluna calma */
+:root{color-scheme:light;--bg:#faf9f7;--card:#fff;--line:#e7e3de;--ink:#1c1917;--mute:#6f6a64;--ac:#d9480f;--ok:#15803d;--err:#b91c1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px}
+button:disabled{opacity:.5;cursor:wait}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.del{color:var(--err)}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+textarea{resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weight:600}
+.hide{display:none!important}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<style>
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.login .lado{background:linear-gradient(140deg,#1c1917 35%,#7c2d12);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:flex-end}
+.login .lado h1{font-size:clamp(32px,4vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.login .lado p{color:#e7e5e4;max-width:40ch;margin:0}
+.login form{align-self:center;justify-self:center;width:min(400px,100%);padding:32px 20px}
+.login h2{margin:0 0 4px;font-size:26px}
+.msg{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:var(--err)}
+.msg.ok{background:#f0fdf4;color:var(--ok)}
+.trocar{background:none;border:0;color:var(--ac);padding:0;min-height:0;font-weight:600;margin-top:14px}
+@media(max-width:760px){.login{grid-template-columns:1fr}.login .lado{min-height:200px}}
+</style>
+<main id="v-login" class="login hide">
+  <div class="lado"><h1>Painel do seu cardápio</h1><p>Troque fotos, preços, banner e pratos. O que você salvar aqui aparece na hora para os clientes.</p></div>
+  <form id="fLogin" novalidate>
+    <h2 id="lTit">Entrar</h2>
+    <p class="mute small" id="lSub" style="margin:0">Use o e-mail e a senha da sua equipe.</p>
+    <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" required>
+    <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" minlength="6" required>
+    <button class="pri" style="width:100%;margin-top:18px" id="lBtn">Entrar</button>
+    <div id="lMsg" class="msg hide" role="status"></div>
+    <button type="button" class="trocar" id="lTroca">Ainda não tenho acesso — criar conta</button>
+  </form>
+</main>
+
+<!-- ============ SEM ACESSO ============ -->
+<main id="v-semacesso" class="hide" style="max-width:560px;margin:12vh auto;padding:0 20px">
+  <h1 style="font-size:30px;margin:0 0 8px">Conta criada, falta liberar</h1>
+  <p class="mute">Sua conta ainda não está ligada a nenhum restaurante. Envie o código abaixo para quem administra o sistema liberar o seu acesso.</p>
+  <p style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,monospace;overflow-wrap:anywhere" id="semId"></p>
+  <button id="semSair">Sair</button>
+</main>
+
+<!-- ============ APP ============ -->
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:#1c1917;color:#e7e5e4;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.side .marca{font-weight:800;color:#fff;font-size:18px;padding:4px 10px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.side nav button{background:none;border:0;color:#d6d3d1;text-align:left;font-weight:600}
+.side nav button[aria-current=true]{background:#292524;color:#fff;box-shadow:inset 3px 0 var(--ac)}
+.side .pe{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.side .pe a,.side .pe button{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;color:#fdba74;text-decoration:none;background:none;border:1px solid #44403c;font-weight:600}
+.side .pe button{color:#d6d3d1}
+.main{padding:clamp(18px,3vw,36px);max-width:1080px;width:100%}
+.main h1{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 4px}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.box h2{font-size:18px;margin:0 0 2px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
+.g2 .full{grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1917;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:15px}
+.toast.err{background:var(--err)}
+.sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;color:var(--ink);margin:0;font-size:15px}
+.sw input{appearance:none;width:46px;height:26px;min-height:0;border-radius:99px;background:#d6d3d1;position:relative;padding:0;border:0;cursor:pointer;flex:none;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--ok)}.sw input:checked::after{transform:translateX(20px)}
+.barra{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 6px;display:flex;justify-content:flex-end;gap:10px}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;overflow-x:auto}.side .marca{display:none}.side nav{flex-direction:row}.side nav button{white-space:nowrap;flex:none;padding:0 10px}.side nav{flex:none}.side .pe{flex:none}.side .pe a,.side .pe button{flex:none}.side nav button[aria-current=true]{box-shadow:inset 0 -3px var(--ac)}.side .pe{margin:0 0 0 auto;flex-direction:row}.side .pe a,.side .pe button{white-space:nowrap;min-height:40px;padding:0 10px}}
+</style>
+<div id="v-app" class="app hide">
+  <aside class="side">
+    <div class="marca" id="aNome"></div>
+    <nav aria-label="Seções do painel">
+      <button data-aba="restaurante" aria-current="true">Restaurante</button>
+      <button data-aba="cardapios" aria-current="false">Cardápios</button>
+      <button data-aba="pratos" aria-current="false">Pratos</button>
+    </nav>
+    <div class="pe"><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button></div>
+  </aside>
+  <main class="main">
+
+<!-- ---------- ABA RESTAURANTE ---------- -->
+<style>
+.prev-banner{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/6;background:linear-gradient(120deg,#1c1917 30%,#7c2d12);background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:16px;color:#fff}
+.prev-banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(12 10 9/.8),rgb(12 10 9/.15))}
+.prev-banner div{position:relative}.prev-banner b{font-size:clamp(20px,3vw,30px);display:block;line-height:1.1}
+.upl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.upl input[type=file]{display:none}
+.upl .lbl{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);margin:0}
+.logo-prev{width:72px;height:72px;border-radius:14px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:#fff;font-size:12px;color:var(--mute);text-align:center}
+.logo-prev img{width:100%;height:100%;object-fit:contain}
+.cor{display:flex;gap:10px;align-items:center}.cor input[type=color]{width:56px;padding:4px;flex:none}
+</style>
+<section id="t-restaurante">
+  <div class="cab"><div><h1>Restaurante</h1><p class="mute" style="margin:0">Nome, banner, logo e informações que aparecem no topo e no rodapé do cardápio.</p></div>
+    <label class="sw"><input type="checkbox" id="rAberto"> <span id="rAbertoTx">Aberto agora</span></label></div>
+  <div class="box">
+    <h2>Capa do cardápio</h2><p class="mute small" style="margin:0 0 10px">A foto de apresentação que aparece no topo. Use uma foto horizontal, bem iluminada.</p>
+    <div class="prev-banner" id="pBanner"><div><b id="pNome"></b><span id="pDesc" class="small"></span></div></div>
+    <div class="upl"><label class="lbl" for="rBanner">Trocar foto de capa</label><input type="file" id="rBanner" accept="image/*"><button class="sm del" id="rBannerRm" type="button">Remover capa</button><span class="small mute" id="rBannerSt"></span></div>
+    <div class="g2" style="margin-top:6px">
+      <div><label>Logo</label><div class="upl" style="margin:0"><div class="logo-prev" id="pLogo">Sem logo</div><label class="lbl" for="rLogo">Enviar logo</label><input type="file" id="rLogo" accept="image/*"><button class="sm del" id="rLogoRm" type="button">Remover</button></div></div>
+      <div><label for="rCor">Cor de destaque</label><div class="cor"><input type="color" id="rCor"><span class="small mute">Usada nos botões e selos do cardápio.</span></div></div>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Informações</h2>
+    <div class="g2">
+      <div class="full"><label for="rNome">Nome do restaurante</label><input id="rNome" maxlength="80"></div>
+      <div class="full"><label for="rDesc">Frase de apresentação</label><textarea id="rDesc" rows="2" maxlength="240"></textarea></div>
+      <div><label for="rHorario">Horário</label><input id="rHorario" placeholder="Ter a dom · 11h às 23h"></div>
+      <div><label for="rEnd">Endereço</label><input id="rEnd"></div>
+      <div><label for="rWpp">WhatsApp para pedidos (com DDD)</label><input id="rWpp" inputmode="tel" placeholder="24 99999-9999"></div>
+      <div><label for="rInsta">Instagram</label><input id="rInsta" placeholder="@seurestaurante"></div>
+      <div><label for="rPag">Formas de pagamento</label><input id="rPag"></div>
+      <div><label for="rTaxa">Taxa de serviço (%)</label><input id="rTaxa" type="number" min="0" max="30" step="0.5"></div>
+      <div class="full"><label for="rAviso">Aviso no rodapé</label><textarea id="rAviso" rows="2"></textarea></div>
+    </div>
+  </div>
+  <div class="barra"><button class="pri" id="rSalvar">Salvar alterações</button></div>
+</section>
+
+<!-- ---------- ABA CARDÁPIOS ---------- -->
+<style>
+.menu-card{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.menu-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 16px;background:#f5f3f0;border-bottom:1px solid var(--line)}
+.menu-top input{font-weight:700;font-size:17px}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cat-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.cat-row:last-of-type{border-bottom:0}
+.cat-row small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.add-cat{padding:12px 16px;display:flex;gap:8px}
+@media(max-width:700px){.cat-row{grid-template-columns:1fr}.menu-top{grid-template-columns:1fr}}
+</style>
+<section id="t-cardapios" class="hide">
+  <div class="cab"><div><h1>Cardápios e categorias</h1><p class="mute" style="margin:0">Os cardápios viram as abas do topo (ex.: Menu principal, Bebidas). As categorias viram os botões de navegação.</p></div>
+    <button class="pri" id="cNovo">+ Novo cardápio</button></div>
+  <div id="cLista"></div>
+</section>
+
+<!-- ---------- ABA PRATOS ---------- -->
+<style>
+.filtros{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+.p-grupo h3{font-size:14px;color:var(--mute);margin:20px 0 8px;font-weight:600}
+.p-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;margin-bottom:8px}
+.p-row .th{width:64px;height:64px;border-radius:10px;background:#f5f3f0 center/cover;display:grid;place-items:center;font-size:11px;color:var(--mute);text-align:center}
+.p-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-row .info{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:#fff7ed;color:#9a3412;margin-left:4px}
+.p-row.off{opacity:.6}
+@media(max-width:600px){.filtros{grid-template-columns:1fr}.p-row{grid-template-columns:56px minmax(0,1fr) auto}.p-row .th{width:56px;height:56px}.p-row .sw span{display:none}.p-row .acoes{grid-column:1/-1}}
+</style>
+<section id="t-pratos" class="hide">
+  <div class="cab"><div><h1>Pratos</h1><p class="mute" style="margin:0">Nome, preço, fotos, 3D e disponibilidade de cada prato.</p></div>
+    <button class="pri" id="pNovo">+ Novo prato</button></div>
+  <div class="filtros"><input id="pBusca" type="search" placeholder="Buscar prato"><select id="pFiltro" aria-label="Filtrar por categoria"></select></div>
+  <div id="pLista"></div>
+</section>
+  </main>
+</div>
+
+<!-- ============ EDITOR DE PRATO ============ -->
+<style>
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.5);z-index:40;display:flex;justify-content:flex-end}
+.gaveta{background:var(--bg);width:min(640px,100%);height:100%;overflow:auto;padding:20px 22px 0;box-shadow:-10px 0 30px rgb(0 0 0/.2)}
+.gaveta h2{margin:0;font-size:24px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:8px}
+.foto{position:relative;border-radius:12px;overflow:hidden;border:2px solid transparent;background:#fff;aspect-ratio:1}
+.foto.princ{border-color:var(--ac)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .fa{position:absolute;inset:auto 6px 6px 6px;display:flex;gap:4px}
+.foto .fa button{flex:1;min-height:30px;font-size:12px;padding:0 4px;background:rgb(255 255 255/.92)}
+.foto .selo{position:absolute;top:6px;left:6px;background:var(--ac);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.addfoto{display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;aspect-ratio:1;cursor:pointer;color:var(--mute);font-weight:600;font-size:14px;text-align:center;padding:8px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:#fff;color:var(--ink);font-weight:500;cursor:pointer}
+.chips input{width:auto;min-height:0;accent-color:var(--ac)}
+.extra{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}
+.botaoArq{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);margin:0}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);z-index:60;display:grid;place-items:center;padding:20px}
+.dlg div{background:#fff;border-radius:16px;padding:20px;width:min(420px,100%)}
+.dlg p{margin:0 0 16px}
+</style>
+<div class="modal hide" id="ed" role="dialog" aria-modal="true" aria-labelledby="edTit"><div class="gaveta">
+  <div class="cab" style="margin-bottom:6px"><h2 id="edTit">Prato</h2><button id="edFechar">Fechar</button></div>
+  <div class="g2">
+    <div class="full"><label for="eNome">Nome do prato</label><input id="eNome" maxlength="90"></div>
+    <div><label for="ePreco">Preço (R$)</label><input id="ePreco" type="number" min="0" step="0.01" inputmode="decimal"></div>
+    <div><label for="eCat">Categoria</label><select id="eCat"></select></div>
+    <div id="eSubBox"><label for="eSub">Subgrupo</label><select id="eSub"></select></div>
+    <div class="full"><label for="eDesc">Descrição</label><textarea id="eDesc" rows="3" maxlength="400"></textarea></div>
+  </div>
+  <label>Fotos <span class="small" style="font-weight:400">— a marcada como principal aparece no card do cardápio</span></label>
+  <div class="fotos" id="eFotos"></div>
+  <label>Características</label><div class="chips" id="eCar"></div>
+  <label>Contém alergênicos</label><div class="chips" id="eAlg"></div>
+  <label>Modelo 3D e realidade aumentada</label>
+  <div class="extra"><span id="e3dSt" class="small"></span><div class="acoes"><label class="botaoArq" for="e3d">Enviar .glb</label><input type="file" id="e3d" accept=".glb,model/gltf-binary" style="display:none"><button class="sm del" id="e3dRm" type="button">Remover</button></div></div>
+  <div class="extra" id="eGiroBox"><span id="eGiroSt" class="small"></span><button class="sm del" id="eGiroRm" type="button">Remover 360°</button></div>
+  <div class="extra"><label class="sw"><input type="checkbox" id="eDisp"> Disponível hoje</label></div>
+  <div class="barra"><button class="del" id="eExcluir">Excluir prato</button><button class="pri" id="eSalvar">Salvar prato</button></div>
+</div></div>
+
+<div class="dlg hide" id="dlg"><div><p id="dlgTx"></p><div class="acoes" style="justify-content:flex-end"><button id="dlgNao">Cancelar</button><button class="pri" id="dlgSim">Confirmar</button></div></div></div>
+<div class="toast hide" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'],CARAC=['Vegetariano','Picante','Mais pedido','Novidade'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const porOrdem=(a,b)=>(a.ordem??0)-(b.ordem??0);
+const SITE=new URL('../',location.href).href;
+const urlMidia=p=>!p?'':/^(https?:|blob:|data:)/.test(p)?p:SITE+p.replace(/^\//,'');
+let R=null,cards=[],cats=[],itens=[],aba='restaurante',ed=null,modoCriar=false;
+
+/* ---------- utilidades ---------- */
+let tT;function toast(t,erro){const e=$('#toast');e.textContent=t;e.className='toast'+(erro?' err':'');clearTimeout(tT);tT=setTimeout(()=>e.classList.add('hide'),3200);}
+function falhou(e){console.error(e);toast('Não deu para salvar: '+(e?.message||'erro'),true);}
+function confirma(tx){return new Promise(ok=>{$('#dlgTx').textContent=tx;$('#dlg').classList.remove('hide');
+  const f=v=>{$('#dlg').classList.add('hide');$('#dlgSim').onclick=$('#dlgNao').onclick=null;ok(v);};$('#dlgSim').onclick=()=>f(true);$('#dlgNao').onclick=()=>f(false);});}
+async function ocupado(btn,fn){btn.disabled=true;try{return await fn();}finally{btn.disabled=false;}}
+const tela=v=>['login','semacesso','app'].forEach(n=>$('#v-'+n).classList.toggle('hide',n!==v));
+
+/* Reduz a foto no próprio navegador antes de enviar (máx. 1600 px, WebP) */
+async function comprime(file,max=1600){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))return file;
+  const img=await createImageBitmap(file).catch(()=>null);if(!img)return file;
+  const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/webp',.85));return b&&b.size<file.size?new File([b],'foto.webp',{type:'image/webp'}):file;
+}
+async function envia(file,pasta){
+  const ehGlb=/\.glb$/i.test(file.name);
+  if(ehGlb&&file.size>15*1024*1024)throw new Error('modelo 3D acima de 15 MB');
+  const f=ehGlb?file:await comprime(file);
+  const ext=ehGlb?'glb':(f.type==='image/webp'?'webp':f.type==='image/png'?'png':'jpg');
+  const path=`${R.id}/${pasta}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const {error}=await sb.storage.from('midia').upload(path,f,{contentType:ehGlb?'model/gltf-binary':f.type,cacheControl:'31536000'});
+  if(error)throw error;
+  return sb.storage.from('midia').getPublicUrl(path).data.publicUrl;
+}
+async function apagaMidia(url){const m=String(url||'').match(/\/storage\/v1\/object\/public\/midia\/(.+)$/);if(m)await sb.storage.from('midia').remove([decodeURIComponent(m[1])]);}
+
+/* ---------- login ---------- */
+let criando=false;
+$('#lTroca').onclick=()=>{criando=!criando;$('#lTit').textContent=criando?'Criar conta':'Entrar';$('#lBtn').textContent=criando?'Criar conta':'Entrar';
+  $('#lSub').textContent=criando?'Depois de criar, peça a liberação do acesso ao seu restaurante.':'Use o e-mail e a senha da sua equipe.';
+  $('#lTroca').textContent=criando?'Já tenho conta — entrar':'Ainda não tenho acesso — criar conta';$('#lSenha').autocomplete=criando?'new-password':'current-password';$('#lMsg').classList.add('hide');};
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const m=$('#lMsg');m.className='msg hide';
+  const email=$('#lEmail').value.trim(),password=$('#lSenha').value;
+  if(!/^\S+@\S+\.\S+$/.test(email)||password.length<6){m.textContent='Informe um e-mail válido e uma senha com pelo menos 6 caracteres.';m.classList.remove('hide');return;}
+  await ocupado($('#lBtn'),async()=>{
+    const {data,error}=criando?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
+    if(error){m.textContent=/invalid login/i.test(error.message)?'E-mail ou senha incorretos.':/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e tente de novo.':error.message;m.classList.remove('hide');return;}
+    if(criando&&!data.session){m.textContent='Conta criada! Abra o link de confirmação no seu e-mail e depois entre aqui.';m.className='msg ok';return;}
+    iniciar();});
+});
+$('#aSair').onclick=$('#semSair').onclick=async()=>{await sb.auth.signOut();location.reload();};
+
+async function iniciar(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){tela('login');return;}
+  const {data:mem,error}=await sb.from('membros').select('restaurante_id,papel').eq('user_id',session.user.id);
+  if(error){toast('Erro ao carregar seu acesso',true);tela('login');return;}
+  if(!mem?.length){$('#semId').textContent=session.user.email+' · '+session.user.id;tela('semacesso');return;}
+  await carregaTudo(mem[0].restaurante_id);tela('app');mostraAba(aba);
+}
+async function carregaTudo(rid){
+  const [a,b,c,d]=await Promise.all([sb.from('restaurantes').select('*').eq('id',rid).single(),sb.from('cardapios').select('*').eq('restaurante_id',rid).order('ordem'),
+    sb.from('categorias').select('*').eq('restaurante_id',rid).order('ordem'),sb.from('itens').select('*').eq('restaurante_id',rid).order('ordem')]);
+  const e=a.error||b.error||c.error||d.error;if(e)throw e;
+  R=a.data;cards=b.data;cats=c.data;itens=d.data;
+  $('#aNome').textContent=R.nome;$('#aVer').href=SITE+'?r='+encodeURIComponent(R.slug);
+}
+
+/* ---------- navegação ---------- */
+document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>mostraAba(b.dataset.aba));
+function mostraAba(a){aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));
+  ['restaurante','cardapios','pratos'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
+  ({restaurante:rRender,cardapios:cRender,pratos:pRender})[a]();window.scrollTo(0,0);}
+
+/* ---------- RESTAURANTE ---------- */
+const campos={rNome:'nome',rDesc:'descricao',rHorario:'horario',rEnd:'endereco',rWpp:'whatsapp',rInsta:'instagram',rPag:'pagamento',rTaxa:'taxa_servico',rAviso:'aviso_rodape',rCor:'cor_destaque'};
+function rPrev(){const b=$('#pBanner');b.style.backgroundImage=R.banner_url?`url("${R.banner_url.replace(/["\\]/g,'')}")`:'';
+  $('#pNome').textContent=$('#rNome').value||'Nome do restaurante';$('#pDesc').textContent=$('#rDesc').value;
+  $('#pLogo').innerHTML=R.logo_url?`<img src="${esc(R.logo_url)}" alt="Logo">`:'Sem logo';
+  $('#rBannerRm').classList.toggle('hide',!R.banner_url);$('#rLogoRm').classList.toggle('hide',!R.logo_url);
+  $('#rAbertoTx').textContent=$('#rAberto').checked?'Aberto agora':'Fechado agora';}
+function rRender(){for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
+['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',rPrev));
+$('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
+$('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
+  const d={};for(const[id,k]of Object.entries(campos))d[k]=$('#'+id).value.trim();
+  if(!d.nome){toast('O nome do restaurante não pode ficar vazio',true);return;}
+  d.taxa_servico=Math.max(0,Math.min(30,parseFloat(d.taxa_servico)||0));d.whatsapp=d.whatsapp.replace(/\D/g,'');
+  if(d.whatsapp&&d.whatsapp.length<=11)d.whatsapp='55'+d.whatsapp;d.instagram=d.instagram.replace(/^@/,'');
+  const{data,error}=await sb.from('restaurantes').update(d).eq('id',R.id).select().single();if(error)return falhou(error);
+  R=data;$('#aNome').textContent=R.nome;rRender();toast('Alterações salvas — já aparecem no cardápio');});
+async function trocaImg(input,campo,pasta,st){const f=input.files[0];input.value='';if(!f)return;
+  $(st).textContent='Enviando…';
+  try{const url=await envia(f,pasta);const antigo=R[campo];const{data,error}=await sb.from('restaurantes').update({[campo]:url}).eq('id',R.id).select().single();if(error)throw error;
+    R=data;rPrev();$(st).textContent='';toast('Imagem atualizada');if(antigo)apagaMidia(antigo);}catch(e){$(st).textContent='';falhou(e);}}
+$('#rBanner').onchange=e=>trocaImg(e.target,'banner_url','banner','#rBannerSt');
+$('#rLogo').onchange=e=>trocaImg(e.target,'logo_url','logo','#rBannerSt');
+async function tiraImg(campo){if(!await confirma('Remover esta imagem do cardápio?'))return;const antigo=R[campo];
+  const{data,error}=await sb.from('restaurantes').update({[campo]:null}).eq('id',R.id).select().single();if(error)return falhou(error);R=data;rPrev();apagaMidia(antigo);toast('Imagem removida');}
+$('#rBannerRm').onclick=()=>tiraImg('banner_url');$('#rLogoRm').onclick=()=>tiraImg('logo_url');
+
+/* ---------- CARDÁPIOS E CATEGORIAS ---------- */
+function cRender(){
+  cards.sort(porOrdem);cats.sort(porOrdem);
+  $('#cLista').innerHTML=cards.length?cards.map((m,k)=>{const cs=cats.filter(c=>c.cardapio_id===m.id);return `<div class="menu-card">
+    <div class="menu-top"><input data-mnome="${m.id}" value="${esc(m.nome)}" aria-label="Nome do cardápio">
+      <div class="acoes"><label class="sw small"><input type="checkbox" data-mativo="${m.id}" ${m.ativo?'checked':''}> Visível</label>
+      <button class="sm" data-mmove="${m.id}" data-d="-1" ${k===0?'disabled':''} aria-label="Subir">↑</button><button class="sm" data-mmove="${m.id}" data-d="1" ${k===cards.length-1?'disabled':''} aria-label="Descer">↓</button>
+      <button class="sm del" data-mdel="${m.id}">Excluir</button></div></div>
+    ${cs.map((c,j)=>`<div class="cat-row"><div><input data-cnome="${c.id}" value="${esc(c.nome)}" aria-label="Nome da categoria"><small>${itens.filter(i=>i.categoria_id===c.id).length} pratos</small></div>
+      <div><input data-csub="${c.id}" value="${esc((c.subgrupos||[]).join(', '))}" placeholder="Subgrupos (opcional), separados por vírgula" aria-label="Subgrupos"></div>
+      <div class="acoes"><button class="sm" data-cmove="${c.id}" data-d="-1" ${j===0?'disabled':''} aria-label="Subir">↑</button><button class="sm" data-cmove="${c.id}" data-d="1" ${j===cs.length-1?'disabled':''} aria-label="Descer">↓</button><button class="sm del" data-cdel="${c.id}">Excluir</button></div></div>`).join('')}
+    <div class="add-cat"><input placeholder="Nova categoria (ex.: Entradas)" data-cnova="${m.id}"><button class="sm" data-cadd="${m.id}">Adicionar</button></div></div>`;}).join(''):'<div class="box mute">Nenhum cardápio ainda. Crie o primeiro, por exemplo "Menu principal".</div>';
+}
+async function salva(tab,id,d,lista){const{data,error}=await sb.from(tab).update(d).eq('id',id).select().single();if(error){falhou(error);return null;}Object.assign(lista.find(x=>x.id===id),data);return data;}
+async function troca(tab,lista,id,dir,mesmo){const grupo=lista.filter(mesmo).sort(porOrdem);const i=grupo.findIndex(x=>x.id===id),j=i+dir;if(j<0||j>=grupo.length)return;
+  grupo.forEach((x,k)=>x.ordem=k);[grupo[i].ordem,grupo[j].ordem]=[grupo[j].ordem,grupo[i].ordem];
+  const r=await Promise.all(grupo.map(x=>sb.from(tab).update({ordem:x.ordem}).eq('id',x.id)));const e=r.find(x=>x.error);if(e)falhou(e.error);}
+$('#cLista').addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.mnome){const v=t.value.trim();if(!v)return cRender();if(await salva('cardapios',t.dataset.mnome,{nome:v},cards))toast('Cardápio renomeado');}
+  else if(t.dataset.mativo){if(await salva('cardapios',t.dataset.mativo,{ativo:t.checked},cards))toast(t.checked?'Cardápio visível':'Cardápio escondido dos clientes');}
+  else if(t.dataset.cnome){const v=t.value.trim();if(!v)return cRender();if(await salva('categorias',t.dataset.cnome,{nome:v},cats))toast('Categoria renomeada');}
+  else if(t.dataset.csub){const sub=[...new Set(t.value.split(',').map(x=>x.trim()).filter(Boolean))];if(await salva('categorias',t.dataset.csub,{subgrupos:sub},cats))toast('Subgrupos salvos');}
+});
+$('#cLista').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.cnova){e.preventDefault();$(`[data-cadd="${e.target.dataset.cnova}"]`).click();}});
+$('#cLista').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mmove){await troca('cardapios',cards,b.dataset.mmove,+b.dataset.d,()=>true);cRender();}
+  else if(b.dataset.cmove){const c=cats.find(x=>x.id===b.dataset.cmove);await troca('categorias',cats,c.id,+b.dataset.d,x=>x.cardapio_id===c.cardapio_id);cRender();}
+  else if(b.dataset.mdel){const m=cards.find(x=>x.id===b.dataset.mdel);const n=itens.filter(i=>cats.some(c=>c.cardapio_id===m.id&&c.id===i.categoria_id)).length;
+    if(!await confirma(`Excluir o cardápio "${m.nome}"?${n?` Os ${n} pratos dele também serão excluídos.`:''}`))return;
+    const{error}=await sb.from('cardapios').delete().eq('id',m.id);if(error)return falhou(error);
+    const cid=cats.filter(c=>c.cardapio_id===m.id).map(c=>c.id);cards=cards.filter(x=>x.id!==m.id);cats=cats.filter(c=>!cid.includes(c.id));itens=itens.filter(i=>!cid.includes(i.categoria_id));cRender();toast('Cardápio excluído');}
+  else if(b.dataset.cdel){const c=cats.find(x=>x.id===b.dataset.cdel);const n=itens.filter(i=>i.categoria_id===c.id).length;
+    if(!await confirma(`Excluir a categoria "${c.nome}"?${n?` Os ${n} pratos dela também serão excluídos.`:''}`))return;
+    const{error}=await sb.from('categorias').delete().eq('id',c.id);if(error)return falhou(error);cats=cats.filter(x=>x.id!==c.id);itens=itens.filter(i=>i.categoria_id!==c.id);cRender();toast('Categoria excluída');}
+  else if(b.dataset.cadd){const inp=$(`[data-cnova="${b.dataset.cadd}"]`);const nome=inp.value.trim();if(!nome){inp.focus();return;}
+    await ocupado(b,async()=>{const ordem=cats.filter(c=>c.cardapio_id===b.dataset.cadd).length;
+      const{data,error}=await sb.from('categorias').insert({restaurante_id:R.id,cardapio_id:b.dataset.cadd,nome,ordem}).select().single();if(error)return falhou(error);cats.push(data);cRender();toast('Categoria criada');});}
+});
+$('#cNovo').onclick=e=>ocupado(e.target,async()=>{const{data,error}=await sb.from('cardapios').insert({restaurante_id:R.id,nome:'Novo cardápio',ordem:cards.length}).select().single();if(error)return falhou(error);
+  cards.push(data);cRender();const i=$(`[data-mnome="${data.id}"]`);i?.focus();i?.select();});
+
+/* ---------- PRATOS ---------- */
+const nomeCat=id=>{const c=cats.find(x=>x.id===id),m=cards.find(x=>x.id===c?.cardapio_id);return c?`${m?.nome||''} › ${c.nome}`:'';};
+const catsOrdenadas=()=>cards.slice().sort(porOrdem).flatMap(m=>cats.filter(c=>c.cardapio_id===m.id).sort(porOrdem));
+function pRender(){
+  const f=$('#pFiltro'),sel=f.value;f.innerHTML='<option value="">Todas as categorias</option>'+catsOrdenadas().map(c=>`<option value="${c.id}">${esc(nomeCat(c.id))}</option>`).join('');f.value=sel;
+  const q=$('#pBusca').value.trim().toLowerCase();
+  const grupos=catsOrdenadas().filter(c=>!f.value||c.id===f.value).map(c=>{const its=itens.filter(i=>i.categoria_id===c.id&&(!q||i.nome.toLowerCase().includes(q))).sort(porOrdem);
+    return its.length?`<div class="p-grupo"><h3>${esc(nomeCat(c.id))}</h3>${its.map(i=>`<div class="p-row ${i.disponivel?'':'off'}">
+      <div class="th" style="${i.foto_principal?`background-image:url('${esc(urlMidia(i.foto_principal)).replace(/'/g,'')}')`:''}">${i.foto_principal?'':'Sem foto'}</div>
+      <div><b>${esc(i.nome)}</b><span class="info">${brl(i.preco)}${i.modelo_3d?'<span class="tag">3D</span>':''}${i.giro?'<span class="tag">360°</span>':''}${(i.fotos||[]).length?`<span class="tag">${i.fotos.length} foto${i.fotos.length>1?'s':''}</span>`:''}</span></div>
+      <label class="sw small"><input type="checkbox" data-pdisp="${i.id}" ${i.disponivel?'checked':''}><span>${i.disponivel?'Disponível':'Pausado'}</span></label>
+      <div class="acoes"><button class="sm" data-ped="${i.id}">Editar</button></div></div>`).join('')}</div>`:'';}).join('');
+  $('#pLista').innerHTML=cats.length?(grupos||'<div class="box mute">Nenhum prato encontrado.</div>'):'<div class="box mute">Crie primeiro um cardápio e uma categoria na aba Cardápios.</div>';
+}
+$('#pBusca').oninput=pRender;$('#pFiltro').onchange=pRender;
+$('#pLista').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.pdisp)return;
+  if(await salva('itens',t.dataset.pdisp,{disponivel:t.checked},itens)){toast(t.checked?'Prato disponível':'Prato pausado — aparece como "Indisponível hoje"');pRender();}else{t.checked=!t.checked;}});
+$('#pLista').addEventListener('click',e=>{const b=e.target.closest('[data-ped]');if(b)abreEditor(itens.find(i=>i.id===b.dataset.ped));});
+$('#pNovo').onclick=()=>{if(!cats.length){toast('Crie uma categoria antes, na aba Cardápios',true);return;}
+  abreEditor({id:null,nome:'',descricao:'',preco:'',categoria_id:$('#pFiltro').value||catsOrdenadas()[0].id,subgrupo:null,foto_principal:null,fotos:[],modelo_3d:null,giro:null,caracteristicas:[],alergenicos:[],disponivel:true});};
+
+/* ---------- editor de prato ---------- */
+const chips=(lista,sel,nm)=>lista.map(x=>`<label><input type="checkbox" name="${nm}" value="${esc(x)}" ${sel.includes(x)?'checked':''}>${esc(x)}</label>`).join('');
+function abreEditor(it){
+  ed=JSON.parse(JSON.stringify(it));ed.novasMidias=[];ed.removidas=[];modoCriar=!it.id;
+  $('#edTit').textContent=modoCriar?'Novo prato':'Editar prato';$('#eExcluir').classList.toggle('hide',modoCriar);
+  $('#eNome').value=ed.nome;$('#ePreco').value=ed.preco===''?'':(+ed.preco).toFixed(2);$('#eDesc').value=ed.descricao||'';$('#eDisp').checked=ed.disponivel;
+  $('#eCat').innerHTML=catsOrdenadas().map(c=>`<option value="${c.id}">${esc(nomeCat(c.id))}</option>`).join('');$('#eCat').value=ed.categoria_id;
+  $('#eCar').innerHTML=chips(CARAC,ed.caracteristicas||[],'car');$('#eAlg').innerHTML=chips(ALERG,ed.alergenicos||[],'alg');
+  subRender();fotosRender();extrasRender();
+  $('#ed').classList.remove('hide');document.body.style.overflow='hidden';setTimeout(()=>$('#eNome').focus(),50);
+}
+function subRender(){const c=cats.find(x=>x.id===$('#eCat').value);const sub=c?.subgrupos||[];$('#eSubBox').classList.toggle('hide',!sub.length);
+  $('#eSub').innerHTML='<option value="">Sem subgrupo</option>'+sub.map(s=>`<option>${esc(s)}</option>`).join('');$('#eSub').value=sub.includes(ed.subgrupo)?ed.subgrupo:'';}
+$('#eCat').onchange=subRender;
+function fotosRender(){
+  $('#eFotos').innerHTML=(ed.fotos||[]).map((f,k)=>`<div class="foto ${f===ed.foto_principal?'princ':''}"><img src="${esc(urlMidia(f))}" alt="Foto ${k+1}">${f===ed.foto_principal?'<span class="selo">Principal</span>':''}
+    <div class="fa">${f===ed.foto_principal?'':`<button type="button" data-fp="${k}">Principal</button>`}<button type="button" class="del" data-frm="${k}">Remover</button></div></div>`).join('')+
+    `<label class="addfoto" for="eFotoIn"><span>+ Adicionar fotos<br><small class="mute" style="font-weight:400">JPG, PNG ou WebP</small></span></label><input type="file" id="eFotoIn" accept="image/*" multiple style="display:none">`;
+  $('#eFotoIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;toast(`Enviando ${fs.length} foto${fs.length>1?'s':''}…`);
+    for(const f of fs){try{const u=await envia(f,'pratos');ed.fotos.push(u);ed.novasMidias.push(u);if(!ed.foto_principal)ed.foto_principal=u;fotosRender();}catch(err){falhou(err);}}
+    toast('Fotos prontas — clique em Salvar prato');};
+}
+$('#eFotos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fp){ed.foto_principal=ed.fotos[+b.dataset.fp];fotosRender();}
+  if(b.dataset.frm){const f=ed.fotos.splice(+b.dataset.frm,1)[0];ed.removidas.push(f);if(ed.foto_principal===f)ed.foto_principal=ed.fotos[0]||null;fotosRender();}});
+function extrasRender(){
+  $('#e3dSt').innerHTML=ed.modelo_3d?'<b>Modelo 3D ativo</b> — botão "Ver na minha mesa" aparece para o cliente':'<span class="mute">Sem modelo 3D. Envie um arquivo .glb em metros (tamanho real).</span>';
+  $('#e3dRm').classList.toggle('hide',!ed.modelo_3d);
+  $('#eGiroBox').classList.toggle('hide',!ed.giro);$('#eGiroSt').innerHTML=ed.giro?`<b>Giro 360° ativo</b> — ${+ed.giro.total||0} imagens`:'';
+}
+$('#e3d').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/\.glb$/i.test(f.name)){toast('Envie um arquivo .glb',true);return;}
+  $('#e3dSt').textContent='Enviando modelo 3D…';try{const u=await envia(f,'modelos');if(ed.modelo_3d)ed.removidas.push(ed.modelo_3d);ed.modelo_3d=u;ed.novasMidias.push(u);toast('Modelo pronto — clique em Salvar prato');}catch(err){falhou(err);}extrasRender();};
+$('#e3dRm').onclick=()=>{ed.removidas.push(ed.modelo_3d);ed.modelo_3d=null;extrasRender();};
+$('#eGiroRm').onclick=()=>{ed.giro=null;extrasRender();};
+async function fechaEditor(salvou){
+  if(!salvou&&ed?.novasMidias?.length){for(const u of ed.novasMidias)apagaMidia(u);}
+  ed=null;$('#ed').classList.add('hide');document.body.style.overflow='';}
+$('#edFechar').onclick=()=>fechaEditor(false);
+$('#ed').addEventListener('click',e=>{if(e.target.id==='ed')fechaEditor(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ed&&$('#dlg').classList.contains('hide'))fechaEditor(false);});
+$('#eSalvar').onclick=e=>ocupado(e.target,async()=>{
+  const nome=$('#eNome').value.trim(),preco=parseFloat(String($('#ePreco').value).replace(',','.'));
+  if(!nome){toast('Dê um nome ao prato',true);$('#eNome').focus();return;}
+  if(isNaN(preco)||preco<0){toast('Informe o preço',true);$('#ePreco').focus();return;}
+  const vals=n=>[...document.querySelectorAll(`#ed input[name=${n}]:checked`)].map(x=>x.value);
+  const d={nome,preco,descricao:$('#eDesc').value.trim(),categoria_id:$('#eCat').value,subgrupo:$('#eSub').value||null,
+    fotos:ed.fotos,foto_principal:ed.foto_principal,modelo_3d:ed.modelo_3d,giro:ed.giro,caracteristicas:vals('car'),alergenicos:vals('alg'),disponivel:$('#eDisp').checked};
+  if(modoCriar){d.restaurante_id=R.id;d.ordem=itens.filter(i=>i.categoria_id===d.categoria_id).length;
+    const{data,error}=await sb.from('itens').insert(d).select().single();if(error)return falhou(error);itens.push(data);}
+  else{const{data,error}=await sb.from('itens').update(d).eq('id',ed.id).select().single();if(error)return falhou(error);Object.assign(itens.find(i=>i.id===ed.id),data);}
+  const lixo=ed.removidas.filter(u=>/\/storage\/v1\//.test(u));for(const u of lixo)apagaMidia(u);
+  await fechaEditor(true);pRender();toast(modoCriar?'Prato criado — já está no cardápio':'Prato salvo — já atualizado no cardápio');});
+$('#eExcluir').onclick=async()=>{if(!await confirma(`Excluir "${ed.nome}" do cardápio? Isso não pode ser desfeito.`))return;
+  const{error}=await sb.from('itens').delete().eq('id',ed.id);if(error)return falhou(error);
+  const todas=[...(ed.fotos||[]),...ed.removidas,ed.modelo_3d].filter(u=>/\/storage\/v1\//.test(u||''));for(const u of todas)apagaMidia(u);
+  itens=itens.filter(i=>i.id!==ed.id);ed.novasMidias=[];await fechaEditor(true);pRender();toast('Prato excluído');};
+
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')tela('login');});
+iniciar().catch(e=>{console.error(e);tela('login');});
+}
+</script>
+</body>
+</html>

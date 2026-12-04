@@ -32,13 +32,13 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .top .in{display:flex;gap:12px;align-items:center;min-height:60px}
 .logo{font-weight:800;font-size:20px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:480px){.logo{font-size:17px}.top nav button{padding:0 10px}}
-.top nav{display:flex;gap:6px}
+.topst{font-size:14px;color:#d6d3d1;white-space:nowrap}.logo img{height:40px;width:auto;display:block;border-radius:6px}
 .top nav button{background:transparent;color:#d6d3d1;border-color:transparent}
 .top nav button[aria-pressed=true]{color:#fff;border-color:#57534e}
 </style>
 <header class="top"><div class="in">
   <span class="logo" id="logo"></span>
-  <nav aria-label="Visões"><button data-view="menu" aria-pressed="true">Cardápio</button><button data-view="painel" aria-pressed="false">Painel</button></nav>
+  <span class="topst" id="topSt"></span>
 </div></header>
 
 <!-- ============ CARDÁPIO ============ -->
@@ -50,6 +50,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .hero p{margin:0;color:#e7e5e4;max-width:46ch}
 .hero .st{display:inline-block;margin-top:14px;font-size:14px;padding:4px 12px;border-radius:99px;background:rgb(255 255 255/.12)}
 .hero svg{width:100%;max-height:240px}
+.hero.combanner{background-size:cover;background-position:center}.hero.combanner svg{visibility:hidden}.hero.combanner .in{min-height:clamp(260px,38vw,420px)}
 @media(max-width:700px){.hero .in{grid-template-columns:1fr}.hero svg{max-height:150px}}
 .menus{border-bottom:1px solid var(--line)}
 .menus .in{display:flex;gap:4px;overflow-x:auto}
@@ -154,66 +155,30 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 </style>
 <div class="sheet hide" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 
-<!-- ============ PAINEL ============ -->
-<style>
-.pg{padding-block:24px 80px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0 24px}
-.stats div{background:var(--card);border-radius:12px;padding:14px}.stats b{display:block;font-size:26px}.stats small{color:var(--mute)}
-.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-radius:12px;margin-top:8px}
-.prow small{color:var(--mute);display:block}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px;padding:16px;border:1px dashed var(--line);border-radius:14px;margin-top:12px}
-.form .full{grid-column:1/-1}
-</style>
-<main id="v-painel" class="in pg hide">
-  <h1 style="font-size:32px;margin:0 0 4px">Painel do restaurante</h1>
-  <p style="color:var(--mute);margin:0">O dono edita o cardápio aqui. Por enquanto as mudanças ficam só nesta tela; o próximo passo é salvar no Supabase.</p>
-  <div class="stats" id="stats"></div>
-  <div class="row"><h2 style="margin:0;font-size:20px">Itens do cardápio</h2><button class="pri" id="novo">+ Novo item</button></div>
-  <div id="form" class="hide"></div>
-  <div id="plist"></div>
-</main>
-
-
 <script>if(!/github\.io$/.test(location.hostname))document.write('<script src="models/embutidos.js"><\/script>')</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <script>
 {
-/* ===== Dados de exemplo — mesmo formato das futuras tabelas do Supabase ===== */
-const restaurante={nome:'Restaurante Exemplo',descricao:'Carnes na brasa, massas frescas e drinks autorais. Escolha seu prato e veja ele em 3D antes de pedir.',whatsapp:'5524999999999',aberto:true,horario:'Ter a dom · 11h às 23h',endereco:'Rua de Exemplo, 100 · Angra dos Reis/RJ',instagram:'restauranteexemplo',taxa_servico:10};
-const menus=[{id:'m1',nome:'Menu principal'},{id:'m2',nome:'Almoço executivo'},{id:'m3',nome:'Bebidas'},{id:'m4',nome:'Sobremesas'}];
-const categorias=[
- {id:'c1',menu_id:'m1',nome:'Entradas'},{id:'c2',menu_id:'m1',nome:'Para compartilhar'},
- {id:'c3',menu_id:'m1',nome:'Carnes',sub:['Individuais','Para compartilhar']},{id:'c4',menu_id:'m1',nome:'Massas'},
- {id:'c5',menu_id:'m1',nome:'Frangos & peixes'},{id:'c6',menu_id:'m1',nome:'Saladas'},{id:'c7',menu_id:'m1',nome:'Acompanhamentos'},
- {id:'c8',menu_id:'m2',nome:'Pratos executivos'},
- {id:'c9',menu_id:'m3',nome:'Sucos & refrigerantes'},{id:'c10',menu_id:'m3',nome:'Drinks'},
- {id:'c11',menu_id:'m4',nome:'Sobremesas'}];
+/* ===== Dados vindos do Supabase (o dono edita tudo pelo painel) ===== */
+const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
+let restaurante={},menus=[],categorias=[],itens=[];
+const porOrdem=(a,b)=>(a.ordem??0)-(b.ordem??0);
+async function carregar(){
+  const slug=new URLSearchParams(location.search).get('r')||'exemplo';
+  const r=await fetch(`${SB_URL}/rest/v1/restaurantes?slug=eq.${encodeURIComponent(slug)}&select=*,cardapios(*),categorias(*),itens(*)`,{headers:{apikey:SB_KEY}});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const [d]=await r.json();if(!d)throw new Error('Restaurante não encontrado');
+  restaurante=d;
+  menus=d.cardapios.filter(m=>m.ativo).sort(porOrdem).map(m=>({id:m.id,nome:m.nome}));
+  categorias=d.categorias.sort(porOrdem).map(c=>({id:c.id,menu_id:c.cardapio_id,nome:c.nome,sub:c.subgrupos?.length?c.subgrupos:null}));
+  itens=d.itens.sort(porOrdem).map(i=>({...i,preco:+i.preco,fotos:[i.foto_principal,...(i.fotos||[]).filter(f=>f!==i.foto_principal)].filter(Boolean),cor:'#a8a29e'}));
+  menuAtivo=menus[0]?.id;
+  if(/^#[0-9a-fA-F]{6}$/.test(d.cor_destaque||''))document.documentElement.style.setProperty('--ac',d.cor_destaque);
+  document.title=d.nome+' · Cardápio';
+}
 const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'];
 const CARAC=['Vegetariano','Picante','Mais pedido','Novidade'];
-let itens=[
- ['c1','Guacamole da casa','Abacate amassado, tomate em cubos, coentro e nachos crocantes.',32,['Vegetariano','Mais pedido'],['Glúten'],'#65a30d','models/guacamole.glb',null,['fotos/guacamole-1.webp','fotos/guacamole-2.webp','fotos/guacamole-3.webp','fotos/guacamole-4.webp']],
- ['c1','Bruschetta de tomate','Pão de fermentação natural, tomate e manjericão.',28,['Vegetariano'],['Glúten'],'#dc2626'],
- ['c1','Bolinho de costela','Costela desfiada, catupiry e geleia de pimenta.',36,['Picante'],['Glúten','Lactose'],'#b45309'],
- ['c2','Tábua de frios','Queijos, embutidos, castanhas e pães.',89,[],['Lactose','Castanhas','Glúten'],'#ca8a04'],
- ['c2','Batata rústica com cheddar','Batatas com casca, cheddar cremoso e bacon.',48,['Mais pedido'],['Lactose'],'#eab308'],
- ['c3','Picanha na brasa','300 g, farofa da casa e vinagrete.',89,['Mais pedido'],[],'#9a3412',null,'Individuais'],
- ['c3','Filé ao molho de vinho','Filé mignon, purê rústico e redução de vinho.',92,[],['Lactose'],'#7c2d12',null,'Individuais'],
- ['c3','Costela no bafo para 2','Costela de 12 h, mandioca e salada.',168,['Novidade'],[],'#92400e',null,'Para compartilhar'],
- ['c4','Fettuccine Alfredo','Massa fresca, creme de parmesão e frango.',64,[],['Glúten','Lactose'],'#fde68a'],
- ['c4','Penne arrabbiata','Molho de tomate apimentado e manjericão.',54,['Vegetariano','Picante'],['Glúten'],'#ef4444'],
- ['c5','Salmão grelhado','Legumes na manteiga e arroz de limão.',86,[],['Lactose'],'#fb923c'],
- ['c5','Frango crocante','Peito empanado, purê e molho de mostarda e mel.',58,[],['Glúten','Lactose'],'#d97706'],
- ['c6','Salada Caesar','Alface, parmesão, croutons e molho caesar.',44,['Vegetariano'],['Glúten','Lactose'],'#84cc16'],
- ['c7','Arroz biro-biro','Arroz, ovo, batata palha e cebolinha.',22,['Vegetariano'],[],'#fcd34d'],
- ['c8','Executivo do dia','Proteína do dia, arroz, feijão, salada e suco.',39,['Mais pedido'],[],'#a16207'],
- ['c9','Suco natural','Laranja, abacaxi com hortelã ou maracujá.',12,['Vegetariano'],[],'#f97316'],
- ['c9','Refrigerante lata','350 ml.',7,[],[],'#b91c1c'],
- ['c10','Caipirinha de limão','Cachaça, limão e açúcar.',24,[],[],'#a3e635'],
- ['c11','Petit gâteau','Bolo de chocolate quente e sorvete de creme.',34,['Mais pedido'],['Glúten','Lactose'],'#451a03'],
- ['c11','Pudim de leite','Receita da casa com calda de caramelo.',22,[],['Lactose'],'#fbbf24']
-].map((r,k)=>({id:'i'+(k+1),categoria_id:r[0],nome:r[1],descricao:r[2],preco:r[3],caracteristicas:r[4],alergenicos:r[5],cor:r[6],modelo_3d:r[7]||null,subgrupo:r[8]||null,fotos:r[9]||[],giro:k===0?{pasta:'giro/guacamole/',total:78}:null,disponivel:k!==6}));
-
-let menuAtivo='m1',catAtiva=null,fAl=new Set(),fCa=new Set(),carrinho=[],tipoPedido='mesa',abertos3d=0;
+let menuAtivo=null,catAtiva=null,fAl=new Set(),fCa=new Set(),carrinho=[],tipoPedido='mesa',abertos3d=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -224,20 +189,15 @@ const urlModelo=p=>{const e=window.MODELOS_EMBUTIDOS?.[p];if(!e)return p;
 const prato=c=>`<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="120" fill="#292524"/><ellipse cx="80" cy="70" rx="58" ry="34" fill="#f5f3f0"/><ellipse cx="80" cy="68" rx="42" ry="22" fill="#e7e5e4"/><ellipse cx="80" cy="62" rx="30" ry="15" fill="${esc(c)}"/><ellipse cx="72" cy="57" rx="12" ry="4" fill="#fff" opacity=".35"/></svg>`;
 
 /* ===== Navegação ===== */
-function show(v){
-  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
-  $('#v-menu').classList.toggle('hide',v!=='menu');$('#v-painel').classList.toggle('hide',v!=='painel');
-  v==='painel'?renderPainel():renderMenu();
-  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
-}
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
 
 /* ===== Cardápio ===== */
 const passa=i=>[...fAl].every(a=>!i.alergenicos.includes(a))&&[...fCa].every(c=>i.caracteristicas.includes(c));
 function renderMenu(){
-  $('#logo').textContent=restaurante.nome;
+  $('#logo').innerHTML=restaurante.logo_url?`<img src="${esc(restaurante.logo_url)}" alt="${esc(restaurante.nome)}">`:esc(restaurante.nome);
+  $('#topSt').textContent=restaurante.aberto?'Aberto agora':'Fechado agora';
+  const hero=$('.hero');if(restaurante.banner_url){hero.style.backgroundImage=`linear-gradient(90deg,rgb(12 10 9/.82) 0%,rgb(12 10 9/.45) 55%,rgb(12 10 9/.15)),url("${restaurante.banner_url.replace(/["\\]/g,'')}")`;hero.classList.add('combanner');}
   $('#hNome').textContent=restaurante.nome;$('#hDesc').textContent=restaurante.descricao;
-  $('#hSt').textContent=(restaurante.aberto?'Aberto agora · ':'Fechado · ')+restaurante.horario;
+  $('#hSt').textContent=(restaurante.aberto?'Aberto agora':'Fechado agora')+(restaurante.horario?' · '+restaurante.horario:'');
   $('#menus').innerHTML=menus.map(m=>`<button data-menu="${m.id}" aria-pressed="${m.id===menuAtivo}">${esc(m.nome)}</button>`).join('');
   const cats=categorias.filter(c=>c.menu_id===menuAtivo);
   if(!cats.some(c=>c.id===catAtiva))catAtiva=cats[0]?.id;
@@ -250,14 +210,15 @@ function renderMenu(){
     <div class="tx"><h4>${esc(i.nome)}</h4><p>${esc(i.descricao)}</p><span class="pr">${i.disponivel?brl(i.preco):'Indisponível hoje'}</span></div></button>`;
   const html=cats.map(c=>{
     const its=itens.filter(i=>i.categoria_id===c.id&&passa(i)); if(!its.length)return'';
-    const corpo=c.sub?c.sub.map(s=>{const g=its.filter(i=>i.subgrupo===s);return g.length?`<h3>${esc(s)}</h3><div class="grid">${g.map(card).join('')}</div>`:''}).join(''):`<div class="grid">${its.map(card).join('')}</div>`;
+    const soltos=c.sub?its.filter(i=>!c.sub.includes(i.subgrupo)):its;
+    const corpo=(soltos.length?`<div class="grid">${soltos.map(card).join('')}</div>`:'')+(c.sub?c.sub.map(s=>{const g=its.filter(i=>i.subgrupo===s);return g.length?`<h3>${esc(s)}</h3><div class="grid">${g.map(card).join('')}</div>`:''}).join(''):'');
     return `<section class="sec" id="sec-${c.id}"><h2>${esc(c.nome)}</h2>${corpo}</section>`;
   }).join('');
-  $('#secs').innerHTML=(html||'<p class="empty">Nenhum prato com esses filtros. Tente limpar algum.</p>')+'<p class="sample">Restaurante, pratos, preços e ilustrações de exemplo, só para testar a estrutura.</p>';
+  $('#secs').innerHTML=(html||'<p class="empty">Nenhum prato com esses filtros. Tente limpar algum.</p>');
   $('#foot').innerHTML=`<div><b>${esc(restaurante.nome)}</b>${esc(restaurante.endereco)}<br>${esc(restaurante.horario)}</div>
-    <div><b>Fale com a gente</b><a href="https://wa.me/${restaurante.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><br><a href="https://instagram.com/${esc(restaurante.instagram)}" target="_blank" rel="noopener">@${esc(restaurante.instagram)}</a></div>
-    <div><b>Pagamento</b>Pix, cartões e dinheiro</div>
-    <p class="legal">Taxa de serviço opcional de ${restaurante.taxa_servico}%. Imagens meramente ilustrativas. Consulte a equipe sobre ingredientes e alergênicos.</p>`;
+    <div><b>Fale com a gente</b>${restaurante.whatsapp?`<a href="https://wa.me/${esc(restaurante.whatsapp.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a><br>`:''}${restaurante.instagram?`<a href="https://instagram.com/${esc(restaurante.instagram.replace(/^@/,''))}" target="_blank" rel="noopener">@${esc(restaurante.instagram.replace(/^@/,''))}</a>`:''}</div>
+    <div><b>Pagamento</b>${esc(restaurante.pagamento||'')}</div>
+    <p class="legal">${+restaurante.taxa_servico?`Taxa de serviço opcional de ${esc(String(+restaurante.taxa_servico))}%. `:''}${esc(restaurante.aviso_rodape||'')}</p>`;
   atualizaBarra();
 }
 $('#menus').addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(!b)return;menuAtivo=b.dataset.menu;catAtiva=null;renderMenu();});
@@ -372,7 +333,7 @@ function abrirCarrinho(){
   $('#fin').onclick=()=>{
     const ex=tipoPedido==='mesa'?`Mesa: ${$('#mesa').value||'—'}`:`Nome: ${$('#nome').value||'—'}\nEndereço: ${$('#end').value||'—'}`;
     const msg=`Pedido · ${restaurante.nome}\n\n${carrinho.map(c=>`${c.qtd}x ${c.nome} — ${brl(c.qtd*c.preco)}${c.obs?`\n   obs: ${c.obs}`:''}`).join('\n')}\n\nTotal: ${brl(t)}\n${ex}`;
-    $('#out').innerHTML=`<p class="sample">Mensagem que vai pro WhatsApp do restaurante:</p><div class="msg"></div><p><a href="https://wa.me/${restaurante.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>`;
+    $('#out').innerHTML=`<p class="sample">Mensagem que vai pro WhatsApp do restaurante:</p><div class="msg"></div><p><a href="https://wa.me/${esc((restaurante.whatsapp||'').replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>`;
     $('#out .msg').textContent=msg;};
 }
 function abrirSheet(h,sm){$('#panel').innerHTML=h;$('#panel').className='panel'+(sm?' sm':'');$('#panel').onclick=null;$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';}
@@ -380,44 +341,10 @@ function fecharSheet(){if(/^#prato-/.test(location.hash))history.replaceState(nu
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))fecharSheet();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 
-/* ===== Painel ===== */
-const nomeCat=id=>{const c=categorias.find(x=>x.id===id),m=menus.find(x=>x.id===c?.menu_id);return `${m?.nome} › ${c?.nome}`;};
-function renderPainel(){
-  $('#stats').innerHTML=`<div><b>${itens.length}</b><small>itens no cardápio</small></div><div><b>${itens.filter(i=>i.modelo_3d).length}</b><small>com modelo 3D</small></div>
-    <div><b>${itens.filter(i=>!i.disponivel).length}</b><small>pausados</small></div><div><b>${abertos3d}</b><small>visualizações 3D nesta sessão</small></div>`;
-  $('#plist').innerHTML=categorias.map(c=>{const its=itens.filter(i=>i.categoria_id===c.id);return its.length?`<h3 style="margin:20px 0 0;font-size:14px;color:var(--mute)">${esc(nomeCat(c.id))}</h3>`+
-    its.map(i=>`<div class="prow"><div><b>${esc(i.nome)}</b><small>${brl(i.preco)}${i.modelo_3d?' · 3D':''}${i.disponivel?'':' · pausado'}</small></div><button data-tog="${i.id}">${i.disponivel?'Pausar':'Ativar'}</button><button data-ed="${i.id}">Editar</button></div>`).join(''):''}).join('');
-}
-$('#plist').addEventListener('click',e=>{
-  const t=e.target.closest('[data-tog]');if(t){const i=itens.find(x=>x.id===t.dataset.tog);i.disponivel=!i.disponivel;renderPainel();return;}
-  const d=e.target.closest('[data-ed]');if(d)abrirForm(itens.find(x=>x.id===d.dataset.ed));});
-$('#novo').addEventListener('click',()=>abrirForm(null));
-function abrirForm(it){
-  const f=$('#form');f.classList.remove('hide');
-  const ck=(lista,sel,nm)=>lista.map(x=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;color:var(--ink)"><input type="checkbox" name="${nm}" value="${esc(x)}" style="width:auto;min-height:0" ${sel.includes(x)?'checked':''}>${esc(x)}</label>`).join('');
-  f.innerHTML=`<div class="form"><div class="full"><label for="fn">Nome do prato</label><input id="fn"></div>
-    <div><label for="fp">Preço (R$)</label><input id="fp" type="number" step="0.01" min="0"></div>
-    <div><label for="fc">Cardápio › categoria</label><select id="fc">${categorias.map(c=>`<option value="${c.id}">${esc(nomeCat(c.id))}</option>`).join('')}</select></div>
-    <div class="full"><label for="fd">Descrição</label><textarea id="fd" rows="2"></textarea></div>
-    <div class="full"><label>Características</label>${ck(CARAC,it?.caracteristicas||[],'car')}</div>
-    <div class="full"><label>Contém alergênicos</label>${ck(ALERG,it?.alergenicos||[],'alg')}</div>
-    <div class="full"><label for="fm">Modelo 3D (.glb)</label><input id="fm" type="file" accept=".glb,.gltf"><small id="fmi" style="color:var(--mute)"></small></div>
-    <div class="full row" style="margin-top:14px"><button id="fcan">Cancelar</button><button class="pri" id="fsav">${it?'Salvar alterações':'Adicionar item'}</button></div></div>`;
-  $('#fn').value=it?.nome||'';$('#fp').value=it?.preco??'';$('#fc').value=it?.categoria_id||categorias[0].id;$('#fd').value=it?.descricao||'';
-  $('#fmi').textContent=it?.modelo_3d?'Já tem um modelo 3D. Envie outro para trocar.':'';
-  $('#fcan').onclick=()=>f.classList.add('hide');
-  $('#fsav').onclick=()=>{
-    const nome=$('#fn').value.trim(),preco=parseFloat($('#fp').value);
-    if(!nome||isNaN(preco)){$('#fmi').textContent='Preencha nome e preço.';return;}
-    const arq=$('#fm').files[0],vals=n=>[...f.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
-    const d={nome,preco,categoria_id:$('#fc').value,descricao:$('#fd').value.trim(),caracteristicas:vals('car'),alergenicos:vals('alg'),modelo_3d:arq?URL.createObjectURL(arq):(it?.modelo_3d||null)};
-    if(it)Object.assign(it,d);else itens.push({id:'i'+Date.now(),disponivel:true,cor:'#a8a29e',subgrupo:categorias.find(c=>c.id===d.categoria_id).sub?.[0]||null,...d});
-    f.classList.add('hide');renderPainel();};
-  $('#fn').focus();
-}
-
-const rota=()=>{const h=location.hash;show(h==='#painel'?'painel':'menu');const m=h.match(/^#prato-(i\d+)$/);const it=m&&itens.find(i=>i.id===m[1]);if(it&&it.disponivel&&$('#sheet').classList.contains('hide'))abrirItem(it);};
-window.addEventListener('hashchange',rota);rota();
+const rota=()=>{const h=location.hash;const m=h.match(/^#prato-([0-9a-f-]{8,})$/);const it=m&&itens.find(i=>i.id===m[1]);if(it&&it.disponivel&&$('#sheet').classList.contains('hide'))abrirItem(it);};
+window.addEventListener('hashchange',rota);
+$('#secs').innerHTML='<p class="empty">Carregando cardápio…</p>';
+carregar().then(()=>{renderMenu();rota();}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
 }
 </script>
 </body>
