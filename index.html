@@ -3,7 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cardápio 3D — estrutura</title>
+<title>Cardápio</title>
+<link rel="preconnect" href="https://rycuetmixnzcbuvmdocz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+/* começa a buscar o cardápio antes de qualquer outra coisa (em paralelo) e usa a cópia salva para abrir na hora */
+(function(){var SB='https://rycuetmixnzcbuvmdocz.supabase.co',K='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG',slug=new URLSearchParams(location.search).get('r')||'exemplo';
+  window.__slug=slug;
+  window.__buscar=function(){return Promise.all([
+    fetch(SB+'/rest/v1/restaurantes?slug=eq.'+encodeURIComponent(slug)+'&select=*,cardapios(*),categorias(*),itens(*)',{headers:{apikey:K}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}),
+    fetch(SB+'/rest/v1/rpc/cardapio_disponivel',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({p_slug:slug})}).then(function(r){return r.ok?r.json():true;}).catch(function(){return true;})]);};
+  window.__dados=window.__buscar();
+  try{var c=JSON.parse(localStorage.getItem('cardapio:'+slug)||'null');if(c&&c.d){window.__cache=c;document.documentElement.classList.add('tem-cache');if(c.d.nome)document.title=c.d.nome+' · Cardápio';}}catch(e){}
+})();
+</script>
+<style>
+#carga{position:fixed;inset:0;z-index:999;background:#111;display:grid;place-items:center;transition:opacity .25s}
+#carga.sai{opacity:0;pointer-events:none}html.tem-cache #carga{display:none}
+#carga i{display:inline-block;width:9px;height:9px;margin:0 4px;border-radius:50%;background:#fff;opacity:.25;animation:pisca 1s infinite ease-in-out}
+#carga i:nth-child(2){animation-delay:.15s}#carga i:nth-child(3){animation-delay:.3s}
+@keyframes pisca{0%,100%{opacity:.2;transform:scale(.85)}50%{opacity:.9;transform:scale(1)}}
+</style>
 <style>
 /* VOICE: estrutura funcional de cardápio de restaurante; design final vem depois
    IDEA: cardápio de casa de carnes: banner, menus, categorias, filtros, grade de pratos
@@ -25,6 +45,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 <body>
+<div id="carga" role="status" aria-label="Carregando o cardápio"><div><i></i><i></i><i></i></div></div>
 
 <!-- ============ TOPO ============ -->
 <style>
@@ -73,7 +94,6 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 </style>
   <section class="hero"><div class="in">
     <div><h1 id="hNome"></h1><p id="hDesc"></p><span class="st" id="hSt"></span></div>
-    <svg viewBox="0 0 400 220" aria-hidden="true"><ellipse cx="200" cy="190" rx="170" ry="22" fill="#000" opacity=".25"/><ellipse cx="200" cy="150" rx="170" ry="52" fill="#f5f3f0"/><ellipse cx="200" cy="146" rx="130" ry="36" fill="#e7e5e4"/><ellipse cx="200" cy="130" rx="92" ry="30" fill="#7c2d12"/><ellipse cx="190" cy="120" rx="70" ry="18" fill="#9a3412"/><ellipse cx="170" cy="112" rx="28" ry="6" fill="#fdba74" opacity=".6"/><circle cx="268" cy="132" r="14" fill="#65a30d"/><circle cx="285" cy="140" r="10" fill="#84cc16"/></svg>
   </div></section>
   <nav class="menus" aria-label="Cardápios"><div class="in" id="menus"></div></nav>
   <div class="bar"><div class="in">
@@ -216,21 +236,16 @@ textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius
 const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
 let restaurante={},menus=[],categorias=[],itens=[];
 const porOrdem=(a,b)=>(a.ordem??0)-(b.ordem??0);
-async function carregar(){
-  const slug=new URLSearchParams(location.search).get('r')||'exemplo';
-  const r=await fetch(`${SB_URL}/rest/v1/restaurantes?slug=eq.${encodeURIComponent(slug)}&select=*,cardapios(*),categorias(*),itens(*)`,{headers:{apikey:SB_KEY}});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const [d]=await r.json();if(!d)throw new Error('Restaurante não encontrado');
-  restaurante=d;
-  const disp=await fetch(`${SB_URL}/rest/v1/rpc/cardapio_disponivel`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_slug:slug})}).then(x=>x.ok?x.json():true).catch(()=>true);
-  restaurante.indisponivel=disp===false;
+function aplica(d,disp){
+  restaurante=d;restaurante.indisponivel=disp===false;
   menus=d.cardapios.filter(m=>m.ativo).sort(porOrdem).map(m=>({id:m.id,nome:m.nome}));
   categorias=d.categorias.sort(porOrdem).map(c=>({id:c.id,menu_id:c.cardapio_id,nome:c.nome,sub:c.subgrupos?.length?c.subgrupos:null}));
   itens=d.itens.sort(porOrdem).map(i=>({...i,preco:+i.preco,fotos:[i.foto_principal,...(i.fotos||[]).filter(f=>f!==i.foto_principal)].filter(Boolean),cor:'#a8a29e'}));
-  menuAtivo=menus[0]?.id;
+  if(!menus.some(m=>m.id===menuAtivo))menuAtivo=menus[0]?.id;
   if(window.Paleta){const v=Paleta.aplicar({primaria:d.cor_primaria,destaque:d.cor_destaque,fundo:d.cor_fundo,texto:d.cor_texto});document.querySelector('.foot')?.classList.toggle('claro',v['--ondark']!=='#ffffff');}
   document.title=d.nome+' · Cardápio';
 }
+async function carregar(){const[arr,disp]=await(window.__dados||window.__buscar());window.__dados=null;const d=arr?.[0];if(!d)throw new Error('Restaurante não encontrado');return{d,disp};}
 const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'];
 const CARAC=['Vegetariano','Picante','Mais pedido','Novidade'];
 let menuAtivo=null,catAtiva=null,fAl=new Set(),fCa=new Set(),carrinho=[],tipoPedido='mesa',abertos3d=0;
@@ -609,9 +624,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet();});
 
 const rota=()=>{const h=location.hash;const m=h.match(/^#prato-([0-9a-f-]{8,})$/);const it=m&&itens.find(i=>i.id===m[1]);if(it&&it.disponivel&&$('#sheet').classList.contains('hide'))abrirItem(it);};
 window.addEventListener('hashchange',rota);
-$('#secs').innerHTML='<p class="empty">Carregando cardápio…</p>';
-carregar().then(()=>{if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();if(pedAcomp)acompanhar(pedAcomp,false);timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},10000);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}).catch(e=>{$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Tente recarregar a página.</p>';console.error(e);});
+let iniciou=false;
+const tiraCarga=()=>{const c=$('#carga');if(c){c.classList.add('sai');setTimeout(()=>c.remove(),300);}};
+function iniciar(){iniciou=true;tiraCarga();if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();if(pedAcomp)acompanhar(pedAcomp,false);
+  timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},10000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}
+/* abre na hora com a cópia salva da última visita; a versão nova chega por trás e atualiza */
+const C=window.__cache;
+if(C){try{aplica(C.d,C.disp);iniciar();}catch(e){console.error(e);iniciou=false;}}
+carregar().then(({d,disp})=>{
+  try{localStorage.setItem('cardapio:'+window.__slug,JSON.stringify({d,disp,t:Date.now()}));}catch(e){}
+  if(!iniciou){aplica(d,disp);iniciar();return;}
+  const mudou=JSON.stringify(d)!==JSON.stringify(C.d)||disp!==C.disp;if(!mudou)return;
+  if((disp===false)!==(C.disp===false)){location.reload();return;}
+  aplica(d,disp);if(!restaurante.indisponivel&&$('#sheet').classList.contains('hide'))renderMenu();
+}).catch(e=>{console.error(e);if(!iniciou){tiraCarga();$('#secs').innerHTML='<p class="empty">Não foi possível carregar o cardápio agora. Verifique sua internet e tente de novo.</p>';}});
 }
 </script>
 </body>
