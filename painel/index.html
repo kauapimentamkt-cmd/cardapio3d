@@ -35,7 +35,16 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 <!-- ============ LOGIN ============ -->
 <style>
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.login .lado{background:#000;color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.login .lado{background:#000;position:relative;overflow:hidden;isolation:isolate;color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.login .lado::before,.login .lado::after{content:"";position:absolute;z-index:-1;pointer-events:none;filter:blur(30px)}
+.login .lado::before{inset:-25% -15% auto auto;width:75%;height:70%;
+  background:radial-gradient(closest-side,rgb(255 255 255/.34),rgb(255 255 255/.12) 45%,transparent 76%),radial-gradient(42% 32% at 28% 72%,rgb(255 255 255/.14),transparent 70%);
+  animation:fumaca 18s ease-in-out infinite alternate}
+.login .lado::after{inset:auto auto -30% -20%;width:80%;height:75%;
+  background:radial-gradient(closest-side,rgb(255 255 255/.28),rgb(255 255 255/.10) 50%,transparent 78%),radial-gradient(38% 30% at 72% 28%,rgb(255 255 255/.12),transparent 70%);
+  animation:fumaca 22s ease-in-out infinite alternate-reverse}
+@keyframes fumaca{0%{transform:translate(0,0) scale(1) rotate(0deg)}50%{transform:translate(-4%,3%) scale(1.08) rotate(6deg)}100%{transform:translate(3%,-2%) scale(.96) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.login .lado::before,.login .lado::after{animation:none}}
 .lado-logo{display:block;width:clamp(170px,20vw,260px);height:auto}
 .login .lado h1{font-family:Jost,Inter,sans-serif;font-weight:400;font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:.005em;color:#fff;margin:0 0 14px;text-wrap:balance}
 .login .lado p{font-family:Jost,Inter,sans-serif;font-weight:300;font-size:16px;line-height:1.6;letter-spacing:.01em;color:#fff;max-width:38ch;margin:0}
