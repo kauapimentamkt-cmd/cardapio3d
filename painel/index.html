@@ -317,6 +317,17 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .ped-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ped-top .sw{font-size:14px}
 .mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:8px}
+.pc-tag{display:none}
+@media(min-width:1100px){
+  .ped-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"mesas deliv" "fech deliv";gap:0 28px;align-items:start}
+  .pc-mesas{grid-area:mesas}.pc-fech{grid-area:fech}
+  .pc-deliv{grid-area:deliv;border-left:1px solid var(--line);padding-left:28px;align-self:stretch}
+  .ped-cols:has(> .pc-deliv.hide),.ped-cols:has(> .pc-mesas.hide){display:block}
+  .ped-cols:has(> .pc-deliv.hide) .pc-deliv,.ped-cols:has(> .pc-mesas.hide) .pc-deliv{border:0;padding:0}
+  .ped-cols .mesas{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+  .ped-cols:not(:has(> .hide)) .pc-tag{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:3px 8px;border-radius:6px;background:#1c1917;color:#fff;margin-right:10px;vertical-align:3px}
+  .ped-cols:not(:has(> .hide)) .pc-deliv .pc-tag{background:var(--ac)}
+}
 .mesa{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .mesa.conta{border:2px solid var(--ac);box-shadow:0 0 0 4px #ffedd5}
 .mesa-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:14px 16px 10px}
@@ -348,10 +359,12 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 </style>
 <section id="t-pedidos" class="hide">
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
-    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><label class="sw sec-delivery hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
-  <div class="sec-salao"><h2 class="sec">Mesas abertas</h2><div class="mesas" id="pMesas"></div></div>
-  <div class="sec-delivery"><h2 class="sec">Delivery (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
-  <div class="sec-salao"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
+    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><label class="sw hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
+  <div class="ped-cols">
+    <div class="sec-salao pc-mesas"><h2 class="sec"><span class="pc-tag">Salão</span>Mesas abertas</h2><div class="mesas" id="pMesas"></div></div>
+    <div class="sec-delivery pc-deliv"><h2 class="sec"><span class="pc-tag">Delivery</span>Pedidos (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
+    <div class="sec-salao pc-fech"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
+  </div>
 </section>
 
 <!-- ---------- ABA DISPONIBILIDADE (operação) ---------- -->
