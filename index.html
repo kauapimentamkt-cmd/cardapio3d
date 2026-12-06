@@ -74,7 +74,15 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
 .capa.vazia::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 90% at 85% 20%,rgb(255 255 255/.10),transparent 70%),radial-gradient(50% 80% at 10% 110%,rgb(255 255 255/.06),transparent 70%)}
 .perfil{position:relative;display:flex;gap:24px;align-items:flex-start;margin-top:-56px;padding:0 clamp(0px,1.6vw,22px) 24px}
 .avatar{flex:none;width:clamp(92px,9vw,120px);aspect-ratio:1;border-radius:26px;background:var(--dark);color:var(--ondark);border:5px solid var(--bg);box-shadow:0 14px 34px rgb(0 0 0/.22);overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:clamp(28px,3vw,38px);letter-spacing:.02em}
-.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoom-in}button.avatar.tem:hover img{transform:scale(1.05)}
+.lb{position:fixed;inset:0;z-index:90;background:rgb(8 8 8/.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px;opacity:0;transition:opacity .2s}
+.lb.on{opacity:1}
+.lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:min(560px,100%);transform:scale(.96);transition:transform .2s}
+.lb.on figure{transform:none}
+.lb img{max-width:100%;max-height:70vh;border-radius:22px;box-shadow:0 24px 60px rgb(0 0 0/.5);background:#111}
+.lb figcaption{color:#fff;font-weight:700;font-size:18px;text-align:center}
+.lb .lb-x{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.2);color:#fff;font-size:24px;line-height:1}
 .info{flex:1;min-width:0;padding-top:70px}
 .hero h1{font-size:clamp(26px,3.2vw,40px);line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
 .hero p{margin:6px 0 0;color:var(--mute);max-width:60ch;font-size:15.5px}
@@ -115,7 +123,7 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px so
   <section class="hero"><div class="in">
     <div class="capa vazia" id="hCapa"></div>
     <div class="perfil">
-      <div class="avatar" id="hAvatar"></div>
+      <button type="button" class="avatar" id="hAvatar" aria-label="Ver a logo"></button>
       <div class="info"><h1 id="hNome"></h1><p id="hDesc"></p><div class="meta" id="hMeta"></div></div>
       <div class="links" id="hLinks"></div>
     </div>
@@ -293,7 +301,7 @@ function renderMenu(){
   const R_=restaurante,capa=$('#hCapa');
   if(R_.banner_url){capa.style.backgroundImage=`url("${R_.banner_url.replace(/["\\]/g,'')}")`;capa.classList.remove('vazia');}else{capa.style.backgroundImage='';capa.classList.add('vazia');}
   const ini=String(R_.nome||'?').replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  $('#hAvatar').innerHTML=R_.logo_url?`<img src="${esc(R_.logo_url)}" alt="${esc(R_.nome)}">`:esc(ini);
+  $('#hAvatar').innerHTML=R_.logo_url?`<img src="${esc(R_.logo_url)}" alt="${esc(R_.nome)}">`:esc(ini);$('#hAvatar').classList.toggle('tem',!!R_.logo_url);$('#hAvatar').disabled=!R_.logo_url;
   $('#hNome').textContent=R_.nome;$('#hDesc').textContent=R_.descricao||'';$('#hDesc').classList.toggle('hide',!R_.descricao);
   const IC={rel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -329,6 +337,13 @@ function renderMenu(){
     <a class="by" href="painel/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a>`;
   atualizaBarra();
 }
+function verLogo(){if(!restaurante.logo_url)return;const d=document.createElement('div');d.className='lb';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Logo de '+restaurante.nome);
+  d.innerHTML=`<button type="button" class="lb-x" aria-label="Fechar">×</button><figure><img src="${esc(restaurante.logo_url)}" alt="Logo de ${esc(restaurante.nome)}"><figcaption>${esc(restaurante.nome)}</figcaption></figure>`;
+  const fecha=()=>{d.classList.remove('on');document.removeEventListener('keydown',tecla);setTimeout(()=>d.remove(),200);document.body.style.overflow='';$('#hAvatar').focus();};
+  const tecla=e=>{if(e.key==='Escape')fecha();};
+  d.addEventListener('click',e=>{if(e.target.closest('.lb-x')||!e.target.closest('img'))fecha();});document.addEventListener('keydown',tecla);
+  document.body.appendChild(d);document.body.style.overflow='hidden';requestAnimationFrame(()=>d.classList.add('on'));d.querySelector('.lb-x').focus();}
+$('#hAvatar').addEventListener('click',verLogo);
 $('#menus').addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(!b)return;menuAtivo=b.dataset.menu;catAtiva=null;renderMenu();});
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;catAtiva=b.dataset.cat;
   document.querySelectorAll('#cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));
