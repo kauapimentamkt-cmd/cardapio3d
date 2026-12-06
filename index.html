@@ -170,7 +170,7 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 .f-av img{width:100%;height:100%;object-fit:cover}
 .f-cab h2{margin:0;font-size:clamp(19px,2vw,22px);letter-spacing:-.01em}
 .f-cab p{margin:3px 0 0;opacity:.65;font-size:14px}
-.f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding-block:26px}
+.f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding-block:0 26px}
 .f-card{border:1px solid color-mix(in srgb,currentColor 12%,transparent);background:color-mix(in srgb,currentColor 4%,transparent);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
 .f-card h3{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;font-weight:700}
 .f-card h3 svg{width:15px;height:15px}
@@ -388,8 +388,7 @@ function rodape(){const R_=restaurante;
   if(wa||ig)cards.push(`<div class="f-card"><h3>${I.msg}Fale com a gente</h3>${wa?`<a class="f-wa" data-wa-ola href="https://wa.me/${wa}" target="_blank" rel="noopener">${I.wa}Chamar no WhatsApp</a>`:''}${ig?`<a class="f-link" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">@${esc(ig)} no Instagram →</a>`:''}</div>`);
   if(pags.length)cards.push(`<div class="f-card"><h3>${I.card}Pagamento</h3><div class="f-pags">${pags.map(x=>`<span>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</span>`).join('')}</div></div>`);
   const legal=[+R_.taxa_servico?`Taxa de serviço opcional de ${esc(String(+R_.taxa_servico).replace('.',','))}%.`:'',esc(R_.aviso_rodape||'')].filter(Boolean).join(' ');
-  return `<div class="f-cab"><div><h2>${esc(R_.nome)}</h2>${R_.descricao?`<p>${esc(R_.descricao)}</p>`:''}</div></div>
-    ${cards.length?`<div class="f-grid">${cards.join('')}</div>`:''}
+  return `${cards.length?`<div class="f-grid">${cards.join('')}</div>`:''}
     ${legal?`<p class="legal">${legal}</p>`:''}
     <a class="by" href="painel/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a>`;}
 /* ===== Plano pausado: cardápio fora do ar ===== */
