@@ -328,7 +328,7 @@ function renderMenu(){
     +(R_.horario?`<span>${IC.rel}${esc(R_.horario)}</span>`:'')
     +(end?`<a href="${mapa}" target="_blank" rel="noopener" title="Abrir no mapa">${IC.pin}${esc(end.split(' · ')[0])}</a>`:'');
   const wa=String(R_.whatsapp||'').replace(/\D/g,''),ig=String(R_.instagram||'').replace(/^@/,'').trim();
-  $('#hLinks').innerHTML=(wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp do restaurante">${IC.wa}</a>`:'')+(ig?`<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener" aria-label="Instagram @${esc(ig)}">${IC.ig}</a>`:'');
+  $('#hLinks').innerHTML=(wa?`<a data-wa-ola href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp do restaurante">${IC.wa}</a>`:'')+(ig?`<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener" aria-label="Instagram @${esc(ig)}">${IC.ig}</a>`:'');
   $('#menus').innerHTML=menus.map(m=>`<button data-menu="${m.id}" aria-pressed="${m.id===menuAtivo}">${esc(m.nome)}</button>`).join('');
   const cats=categorias.filter(c=>c.menu_id===menuAtivo);
   if(!cats.some(c=>c.id===catAtiva))catAtiva=cats[0]?.id;
@@ -369,6 +369,10 @@ $('#filt').addEventListener('click',e=>{
   renderMenu();});
 $('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const it=itens.find(i=>i.id===b.dataset.item);if(it?.disponivel)abrirItem(it);});
 
+const saudacao=()=>{const h=new Date().getHours();return h>=5&&h<12?'bom dia':h>=12&&h<18?'boa tarde':'boa noite';};
+const msgOla=()=>`Olá, ${saudacao()}! Vim pelo site, gostaria de fazer um pedido.`;
+/* o texto é montado na hora do toque, para a saudação sempre bater com o horário */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-wa-ola]');if(!a)return;const u=new URL(a.href);u.search='?text='+encodeURIComponent(msgOla());a.href=u.toString();},true);
 function rodape(){const R_=restaurante;
   const I={rel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -381,10 +385,10 @@ function rodape(){const R_=restaurante;
   const cards=[];
   if(R_.horario)cards.push(`<div class="f-card"><h3>${I.rel}Horário</h3><div class="v">${esc(R_.horario)}</div><div class="s">${R_.aberto?'Aberto agora':'Fechado agora'}</div></div>`);
   if(end)cards.push(`<div class="f-card"><h3>${I.pin}Endereço</h3><div class="v">${esc(end)}</div><a class="f-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}" target="_blank" rel="noopener">Como chegar →</a></div>`);
-  if(wa||ig)cards.push(`<div class="f-card"><h3>${I.msg}Fale com a gente</h3>${wa?`<a class="f-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">${I.wa}Chamar no WhatsApp</a>`:''}${ig?`<a class="f-link" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">@${esc(ig)} no Instagram →</a>`:''}</div>`);
+  if(wa||ig)cards.push(`<div class="f-card"><h3>${I.msg}Fale com a gente</h3>${wa?`<a class="f-wa" data-wa-ola href="https://wa.me/${wa}" target="_blank" rel="noopener">${I.wa}Chamar no WhatsApp</a>`:''}${ig?`<a class="f-link" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">@${esc(ig)} no Instagram →</a>`:''}</div>`);
   if(pags.length)cards.push(`<div class="f-card"><h3>${I.card}Pagamento</h3><div class="f-pags">${pags.map(x=>`<span>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</span>`).join('')}</div></div>`);
   const legal=[+R_.taxa_servico?`Taxa de serviço opcional de ${esc(String(+R_.taxa_servico).replace('.',','))}%.`:'',esc(R_.aviso_rodape||'')].filter(Boolean).join(' ');
-  return `<div class="f-cab"><div class="f-av">${R_.logo_url?`<img src="${esc(R_.logo_url)}" alt="">`:esc(ini)}</div><div><h2>${esc(R_.nome)}</h2>${R_.descricao?`<p>${esc(R_.descricao)}</p>`:''}</div></div>
+  return `<div class="f-cab"><div><h2>${esc(R_.nome)}</h2>${R_.descricao?`<p>${esc(R_.descricao)}</p>`:''}</div></div>
     ${cards.length?`<div class="f-grid">${cards.join('')}</div>`:''}
     ${legal?`<p class="legal">${legal}</p>`:''}
     <a class="by" href="painel/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a>`;}
