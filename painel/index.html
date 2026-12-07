@@ -13,6 +13,7 @@
    LAYOUT: barra lateral no notebook, abas no topo no celular; formulários em uma coluna calma */
 :root{color-scheme:light;--bg:#faf9f7;--card:#fff;--line:#e7e3de;--ink:#1c1917;--mute:#6f6a64;--ac:#d9480f;--ok:#15803d;--err:#b91c1c}
 *{box-sizing:border-box;min-width:0}
+html{overflow-anchor:none;scroll-behavior:auto}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px}
@@ -103,7 +104,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 <!-- ============ APP ============ -->
 <style>
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
-.side{background:#1c1917;color:#e7e5e4;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.side{background:#1c1917;color:#e7e5e4;padding:20px 14px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;contain:paint;display:flex;flex-direction:column;gap:6px}
 .side .marca{font-weight:800;color:#fff;font-size:18px;padding:4px 10px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side nav{display:flex;flex-direction:column;gap:4px}
 .side nav button{background:none;border:0;color:#d6d3d1;text-align:left;font-weight:600}
@@ -127,7 +128,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .sw input{appearance:none;width:46px;height:26px;min-height:0;border-radius:99px;background:#d6d3d1;position:relative;padding:0;border:0;cursor:pointer;flex:none;transition:background .15s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:var(--ok)}.sw input:checked::after{transform:translateX(20px)}
-.barra{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 6px;display:flex;justify-content:flex-end;gap:10px}
+.barra{position:sticky;bottom:0;overflow-anchor:none;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 6px;display:flex;justify-content:flex-end;gap:10px}
 .side .grp{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a8a29e;font-weight:700;padding:14px 12px 4px;display:flex;align-items:center;gap:6px}
 .side .side-cab{display:flex;align-items:center;justify-content:space-between}
 .side nav button{display:flex;align-items:center;gap:6px}
