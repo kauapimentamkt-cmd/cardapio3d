@@ -1468,8 +1468,10 @@ let comandas=[],pedidos=[],pitens=[],vistos=null,timerPed=null,ccAtual=null;
 const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 const minAtras=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'agora':m<60?`há ${m} min`:`há ${Math.floor(m/60)} h ${m%60} min`;};
 const STP={novo:'Novo',preparo:'Em preparo',saiu:'Saiu para entrega',pronto:'Pronto p/ retirar',entregue:'Entregue',cancelado:'Cancelado'};
-const proxStatus=x=>x.tipo!=='entrega'?{novo:'preparo',preparo:'entregue'}[x.status]:x.modo==='retirada'?{novo:'preparo',preparo:'pronto',pronto:'entregue'}[x.status]:{novo:'preparo',preparo:'saiu',saiu:'entregue'}[x.status];
+const proxStatus=x=>x.tipo!=='entrega'?{novo:'preparo',preparo:'pronto',pronto:'entregue'}[x.status]:x.modo==='retirada'?{novo:'preparo',preparo:'pronto',pronto:'entregue'}[x.status]:{novo:'preparo',preparo:'saiu',saiu:'entregue'}[x.status];
 const BTN={preparo:'Começar preparo',saiu:'Saiu para entrega',pronto:'Pronto para retirar',entregue:'Marcar entregue'};
+const btnTx=(x,st)=>x.tipo!=='entrega'&&st==='pronto'?'🔔 Pedido pronto':BTN[st];
+const stTx=x=>x.tipo!=='entrega'&&x.status==='pronto'?'A caminho da mesa':STP[x.status];
 const itensDe=pid=>pitens.filter(i=>i.pedido_id===pid);
 const totalPed=pid=>itensDe(pid).reduce((s,i)=>s+i.qtd*i.preco_unit,0);
 const pedsDaComanda=cid=>pedidos.filter(x=>x.comanda_id===cid).sort((a,b)=>new Date(a.criado_em)-new Date(b.criado_em));
@@ -1526,7 +1528,7 @@ const WA_REST=false; // avisos do restaurante: ligar quando a API oficial do Wha
 const avisoAuto=()=>{if(!WA_REST)return false;try{return localStorage.getItem('prato:avisoWa')!=='0';}catch(e){return true;}};
 const obsHtml=o=>{const m=String(o||'').match(/^Ponto: ([^·]+?)(?: · (.*))?$/);return m?`<small class="pt-ped">${esc(m[1])}</small>${m[2]?`<small>${esc(m[2])}</small>`:''}`:`<small>${esc(o)}</small>`;};
 const pixApp=x=>x.tipo==='entrega'&&x.pagamento==='pix'&&!!(R?.entrega_config?.pix?.chave||x.pago_em);
-function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${STP[x.status]}</span></div>
+function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${stTx(x)}</span></div>
   ${x.tipo==='entrega'?`<div class="ent"><span class="modo ${x.modo||'entrega'}">${x.modo==='retirada'?'Retirada no local':'Entrega'}</span>
     <div><b>${esc(x.cliente_nome)}</b>${tel?` · <a href="https://wa.me/${tel.length<=11?'55'+tel:tel}" target="_blank" rel="noopener">${esc(fmtTel(tel))}</a>`:''}</div>
     ${x.endereco?`<div>${esc(x.endereco)}${x.referencia?`<br><span class="mute">Ref.: ${esc(x.referencia)}</span>`:''}</div>`:''}
@@ -1535,7 +1537,7 @@ function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefo
   <ul>${its.map(i=>`<li><span>${i.qtd}× ${esc(i.nome)}${i.obs?obsHtml(i.obs):''}</span><span>${brl(i.qtd*i.preco_unit)}</span></li>`).join('')}</ul>
   ${x.tipo==='entrega'&&x.subtotal!=null?`<div class="tots"><span>Subtotal ${brl(x.subtotal)}</span><span>Entrega ${+x.taxa_entrega?brl(x.taxa_entrega):'grátis'}</span></div>`:''}
   ${pixApp(x)&&!x.pago_em&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-pixok="${x.id}">✓ Confirmar Pix recebido</button></div>`:''}
-  ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${BTN[px]}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
+  ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${btnTx(x,px)}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
 function pedRender(soDados){
   if(!soDados)pedCarrega();
   const md=R?.modalidade||'ambos';document.querySelectorAll('.sec-salao').forEach(e=>e.classList.toggle('hide',md==='delivery'));document.querySelectorAll('.sec-delivery').forEach(e=>e.classList.toggle('hide',md==='salao'));

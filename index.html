@@ -223,6 +223,15 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 #garcomBtn.on svg{animation:sino 1.4s ease-in-out infinite;transform-origin:50% 8%}
 #garcomBtn.on::after{content:"";position:absolute;top:9px;right:11px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,#fff 35%,transparent)}
 #garcomBtn.so.on::after{display:none}
+.av-pronto{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgb(12 10 9/.55);backdrop-filter:blur(3px);animation:avF .25s ease}
+.av-pronto .av-c{width:min(380px,100%);background:var(--bg);color:var(--ink);border-radius:24px;padding:28px 24px 22px;text-align:center;box-shadow:0 24px 60px rgb(0 0 0/.35);animation:avS .35s cubic-bezier(.2,1.3,.4,1)}
+.av-pronto .av-ic{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--onac);box-shadow:0 0 0 10px color-mix(in srgb,var(--ac) 16%,transparent)}
+.av-pronto .av-ic svg{width:40px;height:40px;animation:sino 1.2s ease-in-out infinite;transform-origin:50% 8%}
+.av-pronto h2{margin:0 0 6px;font-size:22px;line-height:1.2}.av-pronto p{margin:0 0 20px;color:var(--mute);font-size:15px;line-height:1.45}
+.av-pronto button{width:100%;min-height:50px;font-size:16px}
+@keyframes avF{from{opacity:0}}@keyframes avS{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.av-pronto,.av-pronto .av-c,.av-pronto .av-ic svg{animation:none}}
+#mesaBtn .mb-t span i.pronto{background:#22c55e;box-shadow:0 0 0 3px rgb(34 197 94/.3);animation:mbpulso 1.2s infinite}
 @keyframes sino{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(9deg)}40%{transform:rotate(-6deg)}50%{transform:rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){#garcomBtn.on svg{animation:none}}
 .gc-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 16px}
@@ -541,11 +550,30 @@ const guarda={get:k=>{try{return sessionStorage.getItem(k+':'+slugAtual())||'';}
 let mesaAtual=(new URLSearchParams(location.search).get('mesa')||'').slice(0,12),comanda='',mesaInfo=null,timerMesa=null;
 let chamado='',chamadoEm=0,timerCham=null,motivoG='atendimento';
 const SINO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+/* ===== Aviso "seu pedido está pronto" para o cliente ===== */
+let actxC=null;
+const audioC=()=>{try{if(!actxC)actxC=new (window.AudioContext||window.webkitAudioContext)();if(actxC.state==='suspended')actxC.resume();}catch(e){}return actxC;};
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,audioC,{passive:true}));
+function somPronto(){const c=audioC();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300]);}catch(e){}if(!c||c.state!=='running')return;
+  [0,1.1].forEach(r=>[[0,1318.5],[0,659.3],[.42,1046.5],[.42,523.3]].forEach(([d,f],k)=>{const t=c.currentTime+r+d,o=c.createOscillator(),g=c.createGain();o.type=k%2?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k%2?.3:.45,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.start(t);o.stop(t+.95);}));}
+const avisados=()=>{try{return new Set(JSON.parse(localStorage.getItem('prato:avisados')||'[]'));}catch(e){return new Set();}};
+function marcaAvisado(k){try{const a=[...avisados(),k].slice(-60);localStorage.setItem('prato:avisados',JSON.stringify(a));}catch(e){}}
+function avisoPronto(k,titulo,texto){if(avisados().has(k))return;marcaAvisado(k);somPronto();
+  const t0=document.title;let pis=0;const tm=setInterval(()=>{document.title=++pis%2?'🔔 '+titulo:t0;},1000);
+  document.querySelector('.av-pronto')?.remove();
+  const el=document.createElement('div');el.className='av-pronto';el.setAttribute('role','alertdialog');el.setAttribute('aria-live','assertive');
+  el.innerHTML=`<div class="av-c"><div class="av-ic">${SINO}</div><h2>${esc(titulo)}</h2><p>${esc(texto)}</p><button class="pri" type="button">Oba, valeu!</button></div>`;
+  const fecha=()=>{clearInterval(tm);document.title=t0;el.remove();};el.querySelector('button').onclick=fecha;el.onclick=e=>{if(e.target===el)fecha();};
+  document.body.appendChild(el);el.querySelector('button').focus();}
+function checaProntoMesa(d){(d.pedidos||[]).forEach(p=>{if(p.status==='pronto')avisoPronto('m:'+comanda+':'+p.criado_em,'Seu pedido está pronto!',`Já está a caminho da mesa ${d.mesa}. Bom apetite!`);});}
+function checaProntoDel(d){if(d.status==='saiu')avisoPronto('d:'+pedAcomp+':saiu','Seu pedido saiu para entrega!',`O pedido nº ${d.numero} está pronto e já está a caminho. Fique de olho no interfone.`);
+  else if(d.status==='pronto')avisoPronto('d:'+pedAcomp+':pronto','Seu pedido está pronto!',`O pedido nº ${d.numero} já pode ser retirado no balcão.`);}
 function mesaIni(){if(restaurante.modalidade==='delivery')return;mesaAtual=mesaAtual||guarda.get('mesa');if(mesaAtual)guarda.set('mesa',mesaAtual);comanda=guarda.get('comanda');chamado=guarda.get('chamado');if(comanda)mesaAtualiza();else mesaBarra();if(chamado)chamadoVer();}
 async function mesaAtualiza(){
   if(!comanda){mesaInfo=null;return mesaBarra();}
   try{const d=await rpc('minha_mesa',{p_comanda:comanda});
-    if(!d){comanda='';guarda.set('comanda','');mesaInfo=null;}else mesaInfo=d;}catch(e){}
+    if(!d){comanda='';guarda.set('comanda','');mesaInfo=null;}else{mesaInfo=d;checaProntoMesa(d);}}catch(e){}
   mesaBarra();if(!$('#sheet').classList.contains('hide')&&$('#mesaSheet'))abrirMesa(true);
 }
 function mesaBarra(){
@@ -559,11 +587,12 @@ function mesaBarra(){
   g.innerHTML=`${SINO}<span class="gb-t">${gOn?'Garçom a caminho':'Chamar garçom'}<small>Mesa ${esc(mesaG||'')}</small></span>`;
   g.setAttribute('aria-label',gOn?`Garçom chamado para a mesa ${mesaG}`:`Chamar garçom na mesa ${mesaG}`);
   if(ativa){const ps=(mesaInfo.pedidos||[]).filter(x=>x.status!=='cancelado'),prep=ps.filter(x=>x.status==='novo'||x.status==='preparo').length;
-    const st=mesaInfo.conta_pedida?['conta','Conta pedida']:prep?['prep',prep===1?'1 pedido em preparo':`${prep} pedidos em preparo`]:ps.length?['',ps.length===1?'1 pedido entregue':`${ps.length} pedidos entregues`]:['','Nenhum pedido ainda'];
+    const pr=ps.filter(x=>x.status==='pronto').length;
+    const st=mesaInfo.conta_pedida?['conta','Conta pedida']:pr?['pronto',pr===1?'Pedido a caminho da mesa':`${pr} pedidos a caminho`]:prep?['prep',prep===1?'1 pedido em preparo':`${prep} pedidos em preparo`]:ps.length?['',ps.length===1?'1 pedido entregue':`${ps.length} pedidos entregues`]:['','Nenhum pedido ainda'];
     b.innerHTML=`<span class="mb-n"><small>MESA</small><b>${esc(mesaInfo.mesa)}</b></span><span class="mb-t"><b>Minha mesa</b><span><i class="${st[0]}"></i>${st[1]}</span></span><span class="mb-v">${brl(+mesaInfo.subtotal)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>`;
     b.setAttribute('aria-label',`Minha mesa ${mesaInfo.mesa}: ${st[1]}, total ${brl(+mesaInfo.subtotal)}`);}
 }
-const STC={novo:'Recebido',preparo:'Em preparo',entregue:'Entregue',cancelado:'Cancelado'};
+const STC={novo:'Recebido',preparo:'Em preparo',pronto:'A caminho',entregue:'Entregue',cancelado:'Cancelado'};
 function abrirMesa(reaproveita){
   const d=mesaInfo;if(!d)return;
   if(d.status!=='aberta'){comanda='';guarda.set('comanda','');
@@ -747,7 +776,7 @@ let infoPed=null;
 async function acompanhar(id,novo){
   try{infoPed=await rpc('acompanhar_pedido',{p_pedido:id});}catch(e){infoPed=null;}
   if(!infoPed){pedAcomp='';return pedBarra();}
-  pedBarra();if(novo===false)return;
+  pedBarra();checaProntoDel(infoPed);if(novo===false)return;
   const d=infoPed,et=ETAPAS[d.modo]||ETAPAS.entrega,idx=d.status==='cancelado'?-1:et.findIndex(x=>x[0]===d.status);
   const prev=new Date(new Date(d.criado_em).getTime()+(d.tempo_max||50)*6e4).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const msg=msgPedidoWa(d);
