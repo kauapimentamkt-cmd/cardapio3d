@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; media-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; connect-src 'self' https://rycuetmixnzcbuvmdocz.supabase.co wss://rycuetmixnzcbuvmdocz.supabase.co https://viacep.com.br https://brasilapi.com.br https://api.pwnedpasswords.com https://cdn.jsdelivr.net https://www.gstatic.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; media-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; connect-src 'self' https://rycuetmixnzcbuvmdocz.supabase.co wss://rycuetmixnzcbuvmdocz.supabase.co https://viacep.com.br https://brasilapi.com.br https://cdn.jsdelivr.net https://www.gstatic.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiFrame">html{display:none!important}</style><script>if(self===top){document.getElementById("antiFrame").remove();}else{try{top.location=self.location;}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel do restaurante</title>
@@ -932,10 +932,6 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
 const APARELHO=(()=>{try{let a=localStorage.getItem('prato:aparelho');if(!a||a.length<48){const b=new Uint8Array(24);crypto.getRandomValues(b);a=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('prato:aparelho',a);}return a;}catch(e){return '';}})();
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-gestao':APARELHO}}});
-/* senha vazada? (HaveIBeenPwned, só os 5 primeiros caracteres do hash saem do aparelho) */
-async function senhaVazada(pw){try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
-  const r=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5),{headers:{'Add-Padding':'true'}});if(!r.ok)return false;const t=await r.text();
-  return t.split('\n').some(l=>{const[k,n]=l.trim().split(':');return k===h.slice(5)&&+n>0;});}catch(e){return false;}}
 const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'],CARAC=['Vegetariano','Picante','Mais pedido','Novidade'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1036,7 +1032,6 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const m=$('#
   const email=$('#lEmail').value.trim(),password=$('#lSenha').value;
   if(!/^\S+@\S+\.\S+$/.test(email)||password.length<(criando?8:6)){m.textContent=criando?'Informe um e-mail válido e uma senha com pelo menos 8 caracteres.':'Informe um e-mail válido e uma senha com pelo menos 6 caracteres.';m.classList.remove('hide');return;}
   await ocupado($('#lBtn'),async()=>{
-    if(criando&&await senhaVazada(password)){m.textContent='Essa senha já apareceu em vazamentos de dados na internet. Escolha outra, mais difícil de adivinhar.';m.classList.remove('hide');return;}
     const {data,error}=criando?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
     if(error){m.textContent=/invalid login/i.test(error.message)?'E-mail ou senha incorretos.':/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e tente de novo.':error.message;m.classList.remove('hide');return;}
     if(criando&&!data.session){const t=await sb.auth.signInWithPassword({email,password});if(t.error){m.textContent='Conta criada! Abra o link de confirmação que enviamos para '+email+' e depois entre aqui.';m.className='msg ok';return;}}
@@ -1115,7 +1110,6 @@ $('#dvForm').addEventListener('submit',async e=>{e.preventDefault();$('#dvMsg').
       if(pw.length<6)return dvErro('A senha precisa ter pelo menos 6 caracteres.');
       if(pw!==$('#dvConf').value)return dvErro('As duas senhas não são iguais.');
       if(/^(\d)\1+$|^(123456|1234567|12345678|654321|000000|111111|senha123|abcdef)$/i.test(pw))return dvErro('Senha fácil demais. Misture letras e números.');
-      if(await senhaVazada(pw))return dvErro('Essa senha já apareceu em vazamentos na internet. Escolha outra.');
       const{error}=await sb.rpc('gestao_criar_senha',{p_rest:R.id,p_senha:pw});
       if(error)return dvErro(/saia e entre/.test(error.message)?'Para trocar a senha, saia e entre de novo na sua conta (botão Esqueci a senha).':/dono/.test(error.message)?'Só o dono pode criar a senha.':'Não deu certo: '+error.message);
       toast('Senha criada! Guarde bem: só quem souber consegue editar o cardápio.');return destravou();}
