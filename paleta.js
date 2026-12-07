@@ -89,5 +89,17 @@ function paletasDaImagem(img){
     out.push({nome:'Cor da logo',primaria:deHsl(hsl(fundo)[0],Sf,Math.max(.1,Lf*.45)),destaque:legivel(destaque&&destaque!==fundo?destaque:primaria,fundo,2.5),fundo,texto});}}
   return{paletas:out,cores:todas.slice(0,6).map(x=>x.cor),mono};
 }
-window.Paleta={PALETAS,aplicar,ok,contraste,paletasDaImagem};
+
+/* ---------- tema claro / escuro mantendo a identidade da paleta ---------- */
+const ehEscuro=p=>lum(ok(p.fundo)?p.fundo:'#ffffff')<.2;
+function tema(p,qual){
+  const prim=ok(p.primaria)?p.primaria:'#1c1917',dest=ok(p.destaque)?p.destaque:'#d9480f';const[Hp,Sp]=hsl(prim);
+  if(qual==='escuro'){
+    const fundo=deHsl(Hp,Math.min(Sp,.3),.075);
+    return{...p,primaria:lum(prim)<.03?prim:deHsl(Hp,Math.min(Sp,.4),.045),fundo,texto:deHsl(Hp,Math.min(Sp,.12),.94),destaque:legivel(dest,fundo,3)};
+  }
+  const fundo='#ffffff';
+  return{...p,primaria:lum(prim)<.2?prim:deHsl(Hp,Math.min(Sp,.5),.14),fundo,texto:deHsl(Hp,Math.min(Sp,.3),.1),destaque:legivel(dest,fundo,3)};
+}
+window.Paleta={PALETAS,aplicar,ok,contraste,paletasDaImagem,tema,ehEscuro};
 })();
