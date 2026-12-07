@@ -332,6 +332,15 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .mesa.conta{border:2px solid var(--ac);box-shadow:0 0 0 4px #ffedd5}
 .mesa-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:14px 16px 10px}
 .mesa-h b{font-size:22px;line-height:1.1;display:block}.mesa-h small{color:var(--mute)}
+.chamados{display:grid;gap:8px;margin-bottom:12px}.chamados:empty{display:none}
+.chamado{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 10%,#fff);border:1.5px solid var(--ac);animation:chIn .3s ease}
+.chamado .ch-ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center}
+.chamado .ch-ic svg{width:21px;height:21px;animation:sino 1.4s ease-in-out infinite;transform-origin:50% 8%}
+.chamado .ch-t{flex:1;min-width:0;line-height:1.3}.chamado .ch-t b{font-size:15px}.chamado .ch-t small{display:block;color:#6f6a64;font-size:12.5px}
+.mesa .ch-tag{display:inline-flex;align-items:center;gap:5px;margin:0 8px 0 0;font-size:11.5px;font-weight:700;color:var(--ac);vertical-align:middle}
+@keyframes sino{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(9deg)}40%{transform:rotate(-6deg)}50%{transform:rotate(3deg)}}
+@keyframes chIn{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.chamado .ch-ic svg{animation:none}}
 .aviso-conta{background:var(--ac);color:#fff;font-weight:700;font-size:13px;padding:6px 16px}
 .ped{border-top:1px solid var(--line);padding:10px 16px}
 .ped-l{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:13px;color:var(--mute)}
@@ -362,7 +371,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
     <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><label class="sw hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
   <div class="ped-cols">
-    <div class="sec-salao pc-mesas"><h2 class="sec"><span class="pc-tag">Salão</span>Mesas abertas</h2><div class="mesas" id="pMesas"></div></div>
+    <div class="sec-salao pc-mesas"><h2 class="sec"><span class="pc-tag">Salão</span>Mesas abertas</h2><div class="chamados" id="pChamados"></div><div class="mesas" id="pMesas"></div></div>
     <div class="sec-delivery pc-deliv"><h2 class="sec"><span class="pc-tag">Delivery</span>Pedidos (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
     <div class="sec-salao pc-fech"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
   </div>
@@ -1224,6 +1233,9 @@ $('#eExcluir').onclick=async()=>{if(!await confirma(`Excluir "${ed.nome}" do car
   itens=itens.filter(i=>i.id!==ed.id);ed.novasMidias=[];ed.pastasNovas=[];await fechaEditor(true);pRender();toast('Prato excluído');};
 
 /* ---------- PEDIDOS ---------- */
+let chamados=[];
+const SINO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const MOTG={atendimento:'Pediu atendimento',talheres:'Talheres e guardanapos',bebida:'Quer pedir bebida',cardapio:'Dúvida no cardápio'};
 let comandas=[],pedidos=[],pitens=[],vistos=null,timerPed=null,ccAtual=null;
 const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 const minAtras=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'agora':m<60?`há ${m} min`:`há ${Math.floor(m/60)} h ${m%60} min`;};
@@ -1237,15 +1249,16 @@ const subtotal=cid=>pedsDaComanda(cid).filter(x=>x.status!=='cancelado').reduce(
 function bip(){if(!$('#pSom').checked)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.18].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.15);o.start(c.currentTime+d);o.stop(c.currentTime+d+.16);});}catch(e){}}
 async function pedCarrega(){
   if(!R)return;const desde=new Date(Date.now()-36*36e5).toISOString();
-  const [a,b]=await Promise.all([sb.from('comandas').select('*').eq('restaurante_id',R.id).gte('aberta_em',desde),sb.from('pedidos').select('*').eq('restaurante_id',R.id).gte('criado_em',desde)]);
-  if(a.error||b.error)return;
+  const [a,b,ch]=await Promise.all([sb.from('comandas').select('*').eq('restaurante_id',R.id).gte('aberta_em',desde),sb.from('pedidos').select('*').eq('restaurante_id',R.id).gte('criado_em',desde),
+    sb.from('chamados').select('*').eq('restaurante_id',R.id).is('atendido_em',null).gte('criado_em',new Date(Date.now()-2*36e5).toISOString())]);
+  if(a.error||b.error)return;chamados=ch.error?[]:(ch.data||[]).sort((x,y)=>new Date(x.criado_em)-new Date(y.criado_em));
   const abertas=new Set(a.data.filter(c=>c.status==='aberta').map(c=>c.id));
   const ids=b.data.map(x=>x.id);let it=[];
   if(ids.length){const c=await sb.from('pedido_itens').select('*').eq('restaurante_id',R.id).in('pedido_id',ids);if(!c.error)it=c.data;}
   comandas=a.data;pedidos=b.data;pitens=it;
-  const novos=pedidos.filter(x=>x.status==='novo').map(x=>x.id).concat(comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).map(c=>'conta:'+c.id));
+  const novos=pedidos.filter(x=>x.status==='novo').map(x=>x.id).concat(comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).map(c=>'conta:'+c.id)).concat(chamados.map(c=>'ch:'+c.id));
   if(vistos&&novos.some(n=>!vistos.has(n)))bip();vistos=new Set(novos);
-  const n=pedidos.filter(x=>x.status==='novo').length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length;
+  const n=pedidos.filter(x=>x.status==='novo').length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length+chamados.length;
   $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);$('#bdgPedM').textContent=n+(n===1?' novo':' novos');$('#bdgPedM').classList.toggle('hide',!n);
   if(aba==='pedidos')pedRender(true);
 }
@@ -1278,8 +1291,10 @@ function pedRender(soDados){
   if(!soDados)pedCarrega();
   const md=R?.modalidade||'ambos';document.querySelectorAll('.sec-salao').forEach(e=>e.classList.toggle('hide',md==='delivery'));document.querySelectorAll('.sec-delivery').forEach(e=>e.classList.toggle('hide',md==='salao'));
   const ab=comandas.filter(c=>c.status==='aberta').sort((a,b)=>(b.conta_pedida_em?1:0)-(a.conta_pedida_em?1:0)||new Date(a.aberta_em)-new Date(b.aberta_em));
+  $('#pChamados').innerHTML=chamados.map(c=>`<div class="chamado"><span class="ch-ic">${SINO}</span><span class="ch-t"><b>Mesa ${esc(c.mesa)} chamou</b><small>${esc(MOTG[c.motivo]||MOTG.atendimento)} · ${minAtras(c.criado_em)}</small></span><button class="sm pri" data-atender="${c.id}">Atendido</button></div>`).join('');
+  const chMesa=new Set(chamados.map(c=>c.mesa));
   $('#pMesas').innerHTML=ab.length?ab.map(c=>`<div class="mesa ${c.conta_pedida_em?'conta':''}">${c.conta_pedida_em?`<div class="aviso-conta">Pediu a conta ${minAtras(c.conta_pedida_em)}</div>`:''}
-    <div class="mesa-h"><div><b>Mesa ${esc(c.mesa)}</b><small>Comanda nº ${c.numero} · aberta ${minAtras(c.aberta_em)}</small></div></div>
+    <div class="mesa-h"><div><b>Mesa ${esc(c.mesa)}</b>${chMesa.has(c.mesa)?'<span class="ch-tag">● Chamando · </span>':''}<small>Comanda nº ${c.numero} · aberta ${minAtras(c.aberta_em)}</small></div></div>
     ${pedsDaComanda(c.id).map(pedHtml).join('')}
     <div class="mesa-f"><span><small class="mute">Parcial</small><br><b>${brl(subtotal(c.id))}</b></span><button class="pri" data-fechar="${c.id}">Fechar conta</button></div></div>`).join(''):'<div class="vazio">Nenhuma mesa aberta agora. Quando um cliente pedir pelo cardápio, a mesa aparece aqui.</div>';
   const ent=pedidos.filter(x=>x.tipo==='entrega').sort((a,b)=>new Date(b.criado_em)-new Date(a.criado_em));
@@ -1293,6 +1308,8 @@ function pedRender(soDados){
 $('#pAtualizar').onclick=()=>pedCarrega();
 $('#pAvisoWa').checked=avisoAuto();$('#pAvisoWa').onchange=e=>{try{localStorage.setItem('prato:avisoWa',e.target.checked?'1':'0');}catch(x){}};
 $('#t-pedidos').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.atender){b.disabled=true;const{error}=await sb.from('chamados').update({atendido_em:new Date().toISOString()}).eq('id',b.dataset.atender);if(error){b.disabled=false;return falhou(error);}
+    chamados=chamados.filter(c=>c.id!==b.dataset.atender);pedRender(true);pedCarrega();return;}
   if(b.dataset.pst){const xp=pedidos.find(x=>x.id===b.dataset.pst);
     if(xp&&xp.tipo==='entrega'&&b.dataset.v!=='cancelado'&&avisoAuto()&&waNum(xp.telefone))window.open(waLink(xp,b.dataset.v),'_blank','noopener');
     if(b.dataset.v==='cancelado'&&!await confirma('Cancelar este pedido? Ele sai da conta da mesa.'))return;
@@ -1416,6 +1433,7 @@ function rtConecta(){if(!sb.channel||!R)return;if(canalPed){try{sb.removeChannel
   canalPed=sb.channel('pedidos-'+R.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'pedidos',filter:f},pedAgenda)
     .on('postgres_changes',{event:'*',schema:'public',table:'comandas',filter:f},pedAgenda)
+    .on('postgres_changes',{event:'*',schema:'public',table:'chamados',filter:f},pedAgenda)
     .subscribe(st=>{const ok=st==='SUBSCRIBED';if(ok&&!rtOk)pedCarrega();rtOk=ok;rtSinal();
       if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')setTimeout(()=>{if(!rtOk)rtConecta();},4000);});}
 function pedLigar(){prepLogo();clearInterval(timerPed);pedCarrega();rtConecta();

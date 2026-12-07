@@ -214,9 +214,28 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 #cartbar span{white-space:nowrap}
 #mesaBtn:not(.hide)~#cartbar{justify-content:center}#mesaBtn:not(.hide)~#cartbar #cartN{display:none}
 .barra-baixo.so-mesa #mesaBtn{flex:1}
+#garcomBtn:not(.hide)~#mesaBtn .mb-v svg{display:none}#garcomBtn:not(.hide)~#mesaBtn{gap:10px;padding-right:14px}
+#garcomBtn{flex:none;width:62px;min-height:62px!important;border-radius:18px!important;background:var(--dark);color:var(--ondark);border:1px solid color-mix(in srgb,var(--ondark) 14%,transparent);display:flex;align-items:center;justify-content:center;gap:10px;padding:0;position:relative;font-weight:700;font-size:15px}
+#garcomBtn svg{width:24px;height:24px;flex:none}
+#garcomBtn.so{flex:1;width:auto;padding:0 18px}#garcomBtn .gb-t{display:none;text-align:left;line-height:1.2}#garcomBtn.so .gb-t{display:block}
+#garcomBtn .gb-t small{display:block;font-size:12px;font-weight:500;opacity:.7}
+#garcomBtn.on{background:var(--ac);color:var(--onac,#fff);border-color:transparent}
+#garcomBtn.on svg{animation:sino 1.4s ease-in-out infinite;transform-origin:50% 8%}
+#garcomBtn.on::after{content:"";position:absolute;top:9px;right:11px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,#fff 35%,transparent)}
+#garcomBtn.so.on::after{display:none}
+@keyframes sino{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(9deg)}40%{transform:rotate(-6deg)}50%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){#garcomBtn.on svg{animation:none}}
+.gc-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 16px}
+.gc-ops button{min-height:58px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:14px;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left}
+.gc-ops button span{font-size:20px}
+.gc-ops button[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--bg));box-shadow:inset 0 0 0 1px var(--ac)}
+.gc-ok{text-align:center;padding:10px 4px 4px}.gc-ok .gc-ic{width:72px;height:72px;border-radius:50%;margin:4px auto 14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 14%,var(--bg));color:var(--ac)}
+.gc-ok .gc-ic svg{width:34px;height:34px;animation:sino 1.4s ease-in-out infinite;transform-origin:50% 8%}
+.gc-ok h2{margin:0 0 6px}.gc-ok p{margin:0 0 18px;opacity:.75}
 </style>
 <div class="barra-baixo" id="barraBaixo">
   <button class="hide" id="acompBtn" type="button"><span id="acompTx">Seu pedido</span><small id="acompSub"></small></button>
+  <button class="hide" id="garcomBtn" type="button" aria-label="Chamar garçom"></button>
   <button class="hide" id="mesaBtn" type="button" aria-label="Minha mesa"></button>
   <button class="pri hide" id="cartbar" type="button"><span id="cartN"></span><span id="cartT"></span></button>
 </div>
@@ -520,7 +539,9 @@ const rpc=(fn,body)=>fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:
 const slugAtual=()=>restaurante.slug||new URLSearchParams(location.search).get('r')||'exemplo';
 const guarda={get:k=>{try{return sessionStorage.getItem(k+':'+slugAtual())||'';}catch(e){return '';}},set:(k,v)=>{try{v?sessionStorage.setItem(k+':'+slugAtual(),v):sessionStorage.removeItem(k+':'+slugAtual());}catch(e){}}};
 let mesaAtual=(new URLSearchParams(location.search).get('mesa')||'').slice(0,12),comanda='',mesaInfo=null,timerMesa=null;
-function mesaIni(){if(restaurante.modalidade==='delivery')return;mesaAtual=mesaAtual||guarda.get('mesa');comanda=guarda.get('comanda');if(comanda)mesaAtualiza();}
+let chamado='',chamadoEm=0,timerCham=null,motivoG='atendimento';
+const SINO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+function mesaIni(){if(restaurante.modalidade==='delivery')return;mesaAtual=mesaAtual||guarda.get('mesa');if(mesaAtual)guarda.set('mesa',mesaAtual);comanda=guarda.get('comanda');chamado=guarda.get('chamado');if(comanda)mesaAtualiza();else mesaBarra();if(chamado)chamadoVer();}
 async function mesaAtualiza(){
   if(!comanda){mesaInfo=null;return mesaBarra();}
   try{const d=await rpc('minha_mesa',{p_comanda:comanda});
@@ -529,8 +550,14 @@ async function mesaAtualiza(){
 }
 function mesaBarra(){
   const b=$('#mesaBtn'),temCarrinho=carrinho.length>0,ativa=mesaInfo&&mesaInfo.status==='aberta';
-  b.classList.toggle('hide',!ativa||restaurante.indisponivel||$('#v-menu').classList.contains('hide'));
+  const menuOn=!restaurante.indisponivel&&!$('#v-menu').classList.contains('hide');
+  b.classList.toggle('hide',!ativa||!menuOn);
   $('#barraBaixo').classList.toggle('so-mesa',ativa&&!temCarrinho);
+  const g=$('#garcomBtn'),mesaG=(ativa&&mesaInfo.mesa)||mesaAtual,gOn=!!chamado;
+  g.classList.toggle('hide',!mesaG||!menuOn||restaurante.modalidade==='delivery');
+  g.classList.toggle('so',!ativa&&!temCarrinho&&!$('#acompBtn').offsetParent);g.classList.toggle('on',gOn);
+  g.innerHTML=`${SINO}<span class="gb-t">${gOn?'Garçom a caminho':'Chamar garçom'}<small>Mesa ${esc(mesaG||'')}</small></span>`;
+  g.setAttribute('aria-label',gOn?`Garçom chamado para a mesa ${mesaG}`:`Chamar garçom na mesa ${mesaG}`);
   if(ativa){const ps=(mesaInfo.pedidos||[]).filter(x=>x.status!=='cancelado'),prep=ps.filter(x=>x.status==='novo'||x.status==='preparo').length;
     const st=mesaInfo.conta_pedida?['conta','Conta pedida']:prep?['prep',prep===1?'1 pedido em preparo':`${prep} pedidos em preparo`]:ps.length?['',ps.length===1?'1 pedido entregue':`${ps.length} pedidos entregues`]:['','Nenhum pedido ainda'];
     b.innerHTML=`<span class="mb-n"><small>MESA</small><b>${esc(mesaInfo.mesa)}</b></span><span class="mb-t"><b>Minha mesa</b><span><i class="${st[0]}"></i>${st[1]}</span></span><span class="mb-v">${brl(+mesaInfo.subtotal)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>`;
@@ -551,10 +578,10 @@ function abrirMesa(reaproveita){
     ${+d.taxa_pct?`<div class="line"><span>Taxa de serviço opcional (${String(+d.taxa_pct).replace('.',',')}%)</span><span>${brl(taxa)}</span></div>`:''}
     <div class="line" style="border:0"><b>Total previsto</b><b>${brl(sub+taxa)}</b></div>
     <div style="display:grid;gap:8px;margin-top:12px"><button class="pri" id="mPedirMais" type="button">Pedir mais coisas</button>
-    <button id="mConta" type="button" ${d.conta_pedida?'disabled':''}>${d.conta_pedida?'Conta já pedida':'Pedir a conta'}</button></div></div>`;
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="mGarcom" type="button">${chamado?'Garçom chamado':'Chamar garçom'}</button><button id="mConta" type="button" ${d.conta_pedida?'disabled':''}>${d.conta_pedida?'Conta já pedida':'Pedir a conta'}</button></div></div></div>`;
   abrirSheet(html,true);
   $('#mPedirMais').onclick=()=>{fecharSheet();if(carrinho.length)abrirCarrinho();else window.scrollTo({top:$('.bar').offsetTop,behavior:'smooth'});};
-  $('#mConta').onclick=pedirConta;
+  $('#mConta').onclick=pedirConta;$('#mGarcom').onclick=()=>abrirGarcom();
 }
 async function pedirConta(){
   if(!comanda)return;const b=$('#mConta');if(b){b.disabled=true;b.textContent='Avisando a equipe…';}
@@ -562,6 +589,37 @@ async function pedirConta(){
   catch(e){if(b){b.disabled=false;b.textContent='Pedir a conta';}alert('Não deu para pedir a conta agora. Chame o garçom, por favor.');}
 }
 $('#mesaBtn').addEventListener('click',()=>{abrirMesa();mesaAtualiza();});
+/* ===== Chamar garçom ===== */
+const MOTIVOS=[['atendimento','🙋','Atendimento'],['talheres','🍴','Talheres e guardanapos'],['bebida','🥤','Pedir bebida'],['cardapio','📖','Dúvida no cardápio']];
+const mesaG=()=>(mesaInfo&&mesaInfo.status==='aberta'&&mesaInfo.mesa)||mesaAtual;
+function abrirGarcom(){
+  const m=mesaG();if(!m)return;
+  if(chamado){abrirSheet(`<div class="gc-ok"><div class="gc-ic">${SINO}</div><h2>Garçom a caminho</h2><p>Avisamos a equipe${chamadoEm?` ${minAtrasC(chamadoEm)}`:''}. Alguém já vai até a mesa ${esc(m)}.</p>
+    <div style="display:grid;gap:8px"><button class="pri" data-close type="button">Ok, aguardo</button><button id="gcDeNovo" type="button">Chamar de novo</button></div></div>`,true);
+    $('#gcDeNovo').onclick=()=>{chamado='';guarda.set('chamado','');abrirGarcom();};return;}
+  abrirSheet(`<div><div class="x"><button data-close>Fechar</button></div><h2 style="margin:4px 0 2px">Chamar garçom</h2><p class="sample" style="margin:0">Mesa ${esc(m)} · escolha o motivo, se quiser</p>
+    <div class="gc-ops" role="group" aria-label="Motivo">${MOTIVOS.map(([k,i,t])=>`<button type="button" data-mot="${k}" aria-pressed="${k===motivoG}"><span aria-hidden="true">${i}</span>${t}</button>`).join('')}</div>
+    <button class="pri" id="gcIr" type="button" style="width:100%">Chamar agora</button></div>`,true);
+  $('#panel').querySelectorAll('[data-mot]').forEach(b=>b.onclick=()=>{motivoG=b.dataset.mot;$('#panel').querySelectorAll('[data-mot]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  $('#gcIr').onclick=chamarGarcom;
+}
+const minAtrasC=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'agora mesmo':m===1?'há 1 min':`há ${m} min`;};
+async function chamarGarcom(){
+  const b=$('#gcIr');b.disabled=true;b.textContent='Avisando a equipe…';
+  try{const d=await rpc('chamar_garcom',{p_slug:slugAtual(),p_mesa:mesaG(),p_motivo:motivoG});
+    chamado=d.id;chamadoEm=new Date(d.criado_em).getTime();guarda.set('chamado',chamado);mesaBarra();chamadoPoll();abrirGarcom();}
+  catch(e){b.disabled=false;b.textContent='Chamar agora';alert('Não deu para chamar agora. Tente de novo em instantes.');}
+}
+function chamadoPoll(){clearInterval(timerCham);timerCham=setInterval(chamadoVer,8000);}
+async function chamadoVer(){
+  if(!chamado){clearInterval(timerCham);return;}
+  try{const d=await rpc('meu_chamado',{p_id:chamado});
+    if(!d||d.atendido_em){chamado='';guarda.set('chamado','');clearInterval(timerCham);mesaBarra();
+      if(d&&!$('#sheet').classList.contains('hide')&&$('#panel .gc-ok'))fecharSheet();return;}
+    chamadoEm=new Date(d.criado_em).getTime();if(!timerCham)chamadoPoll();mesaBarra();}catch(e){}
+  if(!timerCham)chamadoPoll();
+}
+$('#garcomBtn').addEventListener('click',()=>abrirGarcom());
 $('#acompBtn').addEventListener('click',()=>acompanhar(pedAcomp));
 /* ===== Carrinho: mesa ou delivery ===== */
 const cfgE=()=>Object.assign({retirada:true,taxa_tipo:'fixa',taxa_fixa:0,bairros:[],minimo:0,gratis_acima:0,tempo_min:30,tempo_max:50,pagamentos:['pix','credito','debito','dinheiro']},restaurante.entrega_config||{});
