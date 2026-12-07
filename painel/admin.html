@@ -270,12 +270,14 @@ $('#lista').addEventListener('click',async e=>{const b=e.target.closest('[data-a
       <label for="fVence">Vencimento</label><input id="fVence" type="date" value="${r.vence_em?isoDia(r.vence_em):isoDia(Date.now())}">
       <label for="fFranq">Avisos de WhatsApp por mês</label><input id="fFranq" type="number" min="0" step="50" placeholder="Padrão (${CFG?.franquia_whats??900})" value="${r.franquia_whats??''}">
       <label for="fF3d">Modelos 3D com IA por mês</label><input id="fF3d" type="number" min="0" step="1" placeholder="Padrão (${CFG?.franquia_3d??10})" value="${r.franquia_3d??''}"><p class="small mute" style="margin:4px 0 0">Usados este mês: ${r.usados_3d||0}. Cada modelo gasta créditos da sua conta na Tripo.</p>
+      <label class="chk-z" style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-weight:600"><input type="checkbox" id="fZerar" style="width:auto;min-height:0;margin-top:3px"> <span>Zerar a senha da área do responsável<small style="display:block;font-weight:400;color:#78716c">Use quando o dono esquecer. Ao entrar de novo, ele cria uma senha nova.</small></span></label>
       <label for="fObs">Observação interna</label><input id="fObs" maxlength="140" placeholder="Ex.: desconto de parceiro até março" value="${esc(r.observacao||'')}">`))return;
     const fr=$('#fFranq').value.trim();
     const args={p_rid:r.id,p_valor:+$('#fVal').value,p_vence:new Date($('#fVence').value+'T23:59:00').toISOString(),p_franquia:fr===''?null:Math.max(0,Math.round(+fr)),p_obs:$('#fObs').value};
     if(!(args.p_valor>=0)||!$('#fVence').value){toast('Confira o valor e a data',true);return;}
     const f3=$('#fF3d').value.trim();
-    b.disabled=true;const{error}=await sb.rpc('admin_editar',args);if(!error){const e2=(await sb.rpc('admin_franquia_3d',{p_rid:r.id,p_limite:f3===''?null:Math.max(0,Math.round(+f3))})).error;if(e2){b.disabled=false;toast('Não deu certo: '+e2.message,true);return;}}b.disabled=false;
+    b.disabled=true;const{error}=await sb.rpc('admin_editar',args);if(!error){const e2=(await sb.rpc('admin_franquia_3d',{p_rid:r.id,p_limite:f3===''?null:Math.max(0,Math.round(+f3))})).error;if(e2){b.disabled=false;toast('Não deu certo: '+e2.message,true);return;}
+      if($('#fZerar').checked){const e3=(await sb.rpc('admin_zerar_senha_gestao',{p_rid:r.id})).error;if(e3){b.disabled=false;toast('Não deu para zerar a senha: '+e3.message,true);return;}toast('Senha da área do responsável zerada');}}b.disabled=false;
     if(error){toast('Não deu certo: '+error.message,true);return;}toast(`${r.codigo} atualizado`);carrega();return;}
   let args={p_rid:r.id,p_acao:a};
   if(a==='pago'){if(!await pergunta('Confirmar pagamento',`${r.nome} (${r.codigo}): ativa o plano e soma os dias a partir do vencimento atual (ou de hoje, se já venceu).`,'<label for="fDias">Quantos dias liberar</label><input id="fDias" type="number" min="1" value="30">'))return;args.p_dias=+$('#fDias').value||30;}

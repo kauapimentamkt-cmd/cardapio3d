@@ -225,6 +225,8 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 #garcomBtn.on svg{animation:sino 1.4s ease-in-out infinite;transform-origin:50% 8%}
 #garcomBtn.on::after{content:"";position:absolute;top:9px;right:11px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,#fff 35%,transparent)}
 #garcomBtn.so.on::after{display:none}
+.mesa-qr{display:flex;align-items:baseline;gap:10px;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.mesa-qr span{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--mute)}.mesa-qr b{font-size:22px}.mesa-qr small{color:var(--mute);font-size:12.5px}
+.mesa-scan{margin:14px 0 0;padding:14px;border-radius:14px;border:1px dashed var(--line);background:var(--card);font-size:14px;color:var(--mute);line-height:1.45}.mesa-scan b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:4px}
 .av-push{display:flex;gap:12px;align-items:center;margin:14px 0 4px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line));background:color-mix(in srgb,var(--ac) 7%,var(--bg));text-align:left}
 .av-push .ap-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ac);color:var(--onac)}.av-push .ap-ic svg{width:22px;height:22px}
 .av-push .ap-t{flex:1;min-width:0;font-size:13.5px;line-height:1.35;color:var(--mute)}.av-push .ap-t b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
@@ -555,7 +557,8 @@ const rpc=(fn,body)=>fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:
 /* ===== Minha mesa: o cliente acompanha o que pediu, pede mais e pede a conta ===== */
 const slugAtual=()=>restaurante.slug||new URLSearchParams(location.search).get('r')||'exemplo';
 const guarda={get:k=>{try{return sessionStorage.getItem(k+':'+slugAtual())||'';}catch(e){return '';}},set:(k,v)=>{try{v?sessionStorage.setItem(k+':'+slugAtual(),v):sessionStorage.removeItem(k+':'+slugAtual());}catch(e){}}};
-let mesaAtual=(new URLSearchParams(location.search).get('mesa')||'').slice(0,12),comanda='',mesaInfo=null,timerMesa=null;
+let mesaAtual=(new URLSearchParams(location.search).get('mesa')||'').slice(0,12),mesaK=(new URLSearchParams(location.search).get('k')||'').replace(/[^0-9a-f]/g,'').slice(0,32),comanda='',mesaInfo=null,timerMesa=null;
+const qrExigido=()=>restaurante.exigir_qr_mesa!==false,mesaTemQr=()=>!!(mesaAtual&&mesaK);
 let chamado='',chamadoEm=0,timerCham=null,motivoG='atendimento';
 const SINO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 /* ===== Notificação push: avisa mesmo com o cardápio fechado (ex.: no WhatsApp) ===== */
@@ -606,7 +609,7 @@ function avisoPronto(k,titulo,texto){if(avisados().has(k))return;marcaAvisado(k)
 function checaProntoMesa(d){(d.pedidos||[]).forEach(p=>{if(p.status==='pronto')avisoPronto('m:'+comanda+':'+p.criado_em,'Seu pedido está pronto!',`Já está a caminho da mesa ${d.mesa}. Bom apetite!`);});}
 function checaProntoDel(d){if(d.status==='saiu')avisoPronto('d:'+pedAcomp+':saiu','Seu pedido saiu para entrega!',`O pedido nº ${d.numero} está pronto e já está a caminho. Fique de olho no interfone.`);
   else if(d.status==='pronto')avisoPronto('d:'+pedAcomp+':pronto','Seu pedido está pronto!',`O pedido nº ${d.numero} já pode ser retirado no balcão.`);}
-function mesaIni(){if(restaurante.modalidade==='delivery')return;mesaAtual=mesaAtual||guarda.get('mesa');if(mesaAtual)guarda.set('mesa',mesaAtual);comanda=guarda.get('comanda');chamado=guarda.get('chamado');if(comanda)mesaAtualiza();else mesaBarra();if(chamado)chamadoVer();}
+function mesaIni(){if(restaurante.modalidade==='delivery')return;if(mesaAtual&&mesaK){guarda.set('mesa',mesaAtual);guarda.set('mesak',mesaK);}else if(!mesaAtual){mesaAtual=guarda.get('mesa');mesaK=guarda.get('mesak');}else if(mesaAtual!==guarda.get('mesa')){mesaK='';guarda.set('mesa',mesaAtual);guarda.set('mesak','');}else mesaK=guarda.get('mesak');comanda=guarda.get('comanda');chamado=guarda.get('chamado');if(comanda)mesaAtualiza();else mesaBarra();if(chamado)chamadoVer();}
 async function mesaAtualiza(){
   if(!comanda){mesaInfo=null;return mesaBarra();}
   try{const d=await rpc('minha_mesa',{p_comanda:comanda});
@@ -619,7 +622,7 @@ function mesaBarra(){
   b.classList.toggle('hide',!ativa||!menuOn);
   $('#barraBaixo').classList.toggle('so-mesa',ativa&&!temCarrinho);
   const g=$('#garcomBtn'),mesaG=(ativa&&mesaInfo.mesa)||mesaAtual,gOn=!!chamado;
-  g.classList.toggle('hide',!mesaG||!menuOn||restaurante.modalidade==='delivery');
+  g.classList.toggle('hide',!mesaG||!menuOn||restaurante.modalidade==='delivery'||(qrExigido()&&!mesaK&&!ativa));
   g.classList.toggle('so',!ativa&&!temCarrinho&&!$('#acompBtn').offsetParent);g.classList.toggle('on',gOn);
   g.innerHTML=`${SINO}<span class="gb-t">${gOn?'Garçom a caminho':'Chamar garçom'}<small>Mesa ${esc(mesaG||'')}</small></span>`;
   g.setAttribute('aria-label',gOn?`Garçom chamado para a mesa ${mesaG}`:`Chamar garçom na mesa ${mesaG}`);
@@ -672,9 +675,9 @@ function abrirGarcom(){
 const minAtrasC=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'agora mesmo':m===1?'há 1 min':`há ${m} min`;};
 async function chamarGarcom(){
   const b=$('#gcIr');b.disabled=true;b.textContent='Avisando a equipe…';
-  try{const d=await rpc('chamar_garcom',{p_slug:slugAtual(),p_mesa:mesaG(),p_motivo:motivoG});
+  try{const d=await rpc('chamar_garcom',{p_slug:slugAtual(),p_mesa:mesaG(),p_motivo:motivoG,p_chave:mesaK});
     chamado=d.id;chamadoEm=new Date(d.criado_em).getTime();guarda.set('chamado',chamado);mesaBarra();chamadoPoll();abrirGarcom();}
-  catch(e){b.disabled=false;b.textContent='Chamar agora';alert('Não deu para chamar agora. Tente de novo em instantes.');}
+  catch(e){b.disabled=false;b.textContent='Chamar agora';alert(/qr da mesa/i.test(e.message)?'Escaneie de novo o QR code da sua mesa para chamar o garçom.':'Não deu para chamar agora. Tente de novo em instantes.');}
 }
 function chamadoPoll(){clearInterval(timerCham);timerCham=setInterval(chamadoVer,8000);}
 async function chamadoVer(){
@@ -704,8 +707,10 @@ function abrirCarrinho(){
   let corpo;
   if(tipoPedido==='mesa'){
     corpo=`${lista}<div class="line"><b>Total</b><b>${brl(sub)}</b></div>${seg}
-      <label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">
-      <button class="pri" id="fin" style="width:100%;margin-top:16px">Enviar pedido para a cozinha</button><p class="erro hide" id="finErr" role="alert"></p>`;
+      ${qrExigido()?(mesaTemQr()?`<div class="mesa-qr"><span>MESA</span><b>${esc(mesaAtual)}</b><small>identificada pelo QR code</small></div><input type="hidden" id="mesa" value="${esc(mesaAtual)}">`
+        :`<div class="mesa-scan"><b>Escaneie o QR code da sua mesa</b>Para pedir na mesa, aponte a câmera do celular para o QR code que está na mesa. Assim o pedido vai certinho para você.</div>`)
+        :`<label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">`}
+      ${qrExigido()&&!mesaTemQr()?'':'<button class="pri" id="fin" style="width:100%;margin-top:16px">Enviar pedido para a cozinha</button>'}<p class="erro hide" id="finErr" role="alert"></p>`;
   }else{
     if(!c.retirada)modoDel='entrega';
     const pags=(c.pagamentos||[]).filter(p=>PAGS[p]);if(!pags.includes(cli.pagamento))cli.pagamento=pags[0]||'';
@@ -785,9 +790,9 @@ function abrirCarrinho(){
     if(tipoPedido==='mesa'){
       const mesa=$('#mesa').value.trim();if(!mesa){falha('Informe o número da mesa.');$('#mesa').focus();return;}
       bt.disabled=true;bt.textContent='Enviando…';
-      let resp;try{resp=await rpc('fazer_pedido',{p_slug:restaurante.slug,p_tipo:'mesa',p_itens:itensP,p_mesa:mesa});}
-      catch(e){bt.disabled=false;bt.textContent='Enviar pedido para a cozinha';falha(/indispon/.test(e.message)?'Algum item ficou indisponível agora. Revise o pedido.':'Não conseguimos enviar. Tente de novo ou chame o garçom.');return;}
-      mesaAtual=mesa;guarda.set('mesa',mesa);if(resp?.comanda){comanda=resp.comanda;guarda.set('comanda',comanda);}
+      let resp;try{resp=await rpc('fazer_pedido',{p_slug:restaurante.slug,p_tipo:'mesa',p_itens:itensP,p_mesa:mesa,p_chave:mesa===mesaAtual?mesaK:''});}
+      catch(e){bt.disabled=false;bt.textContent='Enviar pedido para a cozinha';falha(/indispon/.test(e.message)?'Algum item ficou indisponível agora. Revise o pedido.':/qr da mesa/i.test(e.message)?'Escaneie de novo o QR code da sua mesa para pedir.':/muitos pedidos/.test(e.message)?'Muitos pedidos seguidos nesta mesa. Chame o garçom, por favor.':'Não conseguimos enviar. Tente de novo ou chame o garçom.');return;}
+      if(mesa!==mesaAtual){mesaAtual=mesa;mesaK='';}guarda.set('mesa',mesa);guarda.set('mesak',mesaK);if(resp?.comanda){comanda=resp.comanda;guarda.set('comanda',comanda);}
       carrinho=[];atualizaBarra();mesaAtualiza();
       abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Já chegou na cozinha da <b>Mesa ${esc(mesa)}</b>. Acompanhe tudo em <b>Minha mesa</b>, peça mais quando quiser e peça a conta por lá.</p>${blocoAviso(comanda?'m:'+comanda:'')}
         <button class="pri" data-close style="width:100%">Continuar no cardápio</button><button id="okMesa" style="width:100%;margin-top:8px">Ver minha mesa</button></div>`,true);

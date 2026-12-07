@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; media-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; connect-src 'self' https://rycuetmixnzcbuvmdocz.supabase.co wss://rycuetmixnzcbuvmdocz.supabase.co https://viacep.com.br https://brasilapi.com.br https://cdn.jsdelivr.net https://www.gstatic.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; media-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; connect-src 'self' https://rycuetmixnzcbuvmdocz.supabase.co wss://rycuetmixnzcbuvmdocz.supabase.co https://viacep.com.br https://brasilapi.com.br https://api.pwnedpasswords.com https://cdn.jsdelivr.net https://www.gstatic.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiFrame">html{display:none!important}</style><script>if(self===top){document.getElementById("antiFrame").remove();}else{try{top.location=self.location;}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel do restaurante</title>
@@ -162,6 +162,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .dv-c form,.dv-soc{display:grid;gap:10px;text-align:left}.dv-c .quem{font-size:13px;color:var(--mute);text-align:center;margin:-6px 0 12px}
 .dv-soc button{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
 .dv-c .ou{font-size:12px;color:var(--mute);text-align:center;margin:4px 0}
+.dv-esq{background:none;border:0;color:var(--ac);font-weight:700;font-size:13.5px;margin-top:8px;min-height:0;padding:6px}.dv-info{margin-top:10px;font-size:13.5px;color:var(--mute);text-align:left;background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:12px}.dv-info button{margin-top:10px;width:100%}
 .dv-c .cancel{background:none;border:0;color:var(--mute);margin-top:10px;width:100%;font-weight:600}
 /* disponibilidade */
 .hj-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -279,6 +280,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .dica{margin:6px 0 0;font-size:12.5px;color:var(--mute);line-height:1.4}
 .cont{float:right;font-weight:500;color:var(--mute);font-size:12px}
 .g2x{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:640px){.g2x{grid-template-columns:1fr!important}}
+.qr-gera{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.qr-gera>div{flex:1;min-width:220px}.qr-gera>button{min-height:44px}
+.del-link{display:block;background:none;border:0;padding:4px 0;min-height:0;color:var(--err);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-top:6px}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
 .pre,.suf,.faixa-in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
 .pre:focus-within,.suf:focus-within,.faixa-in:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 16%,transparent)}
@@ -384,6 +387,13 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <label class="mod"><input type="radio" name="rMod" value="delivery"><span><b>Só delivery</b><small>Entrega e retirada</small></span></label>
       <label class="mod"><input type="radio" name="rMod" value="ambos"><span><b>Salão e delivery</b><small>Os dois no mesmo cardápio</small></span></label>
     </div>
+    <div class="sub-h">QR code das mesas</div>
+    <label class="sw" style="margin:6px 0 4px"><input type="checkbox" id="rQrExige"> Exigir o QR da mesa para pedir e chamar o garçom</label>
+    <p class="dica" style="margin-top:0">Recomendado. Cada mesa tem um QR com código secreto: ninguém consegue pedir ou ver a conta de uma mesa estando fora do restaurante. Salve o perfil depois de mudar.</p>
+    <div class="qr-gera"><div><label for="rQrMesas">Quais mesas</label><input id="rQrMesas" value="1-10" placeholder="Ex.: 1-20, Varanda 1, Varanda 2"></div>
+      <button class="pri" type="button" id="rQrGerar">Gerar e imprimir QR das mesas</button></div>
+    <p class="dica">Use intervalos (1-20) e nomes separados por vírgula. Cada QR leva o cliente direto para a mesa certa.</p>
+    <button class="del-link" type="button" id="rQrTrocar">Trocar todos os códigos (os QR impressos antigos param de funcionar)</button>
     <div class="sub-h">Conta da mesa</div>
     <div class="g3">
       <div><label for="rTaxa">Taxa de serviço</label><div class="suf"><input id="rTaxa" type="number" min="0" max="30" step="0.5"><span>%</span></div><p class="dica">Opcional para o cliente. 0 para não cobrar.</p></div>
@@ -898,12 +908,14 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 </div></div>
 <div class="dv hide" id="dv" role="dialog" aria-modal="true" aria-labelledby="dvTit"><div class="dv-c">
   <div class="dv-ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></div>
-  <h2 id="dvTit">Área do responsável</h2><p>Confirme seu acesso para editar o perfil, o cardápio, os pratos e o plano.</p>
-  <div class="quem" id="dvQuem"></div>
-  <form id="dvForm" class="hide"><label for="dvSenha" style="margin:0">Senha</label><input id="dvSenha" type="password" autocomplete="current-password" required><button class="pri" id="dvBtn">Desbloquear</button></form>
-  <div class="ou hide" id="dvOu">ou</div>
-  <div class="dv-soc" id="dvSoc"></div>
+  <h2 id="dvTit">Área do responsável</h2><p id="dvTx">Digite a senha do responsável para editar o perfil, o cardápio, os pratos e o plano.</p>
+  <form id="dvForm" autocomplete="off">
+    <label for="dvSenha" style="margin:0" id="dvL1">Senha do responsável</label><input id="dvSenha" type="password" autocomplete="off" required minlength="6" maxlength="72">
+    <div id="dvConfBox" class="hide" style="display:grid;gap:10px"><label for="dvConf" style="margin:0">Repita a senha</label><input id="dvConf" type="password" autocomplete="off" maxlength="72"></div>
+    <button class="pri" id="dvBtn">Desbloquear</button></form>
   <div class="msg hide" id="dvMsg" role="alert"></div>
+  <button type="button" class="dv-esq" id="dvEsq">Esqueci a senha</button>
+  <div class="dv-info hide" id="dvInfo"></div>
   <button type="button" class="cancel" id="dvCancel">Cancelar</button>
 </div></div>
 
@@ -918,7 +930,12 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 <script>
 {
 const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const APARELHO=(()=>{try{let a=localStorage.getItem('prato:aparelho');if(!a||a.length<48){const b=new Uint8Array(24);crypto.getRandomValues(b);a=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('prato:aparelho',a);}return a;}catch(e){return '';}})();
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-gestao':APARELHO}}});
+/* senha vazada? (HaveIBeenPwned, só os 5 primeiros caracteres do hash saem do aparelho) */
+async function senhaVazada(pw){try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const r=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5),{headers:{'Add-Padding':'true'}});if(!r.ok)return false;const t=await r.text();
+  return t.split('\n').some(l=>{const[k,n]=l.trim().split(':');return k===h.slice(5)&&+n>0;});}catch(e){return false;}}
 const ALERG=['Glúten','Lactose','Frutos do mar','Castanhas'],CARAC=['Vegetariano','Picante','Mais pedido','Novidade'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -930,7 +947,9 @@ let R=null,cards=[],cats=[],itens=[],aba='restaurante',ed=null,modoCriar=false,A
 
 /* ---------- utilidades ---------- */
 let tT;function toast(t,erro){const e=$('#toast');e.textContent=t;e.className='toast'+(erro?' err':'');clearTimeout(tT);tT=setTimeout(()=>e.classList.add('hide'),3200);}
-function falhou(e){console.error(e);toast('Não deu para salvar: '+(e?.message||'erro'),true);}
+function falhou(e){console.error(e);const m=String(e?.message||'')+' '+String(e?.code||'');
+  if(/row-level security|PGRST116|no\) rows|0 rows|violates row|trancada/i.test(m)&&R){gestaoCarrega().then(()=>{if(trancado()){toast('A área do responsável trancou. Digite a senha para continuar.',true);abreDestrava(aba);}else toast('Não deu para salvar: '+(e?.message||'erro'),true);});return;}
+  toast('Não deu para salvar: '+(e?.message||'erro'),true);}
 function confirma(tx){return new Promise(ok=>{$('#dlgTx').textContent=tx;$('#dlg').classList.remove('hide');
   const f=v=>{$('#dlg').classList.add('hide');$('#dlgSim').onclick=$('#dlgNao').onclick=null;ok(v);};$('#dlgSim').onclick=()=>f(true);$('#dlgNao').onclick=()=>f(false);});}
 async function ocupado(btn,fn){btn.disabled=true;try{return await fn();}finally{btn.disabled=false;}}
@@ -1008,19 +1027,19 @@ document.querySelectorAll('[data-oauth]').forEach(b=>b.onclick=async()=>{const p
   const m=$('#socMsg');m.className='msg hide';
   if(!provedores){try{provedores=(await (await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}})).json()).external||{};}catch(e){provedores={};}}
   if(!provedores[p]){m.className='msg';m.textContent=`O login com ${nome} está sendo ativado. Por enquanto, crie sua conta com e-mail e senha logo abaixo.`;return;}
-  b.disabled=true;try{sessionStorage.setItem('prato:destravar',JSON.stringify({uid:'*',aba:null}));}catch(x){}const{error}=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});
+  b.disabled=true;const{error}=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});
   if(error){b.disabled=false;m.className='msg';m.textContent='Não foi possível abrir o login com '+nome+'. Tente de novo.';}});
 $('#lTroca').onclick=()=>{criando=!criando;$('#lTit').textContent=criando?'Criar sua conta':'Entrar';$('#lBtn').textContent=criando?'Criar conta':'Entrar';
   $('#lSub').textContent=criando?'Primeira vez aqui? Escolha como quer entrar.':'Bem-vindo de volta.';
   $('#lTroca').textContent=criando?'Já tenho conta — entrar':'Ainda não tenho acesso — criar conta';$('#lSenha').autocomplete=criando?'new-password':'current-password';$('#lMsg').classList.add('hide');};
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const m=$('#lMsg');m.className='msg hide';
   const email=$('#lEmail').value.trim(),password=$('#lSenha').value;
-  if(!/^\S+@\S+\.\S+$/.test(email)||password.length<6){m.textContent='Informe um e-mail válido e uma senha com pelo menos 6 caracteres.';m.classList.remove('hide');return;}
+  if(!/^\S+@\S+\.\S+$/.test(email)||password.length<(criando?8:6)){m.textContent=criando?'Informe um e-mail válido e uma senha com pelo menos 8 caracteres.':'Informe um e-mail válido e uma senha com pelo menos 6 caracteres.';m.classList.remove('hide');return;}
   await ocupado($('#lBtn'),async()=>{
+    if(criando&&await senhaVazada(password)){m.textContent='Essa senha já apareceu em vazamentos de dados na internet. Escolha outra, mais difícil de adivinhar.';m.classList.remove('hide');return;}
     const {data,error}=criando?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
     if(error){m.textContent=/invalid login/i.test(error.message)?'E-mail ou senha incorretos.':/confirm/i.test(error.message)?'Confirme seu e-mail pelo link que enviamos e tente de novo.':error.message;m.classList.remove('hide');return;}
     if(criando&&!data.session){const t=await sb.auth.signInWithPassword({email,password});if(t.error){m.textContent='Conta criada! Abra o link de confirmação que enviamos para '+email+' e depois entre aqui.';m.className='msg ok';return;}}
-    try{const u=data?.user||data?.session?.user;if(u?.id)localStorage.removeItem('prato:trava:'+u.id);}catch(x){}
     iniciar();});
 });
 const slugify=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||'seu-restaurante';
@@ -1033,7 +1052,7 @@ $('#fNovo').addEventListener('submit',async e=>{e.preventDefault();const m=$('#n
     const{data,error}=await sb.rpc('criar_restaurante',{p_nome:nome,p_whatsapp:$('#nWpp').value,p_modalidade:mod});
     if(error){m.textContent=error.message;m.classList.remove('hide');return;}
     const c=palNovo.valor();await sb.from('restaurantes').update({cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto}).eq('id',data[0].id);
-    await carregaTudo(data[0].id);setTrava(false);tela('app');mostraAba('restaurante');toast('Pronto! Seu cardápio já está no ar. Agora coloque a capa, o logo e os pratos.');});});
+    await carregaTudo(data[0].id);await gestaoCarrega();tela('app');mostraAba('restaurante');toast('Pronto! Seu cardápio já está no ar. Agora coloque a capa, o logo e os pratos.');});});
 $('#aSair').onclick=$('#semSair').onclick=async()=>{await sb.auth.signOut();location.reload();};
 
 async function iniciar(){
@@ -1041,13 +1060,12 @@ async function iniciar(){
   if(!session){tela('login');return;}
   try{if(sessionStorage.getItem('prato:irAdmin')){location.replace('admin.html');return;}}catch(e){}
   USER=session.user;UID=USER.id;
-  try{const f=JSON.parse(sessionStorage.getItem('prato:destravar')||'null');if(f){sessionStorage.removeItem('prato:destravar');if(f.uid===UID||f.uid==='*'){localStorage.removeItem(chaveTrava());if(f.aba)aba=f.aba;}}}catch(e){}
-  if(trancado()&&GESTAO.includes(aba))aba='pedidos';
   travaRender();
   const {data:mem,error}=await sb.from('membros').select('restaurante_id,papel').eq('user_id',session.user.id);
   if(error){toast('Erro ao carregar seu acesso',true);tela('login');return;}
   if(!mem?.length){$('#oiEmail').textContent='Conectado como '+(session.user.email||'');tela('semacesso');setTimeout(()=>$('#nNome').focus(),50);return;}
-  await carregaTudo(mem[0].restaurante_id);tela('app');mostraAba(situacao().estado==='pausado'?'plano':aba);
+  await carregaTudo(mem[0].restaurante_id);await gestaoCarrega();if(trancado()&&GESTAO.includes(aba))aba='pedidos';tela('app');mostraAba(situacao().estado==='pausado'?'plano':aba);
+  try{if(sessionStorage.getItem('prato:novaSenha')&&GST.login_recente&&GST.dono){sessionStorage.removeItem('prato:novaSenha');abreDestrava('restaurante','criar');}}catch(e){}
 }
 async function carregaTudo(rid){
   const [a,b,c,d]=await Promise.all([sb.from('restaurantes').select('*').eq('id',rid).single(),sb.from('cardapios').select('*').eq('restaurante_id',rid).order('ordem'),
@@ -1064,10 +1082,10 @@ async function carregaTudo(rid){
 document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>mostraAba(b.dataset.aba));
 const GESTAO=['restaurante','cardapios','pratos','plano'];
 let UID=null,USER=null;
-const chaveTrava=()=>'prato:trava:'+UID;
-const trancado=()=>{try{return localStorage.getItem(chaveTrava())==='1';}catch(e){return false;}};
-function setTrava(v){try{v?localStorage.setItem(chaveTrava(),'1'):localStorage.removeItem(chaveTrava());}catch(e){}travaRender();}
-function travaRender(){const t=trancado();$('#side').classList.toggle('trancado',t);$('#bTrancar').classList.toggle('hide',t);}
+let GST={tem_senha:false,liberado:true,dono:true,login_recente:false};
+async function gestaoCarrega(){if(!R)return;try{const{data,error}=await sb.rpc('gestao_status',{p_rest:R.id});if(!error&&data)GST=data;}catch(e){}travaRender();}
+const trancado=()=>!GST.tem_senha||!GST.liberado;
+function travaRender(){const t=trancado();$('#side').classList.toggle('trancado',t);$('#bTrancar').classList.toggle('hide',t||!GST.tem_senha);}
 function menuM(abrir){$('#side').classList.toggle('aberto',abrir);$('#veu').classList.toggle('on',abrir);$('#mMenu').setAttribute('aria-expanded',abrir);}
 $('#mMenu').onclick=()=>menuM(true);$('#mFecha').onclick=$('#veu').onclick=()=>menuM(false);
 function mostraAba(a){if(situacao().estado==='pausado')a='plano';
@@ -1075,34 +1093,42 @@ function mostraAba(a){if(situacao().estado==='pausado')a='plano';
   aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));menuM(false);
   ['pedidos','hoje','restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
   ({pedidos:pedRender,hoje:hRender,restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();window.scrollTo(0,0);}
-$('#bTrancar').onclick=()=>{setTrava(true);if(GESTAO.includes(aba))mostraAba('pedidos');menuM(false);toast('Área do responsável trancada');};
-/* desbloqueio com o mesmo login */
-let dvAba=null;
-const NOMEP={google:'Google',facebook:'Facebook'};
-const ICP={google:'<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>',facebook:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'};
-function provedoresUser(){const am=USER?.app_metadata||{};const l=am.providers||(am.provider?[am.provider]:[]);const id=(USER?.identities||[]).map(i=>i.provider);return [...new Set([...l,...id])];}
-function abreDestrava(a){dvAba=a;const pv=provedoresUser(),temEmail=pv.includes('email'),soc=pv.filter(x=>NOMEP[x]);
-  $('#dvQuem').textContent='Conta: '+(USER?.email||'');$('#dvMsg').className='msg hide';$('#dvSenha').value='';
-  $('#dvForm').classList.toggle('hide',!temEmail);$('#dvOu').classList.toggle('hide',!(temEmail&&soc.length));
-  $('#dvSoc').innerHTML=soc.map(x=>`<button type="button" data-dvp="${x}">${ICP[x]} Confirmar com ${NOMEP[x]}</button>`).join('');
-  if(!temEmail&&!soc.length)$('#dvForm').classList.remove('hide');
-  $('#dv').classList.remove('hide');if(temEmail||!soc.length)setTimeout(()=>$('#dvSenha').focus(),50);}
+$('#bTrancar').onclick=async()=>{try{await sb.rpc('gestao_trancar',{p_rest:R.id});}catch(e){}GST.liberado=false;travaRender();if(GESTAO.includes(aba))mostraAba('pedidos');menuM(false);toast('Área do responsável trancada');};
+/* área do responsável: senha própria criada pelo dono, conferida no servidor */
+let dvAba=null,dvModo='entrar';
+function abreDestrava(a,modo){dvAba=a;dvModo=modo||(GST.tem_senha?'entrar':'criar');const cria=dvModo==='criar';
+  if(cria&&!GST.dono){$('#dvTit').textContent='Área do responsável';$('#dvTx').textContent='Só o dono do restaurante pode criar a senha desta área. Peça para ele entrar com a conta dele.';$('#dvForm').classList.add('hide');$('#dvEsq').classList.add('hide');}
+  else{$('#dvForm').classList.remove('hide');$('#dvEsq').classList.toggle('hide',cria);
+    $('#dvTit').textContent=cria?(GST.tem_senha?'Crie uma nova senha':'Crie a senha do responsável'):'Área do responsável';
+    $('#dvTx').textContent=cria?'Só quem souber esta senha consegue mexer no perfil, no cardápio, nos pratos e no plano. A equipe continua usando Pedidos e Disponibilidade normalmente.':'Digite a senha do responsável para editar o perfil, o cardápio, os pratos e o plano.';
+    $('#dvL1').textContent=cria?'Nova senha (mínimo 6 caracteres)':'Senha do responsável';$('#dvConfBox').classList.toggle('hide',!cria);$('#dvBtn').textContent=cria?'Criar senha e entrar':'Desbloquear';}
+  $('#dvSenha').value='';$('#dvConf').value='';$('#dvMsg').className='msg hide';$('#dvInfo').classList.add('hide');
+  $('#dv').classList.remove('hide');setTimeout(()=>$('#dvSenha').focus(),50);}
 const fechaDv=()=>{$('#dv').classList.add('hide');dvAba=null;};
 $('#dvCancel').onclick=fechaDv;$('#dv').addEventListener('click',e=>{if(e.target.id==='dv')fechaDv();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dv').classList.contains('hide'))fechaDv();});
-const destravou=()=>{const a=dvAba||'restaurante';setTrava(false);fechaDv();toast('Área do responsável liberada');mostraAba(a);};
-$('#dvForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#dvMsg');m.className='msg hide';
-  await ocupado($('#dvBtn'),async()=>{const{data,error}=await sb.auth.signInWithPassword({email:USER.email,password:$('#dvSenha').value});
-    if(error||(data?.user||data?.session?.user)?.id!==UID){m.textContent=/invalid/i.test(error?.message||'')?'Senha incorreta.':'Não foi possível confirmar. Tente de novo.';m.classList.remove('hide');$('#dvSenha').select();return;}
+const destravou=async()=>{const a=dvAba||'restaurante';fechaDv();await gestaoCarrega();toast('Área do responsável liberada');mostraAba(a);};
+const dvErro=t=>{const m=$('#dvMsg');m.textContent=t;m.className='msg';};
+$('#dvForm').addEventListener('submit',async e=>{e.preventDefault();$('#dvMsg').className='msg hide';const pw=$('#dvSenha').value;
+  await ocupado($('#dvBtn'),async()=>{
+    if(dvModo==='criar'){
+      if(pw.length<6)return dvErro('A senha precisa ter pelo menos 6 caracteres.');
+      if(pw!==$('#dvConf').value)return dvErro('As duas senhas não são iguais.');
+      if(/^(\d)\1+$|^(123456|1234567|12345678|654321|000000|111111|senha123|abcdef)$/i.test(pw))return dvErro('Senha fácil demais. Misture letras e números.');
+      if(await senhaVazada(pw))return dvErro('Essa senha já apareceu em vazamentos na internet. Escolha outra.');
+      const{error}=await sb.rpc('gestao_criar_senha',{p_rest:R.id,p_senha:pw});
+      if(error)return dvErro(/saia e entre/.test(error.message)?'Para trocar a senha, saia e entre de novo na sua conta (botão Esqueci a senha).':/dono/.test(error.message)?'Só o dono pode criar a senha.':'Não deu certo: '+error.message);
+      toast('Senha criada! Guarde bem: só quem souber consegue editar o cardápio.');return destravou();}
+    const{data,error}=await sb.rpc('gestao_destravar',{p_rest:R.id,p_senha:pw});
+    if(error)return dvErro(/tentativas/.test(error.message)?'Muitas tentativas erradas. Aguarde 15 minutos.':'Não deu certo: '+error.message);
+    if(!data?.ok){dvErro('Senha incorreta.');$('#dvSenha').select();return;}
     destravou();});});
-$('#dvSoc').addEventListener('click',async e=>{const b=e.target.closest('[data-dvp]');if(!b)return;b.disabled=true;
-  try{sessionStorage.setItem('prato:destravar',JSON.stringify({uid:UID,aba:dvAba}));}catch(x){}
-  const{error}=await sb.auth.signInWithOAuth({provider:b.dataset.dvp,options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
-  if(error){b.disabled=false;const m=$('#dvMsg');m.textContent='Não foi possível abrir o login. Tente de novo.';m.className='msg';}});
+$('#dvEsq').onclick=()=>{const b=$('#dvInfo');b.innerHTML=GST.dono?`Para criar uma senha nova, confirme que é você: saia e entre de novo na sua conta (${esc(USER?.email||'')}). Logo depois de entrar, o painel pede a senha nova.<button class="pri" type="button" id="dvSair">Sair e entrar de novo</button>`:'Peça ao dono do restaurante para trocar a senha. Se ele também esqueceu, o suporte do Pratô consegue zerar.';b.classList.remove('hide');
+  $('#dvSair')?.addEventListener('click',async()=>{try{sessionStorage.setItem('prato:novaSenha','1');}catch(e){}await sb.auth.signOut();location.reload();});};
 /* disponibilidade */
 function hAbertoRender(){const v=!!R.aberto;$('#hAberto').checked=v;$('#hAbertoTx').textContent=v?'Aberto agora':'Fechado agora';
   $('#hAbertoSub').textContent=v?'Os clientes podem fazer pedidos pelo cardápio.':'O cardápio mostra "Fechado agora" e não aceita pedidos de delivery.';}
-$('#hAberto').onchange=async e=>{const v=e.target.checked;const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);
+$('#hAberto').onchange=async e=>{const v=e.target.checked;const{error}=await sb.rpc('mudar_aberto',{p_rest:R.id,p_valor:v});
   if(error){e.target.checked=!v;return falhou(error);}R.aberto=v;$('#rAberto').checked=v;hAbertoRender();toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
 function hRender(){hAbertoRender();const q=semAcP($('#hBusca').value);
   const html=cards.slice().sort(porOrdem).flatMap(cd=>cats.filter(c=>c.cardapio_id===cd.id).sort(porOrdem).map(c=>{
@@ -1113,7 +1139,7 @@ function hRender(){hAbertoRender();const q=semAcP($('#hBusca').value);
 const semAcP=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 $('#hBusca').oninput=()=>hRender();
 $('#hLista').addEventListener('change',async e=>{const id=e.target.dataset.hit;if(!id)return;const v=e.target.checked,it=itens.find(i=>i.id===id);
-  e.target.disabled=true;const{error}=await sb.from('itens').update({disponivel:v}).eq('id',id);e.target.disabled=false;
+  e.target.disabled=true;const{error}=await sb.rpc('marcar_disponivel',{p_item:id,p_valor:v});e.target.disabled=false;
   if(error){e.target.checked=!v;return falhou(error);}it.disponivel=v;hRender();toast(v?`${it.nome} voltou ao cardápio`:`${it.nome} marcado como esgotado`);});
 
 /* ---------- PLANO / ASSINATURA ---------- */
@@ -1173,6 +1199,28 @@ function rPrev(){const b=$('#pBanner');b.style.backgroundImage=R.banner_url?`url
   $('#rAbertoTx').textContent=$('#rAberto').checked?'Aberto agora':'Fechado agora';}
 function linkRender(){const u=SITE+'?r='+encodeURIComponent(R.slug);$('#lkUrl').href=u;$('#rVerCard').href=u;$('#lkUrl').textContent=u.replace(/^https?:\/\//,'');
   const q=$('#lkQr');if(q.dataset.u!==u){q.innerHTML='';q.dataset.u=u;try{new QRCode(q,{text:u,width:112,height:112,correctLevel:QRCode.CorrectLevel.M});}catch(e){q.classList.add('hide');}}}
+function listaMesas(t){const out=[];String(t||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(p=>{const m=p.match(/^(\d{1,3})\s*-\s*(\d{1,3})$/);
+  if(m){let a=+m[1],b=+m[2];if(a>b)[a,b]=[b,a];for(let i=a;i<=b&&out.length<301;i++)out.push(String(i));}else out.push(p.slice(0,12));});return [...new Set(out)];}
+$('#rQrGerar').onclick=e=>ocupado(e.target,async()=>{const ms=listaMesas($('#rQrMesas').value);if(!ms.length){toast('Diga quais mesas, ex.: 1-20',true);return;}
+  if(ms.length>300){toast('No máximo 300 mesas por vez',true);return;}
+  const w=window.open('','_blank');if(!w){toast('Libere as janelas pop-up para imprimir',true);return;}
+  w.document.write('<p style="font:16px system-ui;padding:20px">Gerando os QR codes…</p>');
+  const{data,error}=await sb.rpc('qr_mesas',{p_rest:R.id,p_mesas:ms});if(error){w.close();return falhou(error);}
+  const tmp=document.createElement('div'),cards=[];
+  for(const q of data){const u=SITE+'?r='+encodeURIComponent(R.slug)+'&mesa='+encodeURIComponent(q.mesa)+'&k='+q.chave;tmp.innerHTML='';
+    new QRCode(tmp,{text:u,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});const cv=tmp.querySelector('canvas');cards.push({mesa:q.mesa,img:cv.toDataURL('image/png')});}
+  const logo=R.logo_url?`<img class="lg" src="${esc(R.logo_url)}" alt="">`:'';
+  w.document.open();w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>QR das mesas · ${esc(R.nome)}</title><style>
+    @page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1c1917}
+    .g{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.c{border:1.5px solid #e7e3de;border-radius:6mm;padding:7mm 6mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+    .lg{height:14mm;max-width:40mm;object-fit:contain;display:block;margin:0 auto 3mm}.n{font-size:9pt;letter-spacing:.2em;font-weight:800;color:#78716c}.m{font-size:30pt;font-weight:900;line-height:1;margin:1mm 0 4mm}
+    .q{width:58mm;height:58mm;image-rendering:pixelated}.t{font-size:11pt;font-weight:700;margin-top:3mm}.s{font-size:8.5pt;color:#78716c;margin-top:1mm}
+    .bar{position:sticky;top:0;background:#fff;padding:10px 0 14px;display:flex;gap:10px;align-items:center;font-size:14px}.bar button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:0;background:#1c1917;color:#fff;cursor:pointer}
+    @media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="print()">Imprimir</button><span>${cards.length} mesas · ${esc(R.nome)} · recorte cada cartão e cole na mesa</span></div><div class="g">
+    ${cards.map(c=>`<div class="c">${logo}<div class="n">MESA</div><div class="m">${esc(c.mesa)}</div><img class="q" src="${c.img}" alt="QR da mesa ${esc(c.mesa)}"><div class="t">Aponte a câmera para pedir</div><div class="s">${esc(R.nome)} · cardápio digital</div></div>`).join('')}
+    </div></body></html>`);w.document.close();toast(cards.length+' QR codes prontos para imprimir');});
+$('#rQrTrocar').onclick=async()=>{if(!await confirma('Trocar todos os códigos das mesas? Os QR impressos que estão nas mesas param de funcionar e você vai precisar imprimir de novo.'))return;
+  const{error}=await sb.rpc('trocar_chaves_mesas',{p_rest:R.id});if(error)return falhou(error);toast('Códigos trocados. Imprima os QR novos das mesas.');};
 $('#lkBaixar').onclick=()=>{try{const u=$('#lkUrl').href,c=document.createElement('div');new QRCode(c,{text:u,width:1024,height:1024,correctLevel:QRCode.CorrectLevel.M});
   const cv=c.querySelector('canvas'),out=document.createElement('canvas'),m=96;out.width=out.height=1024+m*2;const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,out.width,out.height);x.drawImage(cv,m,m);
   const a=document.createElement('a');a.href=out.toDataURL('image/png');a.download=`qrcode-${R.slug}.png`;a.click();toast('QR code baixado');}catch(e){toast('Não deu para gerar o QR agora',true);}};
@@ -1224,13 +1272,13 @@ function entColeta(){const n=v=>Math.max(0,parseFloat(v)||0);
   let tmin=Math.round(n($('#eTempoMin').value))||30,tmax=Math.round(n($('#eTempoMax').value))||tmin+20;if(tmax<tmin)tmax=tmin;
   return{retirada:$('#eRetirada').checked,taxa_tipo:document.querySelector('input[name=eTaxaTipo]:checked').value,taxa_fixa:n($('#eTaxaFixa').value),bairros,
     minimo:n($('#eMinimo').value),gratis_acima:n($('#eGratis').value),tempo_min:tmin,tempo_max:tmax,pagamentos:[...document.querySelectorAll('input[name=ePag]:checked')].map(x=>x.value),pix:pxColeta().pix||null};}
-function rRender(){entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim(),null,()=>R.logo_url||null);for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();palRest?.nome?.();pfMarca(false);pfSpy();}
+function rRender(){$('#rQrExige').checked=R.exigir_qr_mesa!==false;entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim(),null,()=>R.logo_url||null);for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();palRest?.nome?.();pfMarca(false);pfSpy();}
 ['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',()=>{rPrev();palRest?.nome();}));
-$('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
+$('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.rpc('mudar_aberto',{p_rest:R.id,p_valor:v});if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
 $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
   const d={};for(const[id,k]of Object.entries(campos))d[k]=$('#'+id).value.trim();
   if(!d.nome){toast('O nome do restaurante não pode ficar vazio',true);return;}
-  d.modalidade=document.querySelector('input[name=rMod]:checked')?.value||'ambos';
+  d.modalidade=document.querySelector('input[name=rMod]:checked')?.value||'ambos';d.exigir_qr_mesa=$('#rQrExige').checked;
   if(d.modalidade!=='salao'){const ec=entColeta();if(!ec.pagamentos.length){toast('Marque pelo menos uma forma de pagamento do delivery',true);return;}if(ec.taxa_tipo==='bairro'&&!ec.bairros.length){toast('Adicione pelo menos um bairro atendido',true);return;}const pr=pxColeta();if(pr.erro){toast('Pix: '+pr.erro,true);$('#pxChave').focus();return;}d.entrega_config=ec;}
   const c=palRest.valor();Object.assign(d,{cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto});
   d.cnpj=d.cnpj.replace(/\D/g,'').slice(0,14);if(d.cnpj&&d.cnpj.length!==14){toast('CNPJ precisa ter 14 números',true);return;}
