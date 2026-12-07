@@ -341,6 +341,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .chip.novo{background:#fee2e2;color:#991b1b}.chip.preparo{background:#fef3c7;color:#92400e}.chip.saiu{background:#dbeafe;color:#1e40af}.chip.pronto{background:#ede9fe;color:#5b21b6}
 .ent{font-size:14px;margin:2px 0 8px;display:grid;gap:3px}.ent a{color:var(--ac);font-weight:600}
 .modo{justify-self:start;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:#1c1917;color:#fff}.modo.retirada{background:#5b21b6}
+.pt-ped{display:inline-block!important;font-style:normal!important;font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;background:#fde8e4;color:#9b1c2c;margin:3px 0 3px 8px;vertical-align:1px}
 .pgto{font-weight:600}.obs{font-style:italic;color:var(--mute)}.pnum{color:var(--ink)}
 .tots{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:6px}
 .chip.entregue{background:#dcfce7;color:#166534}.chip.cancelado{background:#f5f5f4;color:#57534e}
@@ -507,6 +508,9 @@ h2.sec{font-size:18px;margin:26px 0 10px}
       <p class="small mute">O cliente vê o prato em 3D e em tamanho real na mesa dele, pela câmera do celular.</p>
       <div class="acoes"><button class="sm pri" id="eRaCriar" type="button">Criar com IA pela foto</button><button class="sm" id="eScan" type="button">Escanear com app</button><button class="sm del" id="e3dRm" type="button">Remover</button></div></div>
   </div>
+  <label>Ponto da carne</label>
+  <div class="extra" style="display:block"><label class="sw"><input type="checkbox" id="ePonto"> Perguntar ao cliente o ponto da carne</label>
+    <div class="chips hide" id="ePontos" style="margin-top:10px"></div><p class="small mute hide" id="ePontosTx" style="margin:6px 0 0">Marque os pontos que a cozinha faz. O cliente precisa escolher um antes de adicionar.</p></div>
   <div class="extra"><label class="sw"><input type="checkbox" id="eDisp"> Disponível hoje</label></div>
   <div class="barra"><button class="del" id="eExcluir">Excluir prato</button><button class="pri" id="eSalvar">Salvar prato</button></div>
 </div></div>
@@ -1033,7 +1037,7 @@ const chips=(lista,sel,nm)=>lista.map(x=>`<label><input type="checkbox" name="${
 function abreEditor(it){
   ed=JSON.parse(JSON.stringify(it));ed.novasMidias=[];ed.removidas=[];modoCriar=!it.id;
   $('#edTit').textContent=modoCriar?'Novo prato':'Editar prato';$('#eExcluir').classList.toggle('hide',modoCriar);
-  $('#eNome').value=ed.nome;$('#ePreco').value=ed.preco===''?'':(+ed.preco).toFixed(2);$('#eDesc').value=ed.descricao||'';$('#eDisp').checked=ed.disponivel;
+  pontosRender();$('#eNome').value=ed.nome;$('#ePreco').value=ed.preco===''?'':(+ed.preco).toFixed(2);$('#eDesc').value=ed.descricao||'';$('#eDisp').checked=ed.disponivel;
   $('#eCat').innerHTML=catsOrdenadas().map(c=>`<option value="${c.id}">${esc(nomeCat(c.id))}</option>`).join('');$('#eCat').value=ed.categoria_id;
   $('#eCar').innerHTML=chips(CARAC,ed.caracteristicas||[],'car');$('#eAlg').innerHTML=chips(ALERG,ed.alergenicos||[],'alg');
   subRender();fotosRender();extrasRender();
@@ -1053,6 +1057,12 @@ function fotosRender(){
 $('#eFotos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.fp){ed.foto_principal=ed.fotos[+b.dataset.fp];fotosRender();}
   if(b.dataset.frm){const f=ed.fotos.splice(+b.dataset.frm,1)[0];ed.removidas.push(f);if(ed.foto_principal===f)ed.foto_principal=ed.fotos[0]||null;fotosRender();}});
+const PONTOS=['Mal passado','Ao ponto para mal','Ao ponto','Ao ponto para bem','Bem passado'];
+function pontosRender(){const on=!!ed.pontos?.length,sel=on?ed.pontos:PONTOS;$('#ePonto').checked=on;
+  $('#ePontos').innerHTML=PONTOS.map(p=>`<label><input type="checkbox" name="ePt" value="${p}" ${sel.includes(p)?'checked':''}>${p}</label>`).join('');
+  $('#ePontos').classList.toggle('hide',!on);$('#ePontosTx').classList.toggle('hide',!on);}
+$('#ePonto').onchange=e=>{$('#ePontos').classList.toggle('hide',!e.target.checked);$('#ePontosTx').classList.toggle('hide',!e.target.checked);};
+function pontosValor(){if(!$('#ePonto').checked)return null;const v=[...document.querySelectorAll('input[name=ePt]:checked')].map(x=>x.value);return v.length?v:PONTOS.slice();}
 function extrasRender(){
   const g=$('#eGiroSt'),m=$('#e3dSt');
   g.textContent=ed.giro?'Ativo':'Não criado';g.classList.toggle('on',!!ed.giro);$('#eGiroRm').classList.toggle('hide',!ed.giro);$('#eGiroCriar').textContent=ed.giro?'Refazer com outro vídeo':'Criar com um vídeo';
@@ -1185,7 +1195,7 @@ $('#eSalvar').onclick=e=>ocupado(e.target,async()=>{
   if(isNaN(preco)||preco<0){toast('Informe o preço',true);$('#ePreco').focus();return;}
   const vals=n=>[...document.querySelectorAll(`#ed input[name=${n}]:checked`)].map(x=>x.value);
   const d={nome,preco,descricao:$('#eDesc').value.trim(),categoria_id:$('#eCat').value,subgrupo:$('#eSub').value||null,
-    fotos:ed.fotos,foto_principal:ed.foto_principal,modelo_3d:ed.modelo_3d,giro:ed.giro,caracteristicas:vals('car'),alergenicos:vals('alg'),disponivel:$('#eDisp').checked};
+    fotos:ed.fotos,foto_principal:ed.foto_principal,modelo_3d:ed.modelo_3d,giro:ed.giro,caracteristicas:vals('car'),alergenicos:vals('alg'),disponivel:$('#eDisp').checked,pontos:pontosValor()};
   if(modoCriar){d.restaurante_id=R.id;d.ordem=itens.filter(i=>i.categoria_id===d.categoria_id).length;
     const{data,error}=await sb.from('itens').insert(d).select().single();if(error)return falhou(error);itens.push(data);}
   else{const{data,error}=await sb.from('itens').update(d).eq('id',ed.id).select().single();if(error)return falhou(error);Object.assign(itens.find(i=>i.id===ed.id),data);}
@@ -1236,6 +1246,7 @@ function msgStatusWa(x,st){const nome=(String(x.cliente_nome||'').trim().split(/
 const waLink=(x,st)=>`https://wa.me/${waNum(x.telefone)}?text=${encodeURIComponent(msgStatusWa(x,st))}`;
 const WA_REST=false; // avisos do restaurante: ligar quando a API oficial do WhatsApp estiver conectada
 const avisoAuto=()=>{if(!WA_REST)return false;try{return localStorage.getItem('prato:avisoWa')!=='0';}catch(e){return true;}};
+const obsHtml=o=>{const m=String(o||'').match(/^Ponto: ([^·]+?)(?: · (.*))?$/);return m?`<small class="pt-ped">${esc(m[1])}</small>${m[2]?`<small>${esc(m[2])}</small>`:''}`:`<small>${esc(o)}</small>`;};
 const pixApp=x=>x.tipo==='entrega'&&x.pagamento==='pix'&&!!(R?.entrega_config?.pix?.chave||x.pago_em);
 function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${STP[x.status]}</span></div>
   ${x.tipo==='entrega'?`<div class="ent"><span class="modo ${x.modo||'entrega'}">${x.modo==='retirada'?'Retirada no local':'Entrega'}</span>
@@ -1243,7 +1254,7 @@ function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefo
     ${x.endereco?`<div>${esc(x.endereco)}${x.referencia?`<br><span class="mute">Ref.: ${esc(x.referencia)}</span>`:''}</div>`:''}
     ${x.pagamento?`<div class="pgto">${esc(PAGS[x.pagamento]||x.pagamento)}${x.troco_para?` · troco para ${brl(x.troco_para)} (levar ${brl(x.troco_para-(+x.total||0))})`:''}${pixApp(x)?(x.pago_em?` <span class="chip pix-ok">Pix recebido</span>`:` <span class="chip pix-esp">Aguardando Pix</span>`):''}</div>`:''}
     ${x.observacao?`<div class="obs">“${esc(x.observacao)}”</div>`:''}</div>`:''}
-  <ul>${its.map(i=>`<li><span>${i.qtd}× ${esc(i.nome)}${i.obs?`<small>${esc(i.obs)}</small>`:''}</span><span>${brl(i.qtd*i.preco_unit)}</span></li>`).join('')}</ul>
+  <ul>${its.map(i=>`<li><span>${i.qtd}× ${esc(i.nome)}${i.obs?obsHtml(i.obs):''}</span><span>${brl(i.qtd*i.preco_unit)}</span></li>`).join('')}</ul>
   ${x.tipo==='entrega'&&x.subtotal!=null?`<div class="tots"><span>Subtotal ${brl(x.subtotal)}</span><span>Entrega ${+x.taxa_entrega?brl(x.taxa_entrega):'grátis'}</span></div>`:''}
   ${pixApp(x)&&!x.pago_em&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-pixok="${x.id}">✓ Confirmar Pix recebido</button></div>`:''}
   ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${BTN[px]}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}

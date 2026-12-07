@@ -253,6 +253,14 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .pix-qr{width:236px;height:236px;margin:0 auto 10px;background:#fff;border-radius:14px;padding:8px;display:grid;place-items:center}.pix-qr img,.pix-qr canvas{width:220px!important;height:220px!important}
 .pix-dados{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-top:12px;word-break:break-all}.pix-dados span{color:var(--mute)}
 .pix-pago{display:grid;gap:2px;border-color:#16a34a}.pix-pago b{color:#16a34a}
+.pontos{border:0;padding:0;margin:16px 0 0;min-width:0}
+.pontos legend{font-size:13px;font-weight:600;color:var(--mute);padding:0;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.obrig{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.pt-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pt{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;text-align:left}
+.pt i{flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--miolo) 0 48%,#7a4a2e 52% 72%,#4a2c1a 76%);box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
+.pt[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+.pontos.falta .pt{border-color:#dc2626}.pt-err{color:#dc2626;font-size:13px;font-weight:600;margin:8px 0 0}
 .aviso-mesa{background:color-mix(in srgb,var(--ac) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-bottom:8px}
 .mp{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:8px}.mp .line:last-child{border-bottom:0}.mp.cancelado{opacity:.5;text-decoration:line-through}
 .mp-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:6px}.mp-st{font-weight:700;color:var(--ink)}
@@ -374,6 +382,9 @@ const saudacao=()=>{const h=new Date().getHours();return h>=5&&h<12?'bom dia':h>
 const msgOla=()=>`Olá, ${saudacao()}! Vim pelo site, gostaria de fazer um pedido.`;
 /* o texto é montado na hora do toque, para a saudação sempre bater com o horário */
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-wa-ola]');if(!a)return;const u=new URL(a.href);u.search='?text='+encodeURIComponent(msgOla());a.href=u.toString();},true);
+/* cor do miolo da carne para cada ponto (desenho do corte) */
+function corPonto(p){const t=String(p).toLowerCase();if(t.includes('selado')||t.includes('blue'))return'#9b1c2c';if(t.includes('mal')&&t.includes('para'))return'#d24d57';if(t.includes('mal'))return'#b3202f';
+  if(t.includes('bem')&&t.includes('para'))return'#b0826a';if(t.includes('bem'))return'#7a5136';return'#d77a6b';}
 function rodape(){const R_=restaurante;
   const I={rel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -418,18 +429,24 @@ function abrirItem(it){
     <div><h2 style="margin:4px 0;font-size:28px;line-height:1.1">${esc(it.nome)}</h2><p style="font-size:22px;font-weight:700;margin:6px 0">${brl(it.preco)}</p>
     <p style="color:var(--mute);margin:0">${esc(it.descricao)}</p>
     <div class="tags">${it.caracteristicas.map(t=>`<span>${esc(t)}</span>`).join('')}${it.alergenicos.map(t=>`<span>Contém ${esc(t.toLowerCase())}</span>`).join('')}</div>
-    <label for="obs">Observação</label><input id="obs" placeholder="Ex.: sem cebola, ponto da carne">
+    ${it.pontos?.length?`<fieldset class="pontos" id="pontos"><legend>Ponto da carne <span class="obrig">obrigatório</span></legend><div class="pt-opts">${it.pontos.map(p=>`<button type="button" class="pt" data-pt="${esc(p)}" aria-pressed="false"><i style="--miolo:${corPonto(p)}"></i>${esc(p)}</button>`).join('')}</div><p class="pt-err hide" id="ptErr" role="alert">Escolha o ponto da carne.</p></fieldset>`:''}
+    <label for="obs">Observação</label><input id="obs" placeholder="${it.pontos?.length?'Ex.: sem cebola, molho à parte':'Ex.: sem cebola'}">
     <div class="row" style="margin-top:16px"><div class="qty"><button id="m" aria-label="Menos">−</button><span id="q">1</span><button id="p" aria-label="Mais">+</button></div>
     <button class="pri" id="add" style="flex:1">Adicionar · <span id="sub">${brl(it.preco)}</span></button></div></div></div>`);
   const up=()=>{$('#q').textContent=q;$('#sub').textContent=brl(q*it.preco)};
   $('#panel').onclick=e=>{
     const a=e.target.closest('[data-aba]');if(a){document.querySelectorAll('[data-aba]').forEach(x=>x.setAttribute('aria-pressed',x===a));['giro','3d','fotos'].forEach(n=>$('#a-'+n)?.classList.toggle('hide',a.dataset.aba!==n));return;}
+    const pt=e.target.closest('[data-pt]');if(pt){document.querySelectorAll('[data-pt]').forEach(x=>x.setAttribute('aria-pressed',x===pt));$('#ptErr')?.classList.add('hide');$('#pontos')?.classList.remove('falta');return;}
     const g=e.target.closest('[data-g]');if(g){const el=$('#gal');el.scrollBy({left:+g.dataset.g*el.clientWidth,behavior:'smooth'});}};
   if(it.giro)iniciaGiro(it.giro);
   if(it.modelo_3d){if(location.hash!=='#prato-'+it.id)history.replaceState(null,'','#prato-'+it.id);$('#arbtn').onclick=()=>abrirAR(it);}
   const gal=$('#gal');if(gal)gal.addEventListener('scroll',()=>{const n=$('#gn');if(n)n.textContent=`${Math.round(gal.scrollLeft/gal.clientWidth)+1} / ${it.fotos.length}`;});
   $('#m').onclick=()=>{if(q>1){q--;up()}};$('#p').onclick=()=>{q++;up()};
-  $('#add').onclick=()=>{carrinho.push({item_id:it.id,nome:it.nome,preco:it.preco,qtd:q,obs:$('#obs').value.trim()});fecharSheet();atualizaBarra();};
+  $('#add').onclick=()=>{let obs=$('#obs').value.trim();
+    if(it.pontos?.length){const esc_=document.querySelector('[data-pt][aria-pressed="true"]');
+      if(!esc_){$('#ptErr').classList.remove('hide');const f=$('#pontos');f.classList.add('falta');f.scrollIntoView({behavior:'smooth',block:'center'});return;}
+      obs=`Ponto: ${esc_.dataset.pt}`+(obs?` · ${obs}`:'');}
+    carrinho.push({item_id:it.id,nome:it.nome,preco:it.preco,qtd:q,obs});fecharSheet();atualizaBarra();};
 }
 
 /* ===== Giro 360° manual: o cliente arrasta para girar, pinça/roda para zoom ===== */
