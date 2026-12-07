@@ -408,11 +408,58 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .cat-row:last-of-type{border-bottom:0}
 .cat-row small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .add-cat{padding:12px 16px;display:flex;gap:8px}
+/* ===== Cardápios e categorias — visual organizado ===== */
+#t-cardapios .cab{align-items:center}#cNovo{display:inline-flex;align-items:center;gap:8px}
+.ct-guia{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+.ct-guia>div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:13.5px;color:var(--mute);line-height:1.35}
+.ct-guia b{display:block;color:var(--ink);font-size:14.5px}.ct-guia small{display:block;font-size:12px;margin-top:3px}
+.ct-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,#fff);color:var(--ac);font-weight:800;font-size:13px}
+.ct-resumo{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:13px;color:var(--mute)}
+.ct-resumo span{padding:5px 12px;border-radius:99px;background:#fff;border:1px solid var(--line)}.ct-resumo b{color:var(--ink)}
+.ct-resumo .auto{margin-left:auto;border:0;background:none;padding:5px 0;display:flex;align-items:center;gap:6px}.ct-resumo .auto i{width:7px;height:7px;border-radius:50%;background:#16a34a}
+#t-cardapios .menu-card{border-radius:18px;box-shadow:0 1px 2px rgb(0 0 0/.03);margin-bottom:18px}
+#t-cardapios .menu-card.off{opacity:.92}#t-cardapios .menu-card.off .mc-top{background:repeating-linear-gradient(135deg,#f5f3f0 0 10px,#f0ede9 10px 20px)}
+.mc-top{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 18px;background:#faf9f7;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mc-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--ink);color:#fff}.mc-ic svg{width:20px;height:20px}
+.mc-nome{flex:1;min-width:200px}
+.mc-nome input{border:1px solid transparent;background:transparent;font-weight:800;font-size:18px;padding:4px 10px;margin-left:-10px;min-height:38px}
+.mc-nome input:hover{border-color:var(--line);background:#fff}.mc-nome input:focus{border-color:var(--ac);background:#fff}
+.mc-nome small{display:block;color:var(--mute);font-size:12.5px;padding-left:1px}
+.mc-st{font-size:11.5px;font-weight:800;letter-spacing:.04em;padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.mc-st.on{background:#dcfce7;color:#166534}.mc-st.off{background:#f1f0ee;color:#78716c}
+.mc-ac{display:flex;align-items:center;gap:6px}
+.ib{width:36px;height:36px;min-height:0!important;padding:0!important;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.ib svg{width:17px;height:17px}.ib:disabled{opacity:.35}.ib:hover:not(:disabled){border-color:var(--ink)}
+.ib.del{color:var(--err)}.ib.del:hover{border-color:var(--err);background:#fef2f2}
+.mc-sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.mc-sw{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:0 6px 0 0;color:var(--ink);cursor:pointer}
+.mc-prev{display:flex;align-items:center;gap:6px;padding:10px 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;font-size:12px;color:var(--mute)}
+.mc-prev span{flex:none;padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--ink);font-weight:600;background:#fff}.mc-prev span:first-of-type{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mc-prev em{font-style:normal;flex:none;margin-right:4px}
+.ct-head{display:grid;grid-template-columns:30px minmax(0,1.1fr) minmax(0,1fr) auto;gap:12px;padding:10px 18px 4px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.ct-head span:last-child{width:120px}
+#t-cardapios .cat-row{grid-template-columns:30px minmax(0,1.1fr) minmax(0,1fr) auto;gap:12px;padding:10px 18px}
+#t-cardapios .cat-row:hover{background:#fcfbfa}
+.ct-ord{width:26px;height:26px;border-radius:8px;background:#f5f3f0;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mute)}
+.ct-nm{display:flex;align-items:center;gap:8px}.ct-nm input{font-weight:600}
+.ct-q{flex:none;font-size:12px;font-weight:700;color:var(--mute);background:#f5f3f0;border-radius:99px;padding:4px 9px;white-space:nowrap}
+.ct-q.zero{color:#b45309;background:#fef3c7}
+.ct-vazio{padding:18px;text-align:center;color:var(--mute);font-size:14px}
+#t-cardapios .add-cat{align-items:center;padding:12px 18px 16px;background:#fcfbfa;border-top:1px dashed var(--line)}
+.add-cat .ac-in{flex:1;display:flex;align-items:center;border:1px dashed #d6d3d1;border-radius:10px;background:#fff;padding-left:12px;color:var(--mute)}
+.add-cat .ac-in svg{width:16px;height:16px;flex:none}#t-cardapios .add-cat .sm{min-height:44px;white-space:nowrap}.add-cat .ac-in:focus-within{border-style:solid;border-color:var(--ac)}.add-cat .ac-in input{border:0;outline:0;box-shadow:none}
+@media(max-width:700px){.ct-guia{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin:0 -18px 14px;padding:0 18px}.ct-guia>div{flex:0 0 78%;scroll-snap-align:start}#t-cardapios .add-cat{flex-wrap:wrap}#t-cardapios .add-cat .ac-in{flex:1 1 100%}#t-cardapios .add-cat .sm{flex:1}#t-cardapios .cat-row>.acoes{justify-content:flex-end}.ct-resumo .auto{margin-left:0}.ct-head{display:none}#t-cardapios .cat-row{grid-template-columns:30px minmax(0,1fr)}#t-cardapios .cat-row>div:nth-child(3),#t-cardapios .cat-row>.acoes{grid-column:2}.mc-ac{width:100%;justify-content:flex-end}}
 @media(max-width:700px){.cat-row{grid-template-columns:1fr}.menu-top{grid-template-columns:1fr}}
 </style>
 <section id="t-cardapios" class="hide">
-  <div class="cab"><div><h1>Cardápios e categorias</h1><p class="mute" style="margin:0">Os cardápios viram as abas do topo (ex.: Menu principal, Bebidas). As categorias viram os botões de navegação.</p></div>
-    <button class="pri" id="cNovo">+ Novo cardápio</button></div>
+  <div class="cab"><div><h1>Cardápios e categorias</h1><p class="mute" style="margin:0">Organize como o cliente navega pelo seu cardápio.</p></div>
+    <button class="pri" id="cNovo"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo cardápio</button></div>
+  <div class="ct-guia">
+    <div><span class="ct-n">1</span><span><b>Cardápios</b>viram as abas do topo<small>Ex.: Menu principal, Bebidas, Sobremesas</small></span></div>
+    <div><span class="ct-n">2</span><span><b>Categorias</b>viram os botões de navegação<small>Ex.: Entradas, Carnes, Massas</small></span></div>
+    <div><span class="ct-n">3</span><span><b>Subgrupos</b>separam pratos dentro da categoria<small>Opcional · Ex.: Tradicionais, Especiais</small></span></div>
+  </div>
+  <div class="ct-resumo" id="cResumo"></div>
   <div id="cLista"></div>
 </section>
 
@@ -1134,15 +1181,20 @@ $('#rBannerRm').onclick=()=>tiraImg('banner_url');$('#rLogoRm').onclick=()=>tira
 /* ---------- CARDÁPIOS E CATEGORIAS ---------- */
 function cRender(){
   cards.sort(porOrdem);cats.sort(porOrdem);
-  $('#cLista').innerHTML=cards.length?cards.map((m,k)=>{const cs=cats.filter(c=>c.cardapio_id===m.id);return `<div class="menu-card">
-    <div class="menu-top"><input data-mnome="${m.id}" value="${esc(m.nome)}" aria-label="Nome do cardápio">
-      <div class="acoes"><label class="sw small"><input type="checkbox" data-mativo="${m.id}" ${m.ativo?'checked':''}> Visível</label>
-      <button class="sm" data-mmove="${m.id}" data-d="-1" ${k===0?'disabled':''} aria-label="Subir">↑</button><button class="sm" data-mmove="${m.id}" data-d="1" ${k===cards.length-1?'disabled':''} aria-label="Descer">↓</button>
-      <button class="sm del" data-mdel="${m.id}">Excluir</button></div></div>
-    ${cs.map((c,j)=>`<div class="cat-row"><div><input data-cnome="${c.id}" value="${esc(c.nome)}" aria-label="Nome da categoria"><small>${itens.filter(i=>i.categoria_id===c.id).length} pratos</small></div>
-      <div><input data-csub="${c.id}" value="${esc((c.subgrupos||[]).join(', '))}" placeholder="Subgrupos (opcional), separados por vírgula" aria-label="Subgrupos"></div>
-      <div class="acoes"><button class="sm" data-cmove="${c.id}" data-d="-1" ${j===0?'disabled':''} aria-label="Subir">↑</button><button class="sm" data-cmove="${c.id}" data-d="1" ${j===cs.length-1?'disabled':''} aria-label="Descer">↓</button><button class="sm del" data-cdel="${c.id}">Excluir</button></div></div>`).join('')}
-    <div class="add-cat"><input placeholder="Nova categoria (ex.: Entradas)" data-cnova="${m.id}"><button class="sm" data-cadd="${m.id}">Adicionar</button></div></div>`;}).join(''):'<div class="box mute">Nenhum cardápio ainda. Crie o primeiro, por exemplo "Menu principal".</div>';
+  const nP=c=>itens.filter(i=>i.categoria_id===c.id).length;
+  $('#cResumo').innerHTML=cards.length?`<span><b>${cards.length}</b> ${cards.length===1?'cardápio':'cardápios'}</span><span><b>${cats.length}</b> ${cats.length===1?'categoria':'categorias'}</span><span><b>${itens.length}</b> ${itens.length===1?'prato':'pratos'}</span><span class="auto"><i></i>Alterações salvas automaticamente</span>`:'';
+  $('#cLista').innerHTML=cards.length?cards.map((m,k)=>{const cs=cats.filter(c=>c.cardapio_id===m.id),np=cs.reduce((t,c)=>t+nP(c),0);return `<div class="menu-card${m.ativo?'':' off'}">
+    <div class="mc-top"><span class="mc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5v-2zM8 7h8M8 11h6"/></svg></span>
+      <div class="mc-nome"><input data-mnome="${m.id}" value="${esc(m.nome)}" aria-label="Nome do cardápio" title="Clique para renomear"><small>${cs.length} ${cs.length===1?'categoria':'categorias'} · ${np} ${np===1?'prato':'pratos'}<span class="mc-st ${m.ativo?'on':'off'}">${m.ativo?'VISÍVEL':'ESCONDIDO'}</span></small></div>
+      <div class="mc-ac"><label class="sw mc-sw" title="Mostrar ou esconder este cardápio dos clientes"><input type="checkbox" data-mativo="${m.id}" ${m.ativo?'checked':''}> Visível</label><span class="mc-sep"></span>
+      <button class="ib" data-mmove="${m.id}" data-d="-1" ${k===0?'disabled':''} aria-label="Subir cardápio" title="Subir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button><button class="ib" data-mmove="${m.id}" data-d="1" ${k===cards.length-1?'disabled':''} aria-label="Descer cardápio" title="Descer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="ib del" data-mdel="${m.id}" aria-label="Excluir cardápio" title="Excluir cardápio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></div>
+    ${cs.length?`<div class="mc-prev"><em>Como o cliente vê:</em>${cs.map(c=>`<span>${esc(c.nome)}</span>`).join('')}</div>
+    <div class="ct-head"><span>#</span><span>Categoria</span><span>Subgrupos (opcional)</span><span></span></div>`:''}
+    ${cs.map((c,j)=>{const q=nP(c);return `<div class="cat-row"><span class="ct-ord">${j+1}</span><div class="ct-nm"><input data-cnome="${c.id}" value="${esc(c.nome)}" aria-label="Nome da categoria"><span class="ct-q${q?'':' zero'}" title="${q?'Pratos nesta categoria':'Nenhum prato ainda — adicione na aba Pratos'}">${q} ${q===1?'prato':'pratos'}</span></div>
+      <div><input data-csub="${c.id}" value="${esc((c.subgrupos||[]).join(', '))}" placeholder="Ex.: Tradicionais, Especiais" aria-label="Subgrupos de ${esc(c.nome)}"></div>
+      <div class="acoes"><button class="ib" data-cmove="${c.id}" data-d="-1" ${j===0?'disabled':''} aria-label="Subir categoria" title="Subir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button><button class="ib" data-cmove="${c.id}" data-d="1" ${j===cs.length-1?'disabled':''} aria-label="Descer categoria" title="Descer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="ib del" data-cdel="${c.id}" aria-label="Excluir categoria" title="Excluir categoria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></div>`;}).join('')||'<div class="ct-vazio">Nenhuma categoria ainda. Crie a primeira abaixo, por exemplo "Entradas".</div>'}
+    <div class="add-cat"><label class="ac-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input placeholder="Nova categoria (ex.: Entradas)" data-cnova="${m.id}" aria-label="Nova categoria"></label><button class="sm pri" data-cadd="${m.id}">Adicionar categoria</button></div></div>`;}).join(''):'<div class="box mute">Nenhum cardápio ainda. Crie o primeiro, por exemplo "Menu principal".</div>';
 }
 async function salva(tab,id,d,lista){const{data,error}=await sb.from(tab).update(d).eq('id',id).select().single();if(error){falhou(error);return null;}Object.assign(lista.find(x=>x.id===id),data);return data;}
 async function troca(tab,lista,id,dir,mesmo){const grupo=lista.filter(mesmo).sort(porOrdem);const i=grupo.findIndex(x=>x.id===id),j=i+dir;if(j<0||j>=grupo.length)return;
