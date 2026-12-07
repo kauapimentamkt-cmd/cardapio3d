@@ -678,9 +678,9 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="../paleta.js"></script>
-<script src="../pix.js"></script>
-<script src="estudio3d.js"></script>
+<script src="../paleta.js?v=202612071259"></script>
+<script src="../pix.js?v=202612071259"></script>
+<script src="estudio3d.js?v=202612071259"></script>
 <script>
 {
 const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
@@ -737,12 +737,12 @@ function seletorPaleta(box,ini,nomeFn,aoMudar,logoFn){
     <div class="pal-custom hide">${CAMPOS.map(([c,t])=>`<div><label>${t}</label><div class="cor"><input type="color" data-cor="${c}" aria-label="${t}"><span class="small mute" data-hex="${c}"></span></div></div>`).join('')}</div>
     <div class="pal-prev"><div class="t" data-pn></div><div class="h"><b data-pn></b><span style="opacity:.85">Aberto agora</span></div><div class="c"><i></i><span><b>Prato da casa</b>R$ 42,00</span><em>Adicionar</em></div></div>`;
   const prev=box.querySelector('.pal-prev');
-  const pinta=()=>{Paleta.aplicar(pal,prev);box.querySelectorAll('[data-pal]').forEach(b=>{const x=Paleta.PALETAS[+b.dataset.pal];b.setAttribute('aria-pressed',igual(x)||igual(Paleta.tema(x,Paleta.ehEscuro(x)?'claro':'escuro')));});
+  const pinta=()=>{Paleta.aplicar(pal,prev);box.querySelectorAll('[data-pal]').forEach(b=>{const x=Paleta.PALETAS[+b.dataset.pal];b.setAttribute('aria-pressed',igual(x)||(!!Paleta.tema&&igual(Paleta.tema(x,Paleta.ehEscuro(x)?'claro':'escuro'))));});
     box.querySelectorAll('[data-cor]').forEach(i=>{i.value=pal[i.dataset.cor];box.querySelector(`[data-hex="${i.dataset.cor}"]`).textContent=pal[i.dataset.cor].toUpperCase();});
     box.querySelectorAll('[data-pn]').forEach(e=>e.textContent=nomeFn()||'Seu restaurante');
-    const esc_=Paleta.ehEscuro(pal);box.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-checked',(b.dataset.tema==='escuro')===esc_));};
+    const esc_=Paleta.ehEscuro?Paleta.ehEscuro(pal):false;box.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-checked',(b.dataset.tema==='escuro')===esc_));};
   let temaEsc=null;
-  box.onclick=e=>{const tm=e.target.closest('[data-tema]');if(tm){temaEsc=tm.dataset.tema;const nv=Paleta.tema(pal,tm.dataset.tema);CAMPOS.forEach(([c])=>pal[c]=nv[c]);pinta();aoMudar&&aoMudar(pal);marcaLogo&&marcaLogo();return;}
+  box.onclick=e=>{const tm=e.target.closest('[data-tema]');if(tm){if(!Paleta.tema){location.reload();return;}temaEsc=tm.dataset.tema;const nv=Paleta.tema(pal,tm.dataset.tema);CAMPOS.forEach(([c])=>pal[c]=nv[c]);pinta();aoMudar&&aoMudar(pal);marcaLogo&&marcaLogo();return;}
     const b=e.target.closest('[data-pal]');if(b){let x=Paleta.PALETAS[+b.dataset.pal];if(temaEsc&&(temaEsc==='escuro')!==Paleta.ehEscuro(x))x=Paleta.tema(x,temaEsc);CAMPOS.forEach(([c])=>pal[c]=x[c]);pinta();aoMudar&&aoMudar(pal);}
     if(e.target.closest('[data-pers]'))box.querySelector('.pal-custom').classList.toggle('hide');
     if(e.target.closest('[data-scan]')){const u=logoFn&&logoFn();if(u)escaneia(u);else box.querySelector('[data-scanin]').click();}
