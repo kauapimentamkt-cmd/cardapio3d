@@ -1435,7 +1435,7 @@ $('#mIaGerar').onclick=e=>ocupado(e.target,async()=>{
   if(!ia.v.front){toast('Coloque pelo menos a foto de frente',true);return;}
   const{data,error}=await sb.functions.invoke('gerar-3d',{body:{acao:'criar',restaurante:R.id,imagens:ia.v}});
   const msg=data?.erro||error&&(await error.context?.json?.().catch(()=>null))?.erro||error?.message;
-  if(error||!data?.job){toast(/limite/.test(msg)?'Limite de modelos 3D do mês atingido':/aguarde/.test(msg)?'Já tem modelos sendo criados. Espere terminar.':/chave/.test(msg)?'A IA profissional ainda não foi ativada. Fale com o suporte do Pratô.':'Não deu para começar agora: '+(msg||'tente de novo'),true);return;}
+  if(error||!data?.job){toast(/limite/.test(msg)?'Limite de modelos 3D do mês atingido':/aguarde/.test(msg)?'Já tem modelos sendo criados. Espere terminar.':/créditos/.test(msg)?'A IA profissional está sem créditos no momento. Fale com o suporte do Pratô.':/chave/.test(msg)?'A IA profissional ainda não foi ativada. Fale com o suporte do Pratô.':'Não deu para começar agora: '+(msg||'tente de novo'),true);return;}
   ia.job=data.job;ia.cm=Math.max(5,Math.min(80,+$('#mIaCm').value||27));mIa('B');$('#mIaBar').style.width='3%';$('#mIaBTx').textContent='Leva de 1 a 3 minutos. Pode deixar esta janela aberta.';iaPoll();});
 function iaPoll(){clearTimeout(ia.timer);ia.timer=setTimeout(async()=>{
   const{data,error}=await sb.functions.invoke('gerar-3d',{body:{acao:'status',job:ia.job}});
