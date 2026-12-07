@@ -146,8 +146,8 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:16px;background:var(--card);border:1px solid var(--line);min-height:0;transition:transform .15s}
 .card:hover{transform:translateY(-2px)}
-.card .img{position:relative;aspect-ratio:4/3;background:var(--dark)}
-.card .img svg,.card .img img{width:100%;height:100%;display:block;object-fit:cover}
+.card .img{position:relative;aspect-ratio:4/3;background:var(--dark);overflow:hidden;flex:none;min-height:0;contain:size}
+.card .img svg,.card .img img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .badge{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#fff;color:#1c1917}
 .badge.d3{left:auto;right:10px;background:var(--ac);color:var(--onac)}
 .card .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
@@ -158,7 +158,7 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 .empty{padding:40px 0;color:var(--mute)}
 .fora{min-height:55vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 0}.fora h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px}.fora p{margin:4px 0;color:var(--mute)}
 .sample{font-size:13px;color:var(--mute)}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.card{flex-direction:row}.card .img{width:118px;flex:none;aspect-ratio:1}.badge{font-size:11px;top:6px;left:6px}.badge.d3{right:auto;top:auto;bottom:6px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{flex-direction:row}.card .img{width:118px;height:auto;flex:none;aspect-ratio:auto;contain:none;align-self:stretch;min-height:118px}.badge{font-size:11px;top:6px;left:6px}.badge.d3{right:auto;top:auto;bottom:6px}}
 </style>
   <div class="in secs" id="secs"></div>
 
