@@ -195,7 +195,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 07/12 · 17h10</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 07/12 · 17h25</span></div>
   </aside>
   <main class="main">
 <style>
@@ -706,6 +706,8 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .ra-fotos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ra-fotos button,.ra-fotos label{width:64px;height:64px;border-radius:10px;border:2px solid var(--line);padding:0;overflow:hidden;background:#f5f3f0;display:grid;place-items:center;font-size:12px;cursor:pointer;text-align:center;line-height:1.2}
 .ra-fotos img{width:100%;height:100%;object-fit:cover}.ra-fotos [aria-pressed=true]{border-color:var(--ac)}
 .ra-crop{display:flex;justify-content:center}.ra-crop canvas{width:min(300px,100%);aspect-ratio:1;border-radius:12px;touch-action:none;cursor:move;background:#1c1917}
+.em-breve{margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:13px;line-height:1.4}.em-breve b{display:block;font-size:13.5px;color:#78350f;margin-bottom:2px}
+.est-c.breve #eIa3d,.est-c.breve #eRaCriar,.est-c.breve #eScan{opacity:.45;pointer-events:none}
 .ia-cota{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border-radius:12px;background:#faf9f7;border:1px solid var(--line);font-size:13.5px}
 .ia-cota b{font-size:15px}.ia-cota .bar{flex:1;height:6px;border-radius:99px;background:#ece9e5;overflow:hidden}.ia-cota .bar i{display:block;height:100%;background:var(--ac)}
 .ia-dicas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.ia-dicas span{font-size:12.5px;padding:5px 10px;border-radius:99px;background:#f5f3f0;color:#57534e}
@@ -739,8 +741,9 @@ h2.sec{font-size:18px;margin:26px 0 10px}
     <div class="est-c"><div class="est-h"><b>Giro 360°</b><span class="est-st" id="eGiroSt"></span></div>
       <p class="small mute">O cliente arrasta o dedo e o prato gira. Feito com um vídeo dando a volta no prato.</p>
       <div class="acoes"><button class="sm pri" id="eGiroCriar" type="button">Criar com um vídeo</button><button class="sm del" id="eGiroRm" type="button">Remover</button></div></div>
-    <div class="est-c"><div class="est-h"><b>Ver na minha mesa</b><span class="est-st" id="e3dSt"></span></div>
+    <div class="est-c breve"><div class="est-h"><b>Ver na minha mesa</b><span class="est-st" id="e3dSt"></span></div>
       <p class="small mute">O cliente vê o prato em 3D e em tamanho real na mesa dele, pela câmera do celular.</p>
+      <div class="em-breve" id="e3dBreve"><b>🚧 Indisponível por enquanto</b>Esta função está em fase final de ajustes. Em breve você vai poder criar o prato em 3D por aqui.</div>
       <div class="acoes"><button class="sm pri" id="eIa3d" type="button">✨ Criar com IA profissional</button><button class="sm" id="eRaCriar" type="button">Criar com IA pela foto</button><button class="sm" id="eScan" type="button">Escanear com app</button><button class="sm del" id="e3dRm" type="button">Remover</button></div></div>
   </div>
   <label>Ponto da carne</label>
@@ -1391,7 +1394,7 @@ function pontosValor(){if(!$('#ePonto').checked)return null;const v=[...document
 function extrasRender(){
   const g=$('#eGiroSt'),m=$('#e3dSt');
   g.textContent=ed.giro?'Ativo':'Não criado';g.classList.toggle('on',!!ed.giro);$('#eGiroRm').classList.toggle('hide',!ed.giro);$('#eGiroCriar').textContent=ed.giro?'Refazer com outro vídeo':'Criar com um vídeo';
-  m.textContent=ed.modelo_3d?'Ativo':'Não criado';m.classList.toggle('on',!!ed.modelo_3d);$('#e3dRm').classList.toggle('hide',!ed.modelo_3d);$('#eRaCriar').textContent=ed.modelo_3d?'Refazer com IA pela foto':'Criar com IA pela foto';
+  m.textContent=ed.modelo_3d?'Ativo':AR_EM_BREVE?'Indisponível':'Não criado';m.classList.toggle('on',!!ed.modelo_3d);$('#e3dRm').classList.toggle('hide',!ed.modelo_3d);$('#eRaCriar').textContent=ed.modelo_3d?'Refazer com IA pela foto':'Criar com IA pela foto';
 }
 const nossoStorage=u=>/\/storage\/v1\/object\/public\/midia\//.test(u||'');
 async function apagaPasta(pasta){const m=String(pasta||'').match(/\/storage\/v1\/object\/public\/midia\/(.+?)\/?$/);if(!m)return;const pre=decodeURIComponent(m[1]);
@@ -1434,12 +1437,13 @@ $('#m360ok').onclick=async()=>{if(!v360)return;const N=72;m360('b');
   catch(err){console.error(err);m360('c');falhou(err);}};
 
 /* ---- Escanear o prato (app do celular -> .glb) ---- */
+var AR_EM_BREVE=true; // trocar para false quando a função "Ver na minha mesa" for liberada
 const DIAMS=[[12,'Copo/taça'],[15,'Tigela'],[20,'Sobremesa'],[27,'Prato raso'],[32,'Pizza média'],[35,'Pizza grande']];
 let sc=null;
 const mScan=p=>['A','B','C'].forEach(k=>$('#mScan'+k).classList.toggle('hide',k!==p));
 function scDiam(){$('#mScanDiam').innerHTML=DIAMS.map(([c,n])=>`<label><input type="radio" name="scD" value="${c}" ${+$('#mScanCm').value===c?'checked':''}>${n} · ${c} cm</label>`).join('');}
 $('#mScanDiam').addEventListener('change',e=>{if(e.target.name==='scD')$('#mScanCm').value=e.target.value;});$('#mScanCm').oninput=scDiam;
-$('#eScan').onclick=()=>{sc=null;$('#mScanCm').value=$('#mScanCm').value||27;scDiam();mScan('A');$('#mScan').classList.remove('hide');};
+$('#eScan').onclick=()=>{if(AR_EM_BREVE)return;sc=null;$('#mScanCm').value=$('#mScanCm').value||27;scDiam();mScan('A');$('#mScan').classList.remove('hide');};
 async function scProcessa(){mScan('B');$('#mScanBTx').textContent='Arrumando o modelo…';
   const cm=Math.max(5,Math.min(80,+$('#mScanCm').value||27));
   try{const r=await Estudio3D.ajustaGLB(sc.ab,{cima:sc.cima,virar:sc.virar,giro:sc.giro,diametroCm:cm});sc.r=r;sc.cima=r.cima;
@@ -1469,7 +1473,7 @@ $('#mIaDiam').addEventListener('change',e=>{if(e.target.name==='iaD')$('#mIaCm')
 async function iaCota(){try{const{data}=await sb.rpc('franquia_3d',{p_rest:R.id});if(!data)return;const l=+data.limite,u=+data.usados,r=Math.max(0,l-u);ia.resta=r;
   $('#mIaCota').innerHTML=`<span><b>${r}</b> de ${l} modelos disponíveis este mês</span><span class="bar"><i style="width:${l?Math.min(100,u/l*100):100}%"></i></span>`;
   $('#mIaGerar').disabled=!r;if(!r)$('#mIaGerar').textContent='Limite do mês atingido';else $('#mIaGerar').textContent='Gerar prato em 3D';}catch(e){}}
-$('#eIa3d').onclick=()=>{if(ia.job){$('#mIa').classList.remove('hide');return;}ia.v={};if(ed.fotos?.[0])ia.v.front=ed.fotos[0];
+$('#eIa3d').onclick=()=>{if(AR_EM_BREVE)return;if(ia.job){$('#mIa').classList.remove('hide');return;}ia.v={};if(ed.fotos?.[0])ia.v.front=ed.fotos[0];
   $('#mIaCm').value=$('#mIaCm').value||27;iaDiam();iaVistas();mIa('A');$('#mIa').classList.remove('hide');iaCota();};
 $('#mIaVistas').addEventListener('click',e=>{const b=e.target.closest('[data-iarm]');if(b){e.preventDefault();delete ia.v[b.dataset.iarm];iaVistas();}});
 $('#mIaVistas').addEventListener('change',async e=>{const k=e.target.dataset.iain,f=e.target.files?.[0];if(!k||!f)return;e.target.value='';
@@ -1513,7 +1517,7 @@ $('#mRaR').oninput=e=>{if(!ra)return;ra.raio=+e.target.value;raDesenha();};
 function raDiam(){$('#mRaDiam').innerHTML=DIAMS.map(([c,n])=>`<label><input type="radio" name="raD" value="${c}" ${+$('#mRaCm').value===c?'checked':''}>${n} · ${c} cm</label>`).join('');}
 $('#mRaDiam').addEventListener('change',e=>{if(e.target.name==='raD'){$('#mRaCm').value=e.target.value;}});
 $('#mRaCm').oninput=raDiam;
-$('#eRaCriar').onclick=()=>{ra={src:null,img:null,cx:.5,cy:.5,raio:.47};$('#mRaCm').value=ra.cm||27;raDiam();$('#mRaA').classList.remove('hide');$('#mRaB').classList.add('hide');
+$('#eRaCriar').onclick=()=>{if(AR_EM_BREVE)return;ra={src:null,img:null,cx:.5,cy:.5,raio:.47};$('#mRaCm').value=ra.cm||27;raDiam();$('#mRaA').classList.remove('hide');$('#mRaB').classList.add('hide');
   $('#mRa').classList.remove('hide');const f=ed.foto_principal||ed.fotos?.[0];if(f)raCarrega(f);else{raFotos();const g=$('#mRaCv').getContext('2d');g.fillStyle='#1c1917';g.fillRect(0,0,600,600);g.fillStyle='#fff';g.font='600 26px Inter,sans-serif';g.textAlign='center';g.fillText('Escolha uma foto de cima',300,300);}};
 let mvCarregado=null;
 const carregaMV=()=>mvCarregado||(mvCarregado=new Promise(ok=>{if(customElements.get('model-viewer'))return ok(true);const sc=document.createElement('script');sc.type='module';sc.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';sc.onload=()=>ok(true);sc.onerror=()=>ok(false);document.head.appendChild(sc);}));
