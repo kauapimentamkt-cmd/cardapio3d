@@ -458,6 +458,12 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .pal-prev .c span{flex:1;color:var(--mute)}.pal-prev .c span b{display:block;color:var(--ink)}
 .pal-prev .c em{font-style:normal;background:var(--ac);color:var(--onac);padding:6px 10px;border-radius:8px;font-weight:700}
 .linkbtn{background:none;border:0;padding:0;min-height:0;color:var(--ac);font-weight:600;margin-top:10px}
+.pal-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:12px}.pal-acoes .linkbtn{margin:0}
+.pal-scan{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--ac);background:color-mix(in srgb,var(--ac) 8%,#fff);color:var(--ac);font-weight:700;font-size:14px}
+.pal-scan:hover{background:color-mix(in srgb,var(--ac) 14%,#fff)}
+.pal-logo{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#faf9f7}
+.pl-cab{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.pl-cab img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#111;flex:none}
+.pl-cab b{display:block;font-size:15px}.pl-cores{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.pl-cores i{width:16px;height:16px;border-radius:50%;border:1px solid rgb(0 0 0/.12);display:inline-block}
 .botaoArq{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);margin:0}
 .est{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:640px){.est{grid-template-columns:1fr}}
 .est-c{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.est-c p{margin:4px 0 10px}
@@ -704,12 +710,13 @@ async function envia(file,pasta){
 async function apagaMidia(url){const m=String(url||'').match(/\/storage\/v1\/object\/public\/midia\/(.+)$/);if(m)await sb.storage.from('midia').remove([decodeURIComponent(m[1])]);}
 
 /* ---------- seletor de paleta (paletas prontas + personalizar 4 cores + prévia) ---------- */
-function seletorPaleta(box,ini,nomeFn,aoMudar){
+function seletorPaleta(box,ini,nomeFn,aoMudar,logoFn){
   const CAMPOS=[['primaria','Topo, capa e rodapé'],['destaque','Botões e selos'],['fundo','Fundo da página'],['texto','Textos']];
   let pal={primaria:ini.primaria,destaque:ini.destaque,fundo:ini.fundo,texto:ini.texto};
   const igual=x=>CAMPOS.every(([k])=>x[k].toLowerCase()===String(pal[k]).toLowerCase());
   box.innerHTML=`<div class="pal-grid">${Paleta.PALETAS.map((x,k)=>`<button type="button" class="pal" data-pal="${k}" aria-pressed="false"><span class="sw4">${CAMPOS.map(([c])=>`<span style="background:${x[c]}"></span>`).join('')}</span>${esc(x.nome)}</button>`).join('')}</div>
-    <button type="button" class="linkbtn" data-pers>Personalizar as cores</button>
+    <div class="pal-acoes"><button type="button" class="pal-scan" data-scan><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="4"/></svg>Escanear paleta pela logo</button><button type="button" class="linkbtn" data-pers>Personalizar as cores</button><input type="file" accept="image/*" data-scanin hidden></div>
+    <div class="pal-logo hide" data-palogo></div>
     <div class="pal-custom hide">${CAMPOS.map(([c,t])=>`<div><label>${t}</label><div class="cor"><input type="color" data-cor="${c}" aria-label="${t}"><span class="small mute" data-hex="${c}"></span></div></div>`).join('')}</div>
     <div class="pal-prev"><div class="t" data-pn></div><div class="h"><b data-pn></b><span style="opacity:.85">Aberto agora</span></div><div class="c"><i></i><span><b>Prato da casa</b>R$ 42,00</span><em>Adicionar</em></div></div>`;
   const prev=box.querySelector('.pal-prev');
@@ -717,7 +724,22 @@ function seletorPaleta(box,ini,nomeFn,aoMudar){
     box.querySelectorAll('[data-cor]').forEach(i=>{i.value=pal[i.dataset.cor];box.querySelector(`[data-hex="${i.dataset.cor}"]`).textContent=pal[i.dataset.cor].toUpperCase();});
     box.querySelectorAll('[data-pn]').forEach(e=>e.textContent=nomeFn()||'Seu restaurante');};
   box.onclick=e=>{const b=e.target.closest('[data-pal]');if(b){const x=Paleta.PALETAS[+b.dataset.pal];CAMPOS.forEach(([c])=>pal[c]=x[c]);pinta();aoMudar&&aoMudar(pal);}
-    if(e.target.closest('[data-pers]'))box.querySelector('.pal-custom').classList.toggle('hide');};
+    if(e.target.closest('[data-pers]'))box.querySelector('.pal-custom').classList.toggle('hide');
+    if(e.target.closest('[data-scan]')){const u=logoFn&&logoFn();if(u)escaneia(u);else box.querySelector('[data-scanin]').click();}
+    const pl=e.target.closest('[data-plogo]');if(pl&&sug){const x=sug.paletas[+pl.dataset.plogo];CAMPOS.forEach(([c])=>pal[c]=x[c]);pinta();aoMudar&&aoMudar(pal);marcaLogo();}
+    if(e.target.closest('[data-outra]'))box.querySelector('[data-scanin]').click();};
+  let sug=null;const area=box.querySelector('[data-palogo]');
+  const marcaLogo=()=>area.querySelectorAll('[data-plogo]').forEach(b=>b.setAttribute('aria-pressed',sug&&igual(sug.paletas[+b.dataset.plogo])));
+  function escaneia(src){area.classList.remove('hide');area.innerHTML='<p class="small mute" style="margin:0">Lendo as cores da sua logo…</p>';
+    const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>{try{sug=Paleta.paletasDaImagem(im);}catch(err){console.error(err);area.innerHTML='<p class="small" style="margin:0;color:var(--err)">Não consegui ler as cores dessa imagem. Tente enviar a logo em PNG ou JPG.</p>';return;}
+      area.innerHTML=`<div class="pl-cab"><img src="${esc(src)}" alt="Sua logo"><div><b>Paletas da sua logo</b><span class="small mute">Cores encontradas:</span><span class="pl-cores">${sug.cores.map(c=>`<i style="background:${c}" title="${c.toUpperCase()}"></i>`).join('')}</span></div><button type="button" class="linkbtn" data-outra style="margin:0 0 0 auto">Usar outra imagem</button></div>
+        <div class="pal-grid">${sug.paletas.map((x,k)=>`<button type="button" class="pal" data-plogo="${k}" aria-pressed="false"><span class="sw4">${CAMPOS.map(([c])=>`<span style="background:${x[c]}"></span>`).join('')}</span>${esc(x.nome)}</button>`).join('')}</div>
+        ${sug.mono?'<p class="small mute" style="margin:8px 0 0">Sua logo é preto e branco, então usamos um tom neutro como destaque. Se quiser uma cor de destaque, escolha em "Personalizar as cores".</p>':''}`;
+      const x=sug.paletas[0];CAMPOS.forEach(([c])=>pal[c]=x[c]);pinta();aoMudar&&aoMudar(pal);marcaLogo();};
+    im.onerror=()=>{area.innerHTML='<p class="small" style="margin:0;color:var(--err)">Não consegui abrir essa imagem. Tente enviar a logo de novo.</p>';};
+    im.src=src;}
+  box.querySelector('[data-scanin]').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)escaneia(URL.createObjectURL(f));};
   box.oninput=e=>{const c=e.target.dataset.cor;if(!c)return;pal[c]=e.target.value;pinta();aoMudar&&aoMudar(pal);};
   pinta();
   return{valor:()=>({...pal}),nome:pinta};
@@ -920,7 +942,7 @@ function entColeta(){const n=v=>Math.max(0,parseFloat(v)||0);
   let tmin=Math.round(n($('#eTempoMin').value))||30,tmax=Math.round(n($('#eTempoMax').value))||tmin+20;if(tmax<tmin)tmax=tmin;
   return{retirada:$('#eRetirada').checked,taxa_tipo:document.querySelector('input[name=eTaxaTipo]:checked').value,taxa_fixa:n($('#eTaxaFixa').value),bairros,
     minimo:n($('#eMinimo').value),gratis_acima:n($('#eGratis').value),tempo_min:tmin,tempo_max:tmax,pagamentos:[...document.querySelectorAll('input[name=ePag]:checked')].map(x=>x.value),pix:pxColeta().pix||null};}
-function rRender(){entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim());for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
+function rRender(){entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim(),null,()=>R.logo_url||null);for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
 ['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',()=>{rPrev();palRest?.nome();}));
 $('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
 $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{

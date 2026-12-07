@@ -37,5 +37,57 @@ function aplicar(p,el){
   if(el===document.documentElement)el.style.colorScheme=escuro?'dark':'light';
   return v;
 }
-window.Paleta={PALETAS,aplicar,ok,contraste};
+
+/* ---------- escanear paleta pela logo ---------- */
+const hsl=h=>{let[r,g,b]=rgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;
+  if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H/=6;}return[H,S,l];};
+const deHsl=(H,S,L)=>{if(!S)return hex([L*255,L*255,L*255]);const q=L<.5?L*(1+S):L+S-L*S,p=2*L-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};return hex([f(H+1/3)*255,f(H)*255,f(H-1/3)*255]);};
+const razao=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+/* ajusta a luminosidade até ter contraste suficiente com o fundo */
+function legivel(cor,fundo,min){let[H,S,L]=hsl(cor);const escuro=lum(fundo)<.2;for(let i=0;i<40&&razao(deHsl(H,S,L),fundo)<min;i++)L=Math.max(0,Math.min(1,L+(escuro?.025:-.025)));return deHsl(H,S,L);}
+function coresDaImagem(img){
+  const N=96,c=document.createElement('canvas'),w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=N/Math.max(w,h);
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,c.width,c.height);
+  const d=g.getImageData(0,0,c.width,c.height).data,W=c.width,H_=c.height;
+  const borda=[];let transp=0,tot=0;
+  for(let y=0;y<H_;y++)for(let x=0;x<W;x++){if(x&&y&&x<W-1&&y<H_-1)continue;const i=(y*W+x)*4;tot++;if(d[i+3]<128)transp++;else borda.push([d[i],d[i+1],d[i+2]]);}
+  let fundo=null;if(transp<tot*.5&&borda.length){const m=j=>borda.map(p=>p[j]).sort((a,b)=>a-b)[borda.length>>1];fundo=[m(0),m(1),m(2)];}
+  const px=[];for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const p=[d[i],d[i+1],d[i+2]];if(fundo&&Math.hypot(p[0]-fundo[0],p[1]-fundo[1],p[2]-fundo[2])<40)continue;px.push(p);}
+  const base=px.length>=20?px:borda.length?borda:[[0,0,0]];
+  // k-means simples (5 grupos)
+  const K=Math.min(5,base.length);let cent=[];for(let j=0;j<K;j++)cent.push(base[Math.floor((j+.5)*base.length/K)].slice());
+  let lab=new Array(base.length).fill(0);
+  for(let it=0;it<10;it++){const soma=cent.map(()=>[0,0,0,0]);
+    base.forEach((p,i)=>{let b=0,bd=Infinity;cent.forEach((q,j)=>{const dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(dd<bd){bd=dd;b=j;}});lab[i]=b;soma[b][0]+=p[0];soma[b][1]+=p[1];soma[b][2]+=p[2];soma[b][3]++;});
+    cent=cent.map((q,j)=>soma[j][3]?[soma[j][0]/soma[j][3],soma[j][1]/soma[j][3],soma[j][2]/soma[j][3]]:q);}
+  const cont=cent.map(()=>0);lab.forEach(j=>cont[j]++);
+  const grupos=cent.map((q,j)=>({cor:hex(q),peso:cont[j]/base.length})).filter(x=>x.peso>.02).sort((a,b)=>b.peso-a.peso);
+  // junta cores quase iguais
+  const unicas=[];for(const x of grupos){if(!unicas.some(u=>Math.hypot(...rgb(u.cor).map((v,i)=>v-rgb(x.cor)[i]))<38))unicas.push(x);else unicas.find(u=>Math.hypot(...rgb(u.cor).map((v,i)=>v-rgb(x.cor)[i]))<38).peso+=x.peso;}
+  return{fundo:fundo?hex(fundo):null,cores:unicas};
+}
+function paletasDaImagem(img){
+  const{fundo,cores}=coresDaImagem(img);const todas=(fundo?[{cor:fundo,peso:1}]:[]).concat(cores);
+  // destaque: a cor mais viva e presente; se a logo for preto e branco, usa um tom neutro elegante
+  const vivas=cores.map(x=>{const[,S,L]=hsl(x.cor);return{...x,S,L,nota:S*(1-Math.abs(L-.5)*1.4)*Math.sqrt(x.peso)};}).filter(x=>x.S>.22&&x.L>.12&&x.L<.9).sort((a,b)=>b.nota-a.nota);
+  const mono=!vivas.length;
+  let destaque=mono?null:vivas[0].cor;
+  // primária: a cor mais escura da logo (ou do fundo dela); se não houver, escurece o destaque
+  const escuras=todas.filter(x=>lum(x.cor)<.12).sort((a,b)=>b.peso-a.peso);
+  let primaria=escuras[0]?.cor||(destaque?(()=>{const[H,S]=hsl(destaque);return deHsl(H,Math.min(S,.55),.13);})():'#141414');
+  if(mono){const claras=todas.filter(x=>lum(x.cor)>.5).sort((a,b)=>b.peso-a.peso);destaque=claras[0]?.cor||'#c9a227';}
+  const[Hp,Sp]=hsl(primaria);
+  const out=[];
+  // 1) clara
+  {const fundoC=destaque&&!mono?(()=>{const[H]=hsl(destaque);return deHsl(H,.35,.975);})():'#ffffff';const texto=deHsl(Hp,Math.min(Sp,.3),.1);
+   out.push({nome:'Da logo · clara',primaria,destaque:legivel(mono&&lum(destaque)>.5?primaria:destaque,fundoC,3),fundo:fundoC,texto});}
+  // 2) escura
+  {const fundoE=deHsl(Hp,Math.min(Sp,.35),.07),texto=deHsl(Hp,Math.min(Sp,.15),.94);
+   out.push({nome:'Da logo · escura',primaria:deHsl(Hp,Math.min(Sp,.4),.045),destaque:legivel(destaque,fundoE,3),fundo:fundoE,texto});}
+  // 3) com o fundo da própria logo, quando ele é colorido
+  if(fundo){const[,Sf,Lf]=hsl(fundo);if(Sf>.25&&Lf>.15&&Lf<.85){const texto=contraste(fundo)==='#ffffff'?'#ffffff':'#141414';
+    out.push({nome:'Cor da logo',primaria:deHsl(hsl(fundo)[0],Sf,Math.max(.1,Lf*.45)),destaque:legivel(destaque&&destaque!==fundo?destaque:primaria,fundo,2.5),fundo,texto});}}
+  return{paletas:out,cores:todas.slice(0,6).map(x=>x.cor),mono};
+}
+window.Paleta={PALETAS,aplicar,ok,contraste,paletasDaImagem};
 })();
