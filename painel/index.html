@@ -230,70 +230,172 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .chip.pix-ok{background:#dcfce7;color:#166534}.chip.pix-esp{background:#fef3c7;color:#92400e}
 .cor{display:flex;gap:10px;align-items:center}.cor input[type=color]{width:56px;padding:4px;flex:none}
 </style>
+<style>
+/* ===== Perfil do restaurante — layout organizado ===== */
+#t-restaurante .cab{align-items:center}
+.btn-sec{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn-sec:hover{border-color:var(--ink)}
+.pf-nav{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*clamp(18px,3vw,36px)) 18px;padding:10px clamp(18px,3vw,36px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.pf-nav::-webkit-scrollbar{display:none}
+.pf-nav button{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid transparent;background:none;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
+.pf-nav button:hover{color:var(--ink);background:#fff;border-color:var(--line)}
+.pf-nav button[aria-current=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media(max-width:860px){.pf-nav{top:56px}}
+#t-restaurante .box{background:#fff;padding:22px 24px;border-radius:18px;margin-bottom:18px;scroll-margin-top:80px}
+.sh{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sh h2{font-size:18px;margin:2px 0 3px}.sh p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.45;max-width:640px}
+.sh-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 10%,#fff);color:var(--ac)}
+.sh-ic svg{width:21px;height:21px}
+.sub-h{font-size:11.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--mute);margin:24px 0 2px;display:flex;align-items:center;gap:10px}
+.sub-h::after{content:"";flex:1;height:1px;background:var(--line)}
+#t-restaurante label{color:#57534e;font-size:13.5px}
+.dica{margin:6px 0 0;font-size:12.5px;color:var(--mute);line-height:1.4}
+.cont{float:right;font-weight:500;color:var(--mute);font-size:12px}
+.g2x{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:640px){.g2x{grid-template-columns:1fr!important}}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.pre,.suf,.faixa-in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.pre:focus-within,.suf:focus-within,.faixa-in:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 16%,transparent)}
+.pre input,.suf input,.faixa-in input{border:0;border-radius:0;box-shadow:none!important;outline:0;min-width:0}
+.pre>span,.suf>span,.faixa-in>span{flex:none;padding:0 12px;color:var(--mute);font-weight:600;font-size:14px}
+.pre>span{border-right:1px solid var(--line);align-self:stretch;display:flex;align-items:center;background:#faf9f7}
+.suf>span{border-left:1px solid var(--line);align-self:stretch;display:flex;align-items:center;background:#faf9f7}
+.faixa-in input{text-align:center}.faixa-in>span:last-child{border-left:1px solid var(--line);align-self:stretch;display:flex;align-items:center;background:#faf9f7}
+/* link */
+.link-box{display:flex!important;gap:22px;align-items:center;flex-wrap:nowrap!important;justify-content:flex-start!important}
+.link-box .qr{order:-1}.lk-tx{flex:1;min-width:0}.lk-tx h2{margin:0 0 2px}
+.lk-campo{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#faf9f7;overflow:hidden}
+.lk-campo .lk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+@media(max-width:560px){.link-box{flex-direction:column;align-items:stretch!important}.link-box .qr{align-self:center}}
+/* prévia do topo */
+.pf-hero{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;max-width:720px}
+.pf-hero .prev-banner{aspect-ratio:16/5;border-radius:0;padding:0;background-color:#1c1917}
+.pf-hero .prev-banner::before{background:linear-gradient(180deg,transparent 55%,rgb(0 0 0/.25))}
+.pf-hero-b{display:flex;align-items:flex-end;gap:14px;padding:0 18px 16px;margin-top:-34px;position:relative}
+.pf-hero .logo-prev{width:84px;height:84px;border-radius:20px;border:4px solid #fff;background:#1c1917;box-shadow:0 6px 18px rgb(0 0 0/.18);flex:none}
+.pf-hero .logo-prev img{object-fit:cover}
+.mono{font-weight:800;font-size:24px;color:#fff;letter-spacing:.02em}
+.pf-hero-t{min-width:0;padding:40px 0 4px}.pf-hero-t b{display:block;font-size:20px;line-height:1.15;color:var(--ink)}.pf-hero-t span{display:block;color:var(--mute);font-size:13.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-prevtag{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.pf-upls{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:16px}
+.pf-upl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#faf9f7}
+.pf-upl>div:not(.upl):not(.logo-mini){flex:1;min-width:150px}.pf-upl b{display:block;font-size:14.5px}.pf-upl small{color:var(--mute);font-size:12.5px}
+.pf-upl .lbl{min-height:36px!important;font-size:13.5px!important}.pf-upl #rBannerSt:empty{display:none}
+.logo-mini{width:44px;height:44px;border-radius:12px;overflow:hidden;background:#1c1917;display:grid;place-items:center;flex:none}.logo-mini img{width:100%;height:100%;object-fit:cover}.logo-mini .mono{font-size:15px}
+/* paletas: mostra uma fileira e abre o resto */
+#rPaleta .pal-grid.fechado>.pal:nth-child(n+8){display:none}
+.pal-mais{margin-top:8px;background:none;border:0;padding:4px 0;min-height:0;color:var(--ac);font-weight:700;font-size:13.5px}
+#rPaleta .pal-prev{max-width:720px}
+/* modalidade em linha */
+#pfAtend .mods{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+#pfAtend .mod{padding:14px}
+/* pix */
+#t-restaurante .pix-box{border-top:1px solid var(--line);margin-top:0;padding-top:22px}
+/* barra de salvar */
+.pf-barra{position:sticky;bottom:12px;z-index:15;display:flex!important;align-items:center;justify-content:space-between!important;gap:12px;margin-top:8px;padding:10px 10px 10px 18px!important;border:1px solid var(--line);border-radius:16px;background:#fff!important;box-shadow:0 10px 30px rgb(0 0 0/.08)}
+.pf-st{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute)}
+.pf-st i{width:8px;height:8px;border-radius:50%;background:#16a34a}
+.pf-barra.sujo{border-color:#f59e0b;box-shadow:0 10px 30px rgb(0 0 0/.12)}.pf-barra.sujo .pf-st{color:#92400e}.pf-barra.sujo .pf-st i{background:#f59e0b;box-shadow:0 0 0 3px rgb(245 158 11/.25)}
+.pf-ac{display:flex;gap:8px;align-items:center}
+@media(max-width:520px){#t-restaurante .box{padding:18px 16px}.pf-barra{padding-left:14px!important}.pf-st{font-size:13px}.pf-hero .logo-prev{width:70px;height:70px}.pf-hero-t b{font-size:17px}}
+</style>
 <section id="t-restaurante">
-  <div class="cab"><div><h1>Perfil do restaurante</h1><p class="mute" style="margin:0">Nome, banner, logo e informações que aparecem no topo e no rodapé do cardápio.</p></div>
-    <label class="sw hide"><input type="checkbox" id="rAberto"> <span id="rAbertoTx">Aberto agora</span></label></div>
+  <div class="cab"><div><h1>Perfil do restaurante</h1><p class="mute" style="margin:0">Como o seu restaurante aparece para o cliente: visual, informações e formas de atendimento.</p></div>
+    <label class="sw hide"><input type="checkbox" id="rAberto"> <span id="rAbertoTx">Aberto agora</span></label>
+    <a class="btn-sec" id="rVerCard" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Ver meu cardápio</a></div>
+  <nav class="pf-nav" id="pfNav" aria-label="Seções do perfil">
+    <button type="button" data-ir="pfVisual" aria-current="true">Identidade visual</button><button type="button" data-ir="pfInfo">Informações</button><button type="button" data-ir="pfAtend">Atendimento</button><button type="button" data-ir="boxDel">Delivery</button><button type="button" data-ir="boxPix">Pix</button>
+  </nav>
+
   <div class="box link-box">
-    <div><h2>Link do seu cardápio</h2><p class="mute small" style="margin:0 0 8px">Coloque no Instagram, no WhatsApp e imprima o QR code nas mesas.</p>
-      <div class="acoes"><a id="lkUrl" target="_blank" rel="noopener" class="lk"></a><button class="sm" id="lkCopiar" type="button">Copiar link</button></div></div>
     <div id="lkQr" class="qr" aria-label="QR code do cardápio"></div>
+    <div class="lk-tx"><h2>Link do seu cardápio</h2><p class="mute small" style="margin:0 0 10px">Coloque no Instagram, no WhatsApp e imprima o QR code nas mesas.</p>
+      <div class="lk-campo"><a id="lkUrl" target="_blank" rel="noopener" class="lk"></a></div>
+      <div class="acoes" style="margin-top:10px"><button class="sm pri" id="lkCopiar" type="button">Copiar link</button><button class="sm" id="lkBaixar" type="button">Baixar QR code</button></div></div>
   </div>
-  <div class="box">
-    <h2>Capa do cardápio</h2><p class="mute small" style="margin:0 0 10px">A foto de apresentação que aparece no topo. Use uma foto horizontal, bem iluminada.</p>
-    <div class="prev-banner" id="pBanner"><div><b id="pNome"></b><span id="pDesc" class="small"></span></div></div>
-    <div class="upl"><label class="lbl" for="rBanner">Trocar foto de capa</label><input type="file" id="rBanner" accept="image/*"><button class="sm del" id="rBannerRm" type="button">Remover capa</button><span class="small mute" id="rBannerSt"></span></div>
-    <div class="g2" style="margin-top:6px">
-      <div><label>Logo</label><div class="upl" style="margin:0"><div class="logo-prev" id="pLogo">Sem logo</div><label class="lbl" for="rLogo">Enviar logo</label><input type="file" id="rLogo" accept="image/*"><button class="sm del" id="rLogoRm" type="button">Remover</button></div></div>
+
+  <div class="box pf-sec" id="pfVisual">
+    <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/></svg></span><div><h2>Identidade visual</h2><p>Capa, logo e cores. É a primeira coisa que o cliente vê.</p></div></div>
+    <div class="pf-hero">
+      <div class="prev-banner" id="pBanner"></div>
+      <div class="pf-hero-b"><div class="logo-prev" id="pLogo">Sem logo</div><div class="pf-hero-t"><b id="pNome"></b><span id="pDesc"></span></div></div>
     </div>
-    <label>Cores do cardápio</label><div id="rPaleta"></div>
+    <p class="pf-prevtag">Prévia do topo do cardápio</p>
+    <div class="pf-upls">
+      <div class="pf-upl"><div><b>Foto de capa</b><small>Horizontal, bem iluminada · ideal 1600 × 600</small></div>
+        <div class="upl" style="margin:0"><label class="lbl" for="rBanner">Trocar capa</label><input type="file" id="rBanner" accept="image/*"><button class="sm del" id="rBannerRm" type="button">Remover</button></div><span class="small mute" id="rBannerSt"></span></div>
+      <div class="pf-upl"><div class="logo-mini" id="pLogo2"></div><div><b>Logo</b><small>Quadrada, PNG com fundo transparente fica melhor</small></div>
+        <div class="upl" style="margin:0"><label class="lbl" for="rLogo">Enviar logo</label><input type="file" id="rLogo" accept="image/*"><button class="sm del" id="rLogoRm" type="button">Remover</button></div></div>
+    </div>
+    <div class="sub-h">Cores do cardápio</div>
+    <div id="rPaleta"></div>
   </div>
-  <div class="box">
-    <h2>Informações</h2>
-    <div class="g2">
+
+  <div class="box pf-sec" id="pfInfo">
+    <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span><div><h2>Informações do restaurante</h2><p>Aparecem no topo e no rodapé do cardápio.</p></div></div>
+    <div class="g2 g2x">
       <div class="full"><label for="rNome">Nome do restaurante</label><input id="rNome" maxlength="80"></div>
-      <div class="full"><label>Como o restaurante atende</label><div class="mods" role="radiogroup" aria-label="Como o restaurante atende">
-      <label class="mod"><input type="radio" name="rMod" value="salao"><span><b>Só salão</b><small>Clientes pedem pela mesa, com o QR code</small></span></label>
-      <label class="mod"><input type="radio" name="rMod" value="delivery"><span><b>Só delivery</b><small>Pedidos de entrega pelo WhatsApp</small></span></label>
-      <label class="mod"><input type="radio" name="rMod" value="ambos"><span><b>Salão e delivery</b><small>Mesa e entrega no mesmo cardápio</small></span></label>
-    </div></div>
-      <div class="full"><label for="rDesc">Frase de apresentação</label><textarea id="rDesc" rows="2" maxlength="240"></textarea></div>
-      <div><label for="rHorario">Horário</label><input id="rHorario" placeholder="Ter a dom · 11h às 23h"></div>
-      <div><label for="rEnd">Endereço</label><input id="rEnd"></div>
-      <div><label for="rWpp">WhatsApp para pedidos (com DDD)</label><input id="rWpp" inputmode="tel" placeholder="24 99999-9999"></div>
+      <div class="full"><label for="rDesc">Frase de apresentação <span class="cont" id="rDescN"></span></label><textarea id="rDesc" rows="2" maxlength="240" placeholder="Ex.: Hambúrguer artesanal na brasa desde 2015."></textarea></div>
+    </div>
+    <div class="sub-h">Contato e localização</div>
+    <div class="g2 g2x">
+      <div><label for="rWpp">WhatsApp para pedidos</label><input id="rWpp" inputmode="tel" placeholder="24 99999-9999"><p class="dica">Com DDD. É para onde vão os pedidos e o botão de contato.</p></div>
       <div><label for="rInsta">Instagram</label><input id="rInsta" placeholder="@seurestaurante"></div>
-      <div><label for="rPag">Formas de pagamento</label><input id="rPag"></div>
-      <div><label for="rTaxa">Taxa de serviço (%)</label><input id="rTaxa" type="number" min="0" max="30" step="0.5"></div>
-      <div class="full"><label for="rAviso">Aviso no rodapé</label><textarea id="rAviso" rows="2"></textarea></div>
-      <div><label for="rRazao">Razão social (aparece na conta)</label><input id="rRazao" maxlength="120" placeholder="Opcional"></div>
-      <div><label for="rCnpj">CNPJ (aparece na conta)</label><input id="rCnpj" inputmode="numeric" maxlength="18" placeholder="Opcional"></div>
+      <div><label for="rEnd">Endereço</label><input id="rEnd" placeholder="Rua, número · bairro"><p class="dica">Vira um link de "Como chegar" no cardápio.</p></div>
+      <div><label for="rHorario">Horário de funcionamento</label><input id="rHorario" placeholder="Ter a dom · 11h às 23h"></div>
+    </div>
+    <div class="sub-h">Rodapé</div>
+    <div class="g2 g2x">
+      <div><label for="rPag">Formas de pagamento</label><input id="rPag" placeholder="Pix, cartões e dinheiro"></div>
+      <div><label for="rAviso">Aviso no rodapé</label><input id="rAviso" maxlength="200" placeholder="Ex.: Imagens meramente ilustrativas."></div>
     </div>
   </div>
-  <div class="box" id="boxDel">
-    <h2>Delivery</h2><p class="mute small" style="margin:0 0 4px">Como o seu restaurante entrega. Tudo isso aparece para o cliente na hora de finalizar o pedido.</p>
-    <div class="g2">
-      <div><label for="eTempoMin">Tempo de entrega (minutos)</label><div style="display:flex;gap:8px;align-items:center"><input id="eTempoMin" type="number" min="5" max="240" step="5"><span class="mute">a</span><input id="eTempoMax" type="number" min="5" max="300" step="5"></div></div>
-      <div><label for="eMinimo">Pedido mínimo (R$)</label><input id="eMinimo" type="number" min="0" step="1" placeholder="0 = sem mínimo"></div>
-      <div><label for="eGratis">Entrega grátis acima de (R$)</label><input id="eGratis" type="number" min="0" step="1" placeholder="0 = nunca"></div>
-      <div><label>Retirada no local</label><label class="sw" style="margin-top:8px"><input type="checkbox" id="eRetirada"> Cliente pode retirar no balcão</label></div>
-      <div class="full"><label>Taxa de entrega</label>
-        <div class="seg2"><label><input type="radio" name="eTaxaTipo" value="fixa"> Mesma taxa para todos</label><label><input type="radio" name="eTaxaTipo" value="bairro"> Taxa por bairro</label></div></div>
-      <div class="full" id="eFixaBox"><label for="eTaxaFixa">Taxa de entrega (R$)</label><input id="eTaxaFixa" type="number" min="0" step="0.5" placeholder="0 = grátis" style="max-width:220px"></div>
-      <div class="full" id="eBairrosBox"><label>Bairros atendidos e taxa de cada um</label><p class="small mute" style="margin:0 0 8px">O cliente só consegue pedir para os bairros desta lista.</p>
-        <div id="eBairros"></div><button type="button" class="sm" id="eAddBairro" style="margin-top:8px">+ Adicionar bairro</button></div>
-      <div class="full"><label>Formas de pagamento aceitas na entrega</label><div class="chips" id="ePags"></div></div>
+
+  <div class="box pf-sec" id="pfAtend">
+    <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18M5 11V8a7 7 0 0 1 14 0v3M4 11l1 9h14l1-9M12 4V2"/></svg></span><div><h2>Atendimento</h2><p>Como o cliente faz o pedido e o que sai na conta da mesa.</p></div></div>
+    <div class="mods" role="radiogroup" aria-label="Como o restaurante atende">
+      <label class="mod"><input type="radio" name="rMod" value="salao"><span><b>Só salão</b><small>Pedidos pela mesa, com o QR code</small></span></label>
+      <label class="mod"><input type="radio" name="rMod" value="delivery"><span><b>Só delivery</b><small>Entrega e retirada</small></span></label>
+      <label class="mod"><input type="radio" name="rMod" value="ambos"><span><b>Salão e delivery</b><small>Os dois no mesmo cardápio</small></span></label>
     </div>
-    <div class="pix-box">
-      <h3>Pix do delivery</h3><p class="mute small" style="margin:0 0 10px">Com a chave cadastrada, quem escolher Pix recebe o <b>QR code</b> e o <b>Pix copia e cola</b> já com o valor do pedido, e você confirma o pagamento no painel. Sem chave, o Pix é cobrado na entrega, na maquininha.</p>
-      <div class="g2">
-        <div><label for="pxTipo">Tipo de chave</label><select id="pxTipo"><option value="">Sem chave (Pix na maquininha)</option><option value="cnpj">CNPJ</option><option value="cpf">CPF</option><option value="telefone">Celular</option><option value="email">E-mail</option><option value="aleatoria">Chave aleatória</option></select></div>
-        <div class="px-c"><label for="pxChave">Chave Pix</label><input id="pxChave" autocomplete="off" spellcheck="false"></div>
-        <div class="px-c"><label for="pxNome">Nome de quem recebe</label><input id="pxNome" maxlength="60" placeholder="Como aparece no banco"></div>
-        <div class="px-c"><label for="pxCidade">Cidade</label><input id="pxCidade" maxlength="40" placeholder="Ex.: Angra dos Reis"></div>
-      </div>
-      <div class="px-c px-teste"><button type="button" class="sm" id="pxTestar">Gerar QR de teste (R$ 1,00)</button><span class="small mute">Escaneie com o app do seu banco e confira se aparece o nome certo. Não precisa pagar.</span><div id="pxQr"></div></div>
+    <div class="sub-h">Conta da mesa</div>
+    <div class="g3">
+      <div><label for="rTaxa">Taxa de serviço</label><div class="suf"><input id="rTaxa" type="number" min="0" max="30" step="0.5"><span>%</span></div><p class="dica">Opcional para o cliente. 0 para não cobrar.</p></div>
+      <div><label for="rRazao">Razão social</label><input id="rRazao" maxlength="120" placeholder="Opcional"></div>
+      <div><label for="rCnpj">CNPJ</label><input id="rCnpj" inputmode="numeric" maxlength="18" placeholder="Opcional"></div>
     </div>
+    <p class="dica" style="margin-top:8px">Razão social e CNPJ aparecem no cabeçalho da conta impressa.</p>
   </div>
-  <div class="barra"><button class="pri" id="rSalvar">Salvar alterações</button></div>
+
+  <div class="box pf-sec" id="boxDel">
+    <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h3l3 6.5M9 17.5h6l-3-8H8M12 9.5 15 6"/></svg></span><div><h2>Delivery</h2><p>Tudo isso aparece para o cliente na hora de finalizar o pedido.</p></div></div>
+    <div class="sub-h" style="margin-top:4px">Prazo e valores</div>
+    <div class="g3">
+      <div><label for="eTempoMin">Tempo de entrega</label><div class="faixa-in"><input id="eTempoMin" type="number" min="5" max="240" step="5" aria-label="Mínimo"><span>a</span><input id="eTempoMax" type="number" min="5" max="300" step="5" aria-label="Máximo"><span>min</span></div></div>
+      <div><label for="eMinimo">Pedido mínimo</label><div class="pre"><span>R$</span><input id="eMinimo" type="number" min="0" step="1" placeholder="0 = sem mínimo"></div></div>
+      <div><label for="eGratis">Entrega grátis acima de</label><div class="pre"><span>R$</span><input id="eGratis" type="number" min="0" step="1" placeholder="0 = nunca"></div></div>
+    </div>
+    <div class="sub-h">Taxa de entrega</div>
+    <div class="seg2"><label><input type="radio" name="eTaxaTipo" value="fixa"> Mesma taxa para todos</label><label><input type="radio" name="eTaxaTipo" value="bairro"> Taxa por bairro</label></div>
+    <div id="eFixaBox"><label for="eTaxaFixa">Valor da taxa</label><div class="pre" style="max-width:240px"><span>R$</span><input id="eTaxaFixa" type="number" min="0" step="0.5" placeholder="0 = grátis"></div></div>
+    <div id="eBairrosBox"><label>Bairros atendidos e taxa de cada um</label><p class="dica" style="margin:0 0 8px">O cliente só consegue pedir para os bairros desta lista.</p>
+      <div id="eBairros"></div><button type="button" class="sm" id="eAddBairro" style="margin-top:8px">+ Adicionar bairro</button></div>
+    <div class="sub-h">Retirada e pagamento</div>
+    <label class="sw" style="margin:4px 0 14px"><input type="checkbox" id="eRetirada"> Cliente pode retirar no balcão</label>
+    <label style="margin-top:0">Formas de pagamento aceitas na entrega</label><div class="chips" id="ePags"></div>
+  </div>
+
+  <div class="box pf-sec pix-box" id="boxPix">
+    <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 4.5 4.5-4.5 4.5-4.5-4.5zM12 13l4.5 4.5L12 22l-4.5-4.5zM2 12l4.5-4.5L11 12l-4.5 4.5zM13 12l4.5-4.5L22 12l-4.5 4.5z"/></svg></span><div><h2>Pix do delivery</h2><p>Com a chave cadastrada, o cliente recebe o QR code e o copia e cola com o valor exato, e você confirma no painel. Sem chave, o Pix é cobrado na maquininha.</p></div></div>
+    <div class="g2 g2x">
+      <div><label for="pxTipo">Tipo de chave</label><select id="pxTipo"><option value="">Sem chave (Pix na maquininha)</option><option value="cnpj">CNPJ</option><option value="cpf">CPF</option><option value="telefone">Celular</option><option value="email">E-mail</option><option value="aleatoria">Chave aleatória</option></select></div>
+      <div class="px-c"><label for="pxChave">Chave Pix</label><input id="pxChave" autocomplete="off" spellcheck="false"></div>
+      <div class="px-c"><label for="pxNome">Nome de quem recebe</label><input id="pxNome" maxlength="60" placeholder="Como aparece no banco"></div>
+      <div class="px-c"><label for="pxCidade">Cidade</label><input id="pxCidade" maxlength="40" placeholder="Ex.: Angra dos Reis"></div>
+    </div>
+    <div class="px-c px-teste"><button type="button" class="sm" id="pxTestar">Gerar QR de teste (R$ 1,00)</button><span class="small mute">Escaneie com o app do banco e confira se aparece o nome certo. Não precisa pagar.</span><div id="pxQr"></div></div>
+  </div>
+
+  <div class="barra pf-barra" id="pfBarra"><span class="pf-st" id="pfSt"><i></i><span>Tudo salvo</span></span><span class="pf-ac"><button class="sm hide" id="rDescartar" type="button">Descartar</button><button class="pri" id="rSalvar">Salvar alterações</button></span></div>
 </section>
 
 <!-- ---------- ABA CARDÁPIOS ---------- -->
@@ -755,6 +857,7 @@ function seletorPaleta(box,ini,nomeFn,aoMudar,logoFn){
     <div class="pal-logo hide" data-palogo></div>
     <div class="pal-custom hide">${CAMPOS.map(([c,t])=>`<div><label>${t}</label><div class="cor"><input type="color" data-cor="${c}" aria-label="${t}"><span class="small mute" data-hex="${c}"></span></div></div>`).join('')}</div>
     <div class="pal-prev"><div class="t" data-pn></div><div class="h"><b data-pn></b><span style="opacity:.85">Aberto agora</span></div><div class="c"><i></i><span><b>Prato da casa</b>R$ 42,00</span><em>Adicionar</em></div></div>`;
+  {const g=box.querySelector('.pal-grid');if(g&&box.id==='rPaleta'&&Paleta.PALETAS.length>7){g.classList.add('fechado');g.insertAdjacentHTML('afterend',`<button type="button" class="pal-mais" data-mais>Ver todas as ${Paleta.PALETAS.length} paletas</button>`);}}
   const prev=box.querySelector('.pal-prev');
   const pinta=()=>{Paleta.aplicar(pal,prev);box.querySelectorAll('[data-pal]').forEach(b=>{const x=Paleta.PALETAS[+b.dataset.pal];b.setAttribute('aria-pressed',igual(x)||(!!Paleta.tema&&igual(Paleta.tema(x,Paleta.ehEscuro(x)?'claro':'escuro'))));});
     box.querySelectorAll('[data-cor]').forEach(i=>{i.value=pal[i.dataset.cor];box.querySelector(`[data-hex="${i.dataset.cor}"]`).textContent=pal[i.dataset.cor].toUpperCase();});
@@ -763,6 +866,7 @@ function seletorPaleta(box,ini,nomeFn,aoMudar,logoFn){
   let temaEsc=null;
   box.onclick=e=>{const tm=e.target.closest('[data-tema]');if(tm){if(!Paleta.tema){location.reload();return;}temaEsc=tm.dataset.tema;const nv=Paleta.tema(pal,tm.dataset.tema);CAMPOS.forEach(([c])=>pal[c]=nv[c]);pinta();aoMudar&&aoMudar(pal);marcaLogo&&marcaLogo();return;}
     const b=e.target.closest('[data-pal]');if(b){let x=Paleta.PALETAS[+b.dataset.pal];if(temaEsc&&(temaEsc==='escuro')!==Paleta.ehEscuro(x))x=Paleta.tema(x,temaEsc);CAMPOS.forEach(([c])=>pal[c]=x[c]);pinta();aoMudar&&aoMudar(pal);}
+    const mm=e.target.closest('[data-mais]');if(mm){const g=box.querySelector('.pal-grid');const f=g.classList.toggle('fechado');mm.textContent=f?`Ver todas as ${Paleta.PALETAS.length} paletas`:'Mostrar menos';return;}
     if(e.target.closest('[data-pers]'))box.querySelector('.pal-custom').classList.toggle('hide');
     if(e.target.closest('[data-scan]')){const u=logoFn&&logoFn();if(u)escaneia(u);else box.querySelector('[data-scanin]').click();}
     const pl=e.target.closest('[data-plogo]');if(pl&&sug){const x=sug.paletas[+pl.dataset.plogo];CAMPOS.forEach(([c])=>pal[c]=x[c]);pinta();aoMudar&&aoMudar(pal);marcaLogo();}
@@ -945,18 +1049,23 @@ $('#faixa').addEventListener('click',e=>{if(e.target.closest('[data-ir-plano]'))
 const campos={rNome:'nome',rDesc:'descricao',rHorario:'horario',rEnd:'endereco',rWpp:'whatsapp',rInsta:'instagram',rPag:'pagamento',rTaxa:'taxa_servico',rAviso:'aviso_rodape',rRazao:'razao_social',rCnpj:'cnpj'};
 function rPrev(){const b=$('#pBanner');b.style.backgroundImage=R.banner_url?`url("${R.banner_url.replace(/["\\]/g,'')}")`:'';
   $('#pNome').textContent=$('#rNome').value||'Nome do restaurante';$('#pDesc').textContent=$('#rDesc').value;
-  $('#pLogo').innerHTML=R.logo_url?`<img src="${esc(R.logo_url)}" alt="Logo">`:'Sem logo';
+  const ini=($('#rNome').value||'R').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  $('#pLogo').innerHTML=R.logo_url?`<img src="${esc(R.logo_url)}" alt="Logo">`:`<span class="mono">${esc(ini)}</span>`;$('#pLogo2').innerHTML=R.logo_url?`<img src="${esc(R.logo_url)}" alt="">`:`<span class="mono">${esc(ini)}</span>`;
+  const n=$('#rDesc').value.length;$('#rDescN').textContent=n?`${n}/240`:'';
   $('#rBannerRm').classList.toggle('hide',!R.banner_url);$('#rLogoRm').classList.toggle('hide',!R.logo_url);
   $('#rAbertoTx').textContent=$('#rAberto').checked?'Aberto agora':'Fechado agora';}
-function linkRender(){const u=SITE+'?r='+encodeURIComponent(R.slug);$('#lkUrl').href=u;$('#lkUrl').textContent=u.replace(/^https?:\/\//,'');
+function linkRender(){const u=SITE+'?r='+encodeURIComponent(R.slug);$('#lkUrl').href=u;$('#rVerCard').href=u;$('#lkUrl').textContent=u.replace(/^https?:\/\//,'');
   const q=$('#lkQr');if(q.dataset.u!==u){q.innerHTML='';q.dataset.u=u;try{new QRCode(q,{text:u,width:112,height:112,correctLevel:QRCode.CorrectLevel.M});}catch(e){q.classList.add('hide');}}}
+$('#lkBaixar').onclick=()=>{try{const u=$('#lkUrl').href,c=document.createElement('div');new QRCode(c,{text:u,width:1024,height:1024,correctLevel:QRCode.CorrectLevel.M});
+  const cv=c.querySelector('canvas'),out=document.createElement('canvas'),m=96;out.width=out.height=1024+m*2;const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,out.width,out.height);x.drawImage(cv,m,m);
+  const a=document.createElement('a');a.href=out.toDataURL('image/png');a.download=`qrcode-${R.slug}.png`;a.click();toast('QR code baixado');}catch(e){toast('Não deu para gerar o QR agora',true);}};
 $('#lkCopiar').onclick=async()=>{try{await navigator.clipboard.writeText($('#lkUrl').href);toast('Link copiado');}catch(e){toast('Não deu para copiar — segure o link para copiar',true);}};
 let palRest=null;
 const PAGS={pix:'Pix',credito:'Cartão de crédito',debito:'Cartão de débito',dinheiro:'Dinheiro',vr:'Vale-refeição'};
 const ENT_PAD={retirada:true,taxa_tipo:'fixa',taxa_fixa:0,bairros:[],minimo:0,gratis_acima:0,tempo_min:30,tempo_max:50,pagamentos:['pix','credito','debito','dinheiro']};
 function bairroLinha(b){return `<div class="bairro"><input data-bn value="${esc(b?.nome||'')}" placeholder="Nome do bairro" aria-label="Bairro"><input data-bt type="number" min="0" step="0.5" value="${b?.taxa??''}" placeholder="Taxa R$" aria-label="Taxa"><button type="button" class="sm del" data-brm aria-label="Remover bairro">×</button></div>`;}
 function entRender(){const c=Object.assign({},ENT_PAD,R.entrega_config||{});
-  $('#boxDel').classList.toggle('hide',(R.modalidade||'ambos')==='salao');
+  delVis((R.modalidade||'ambos')!=='salao');
   $('#eTempoMin').value=c.tempo_min;$('#eTempoMax').value=c.tempo_max;$('#eMinimo').value=+c.minimo||'';$('#eGratis').value=+c.gratis_acima||'';$('#eRetirada').checked=!!c.retirada;
   document.querySelector(`input[name=eTaxaTipo][value=${c.taxa_tipo==='bairro'?'bairro':'fixa'}]`).checked=true;$('#eTaxaFixa').value=+c.taxa_fixa||'';
   $('#eBairros').innerHTML=(c.bairros||[]).map(bairroLinha).join('')||bairroLinha();
@@ -975,13 +1084,30 @@ function entTipo(){const b=document.querySelector('input[name=eTaxaTipo]:checked
 document.querySelectorAll('input[name=eTaxaTipo]').forEach(r=>r.onchange=entTipo);
 $('#eAddBairro').onclick=()=>{$('#eBairros').insertAdjacentHTML('beforeend',bairroLinha());$('#eBairros .bairro:last-child [data-bn]').focus();};
 $('#eBairros').addEventListener('click',e=>{if(e.target.closest('[data-brm]'))e.target.closest('.bairro').remove();});
-document.querySelectorAll('input[name=rMod]').forEach(r=>r.addEventListener('change',()=>$('#boxDel').classList.toggle('hide',r.value==='salao'&&r.checked)));
+function delVis(v){['boxDel','boxPix'].forEach(id=>$('#'+id).classList.toggle('hide',!v));document.querySelectorAll('#pfNav [data-ir=boxDel],#pfNav [data-ir=boxPix]').forEach(b=>b.classList.toggle('hide',!v));}
+document.querySelectorAll('input[name=rMod]').forEach(r=>r.addEventListener('change',()=>{if(r.checked)delVis(r.value!=='salao');}));
+/* menu de seções + marcação da seção visível */
+$('#pfNav').addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;const el=$('#'+b.dataset.ir),off=matchMedia("(max-width:860px)").matches?122:72;window.scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});});
+function pfSpy(){if(aba!=='restaurante')return;const bs=[...document.querySelectorAll('#pfNav [data-ir]')].filter(b=>!b.classList.contains('hide'));let at=bs[0];
+  for(const b of bs){const el=$('#'+b.dataset.ir);if(el&&el.getBoundingClientRect().top<innerHeight*.35)at=b;}
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)at=bs[bs.length-1];
+  bs.forEach(b=>b.setAttribute('aria-current',b===at));}
+let pfSpyT=0;addEventListener('scroll',()=>{if(!pfSpyT)pfSpyT=requestAnimationFrame(()=>{pfSpyT=0;pfSpy();});},{passive:true});
+/* alterações não salvas */
+let pfSujo=false;
+function pfMarca(v){pfSujo=v;$('#pfBarra').classList.toggle('sujo',v);$('#pfSt span').textContent=v?'Alterações não salvas':'Tudo salvo';$('#rDescartar').classList.toggle('hide',!v);}
+['input','change'].forEach(ev=>$('#t-restaurante').addEventListener(ev,e=>{if(e.target.type==='file'||e.target.id==='rAberto'||e.target.closest('.link-box'))return;pfMarca(true);}));
+$('#rPaleta').addEventListener('click',e=>{if(e.target.closest('[data-pal],[data-tema],[data-plogo]'))pfMarca(true);});
+$('#eBairros').addEventListener('click',e=>{if(e.target.closest('[data-brm]'))pfMarca(true);});
+$('#eAddBairro').addEventListener('click',()=>pfMarca(true));
+$('#rDescartar').onclick=()=>{rRender();toast('Alterações descartadas');};
+addEventListener('beforeunload',e=>{if(pfSujo){e.preventDefault();e.returnValue='';}});
 function entColeta(){const n=v=>Math.max(0,parseFloat(v)||0);
   const bairros=[...document.querySelectorAll('#eBairros .bairro')].map(l=>({nome:l.querySelector('[data-bn]').value.trim(),taxa:n(l.querySelector('[data-bt]').value)})).filter(b=>b.nome);
   let tmin=Math.round(n($('#eTempoMin').value))||30,tmax=Math.round(n($('#eTempoMax').value))||tmin+20;if(tmax<tmin)tmax=tmin;
   return{retirada:$('#eRetirada').checked,taxa_tipo:document.querySelector('input[name=eTaxaTipo]:checked').value,taxa_fixa:n($('#eTaxaFixa').value),bairros,
     minimo:n($('#eMinimo').value),gratis_acima:n($('#eGratis').value),tempo_min:tmin,tempo_max:tmax,pagamentos:[...document.querySelectorAll('input[name=ePag]:checked')].map(x=>x.value),pix:pxColeta().pix||null};}
-function rRender(){entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim(),null,()=>R.logo_url||null);for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();}
+function rRender(){entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim(),null,()=>R.logo_url||null);for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();palRest?.nome?.();pfMarca(false);pfSpy();}
 ['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',()=>{rPrev();palRest?.nome();}));
 $('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.from('restaurantes').update({aberto:v}).eq('id',R.id);if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
 $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
