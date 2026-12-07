@@ -31,6 +31,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Jost:wght@300;400&display=swap" rel="stylesheet">
 </head>
 <body>
+<button class="alarme hide" id="alarme" type="button" aria-live="assertive" data-aba="pedidos"><span class="al-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="al-tx" id="alTx"></span><span class="al-som" id="alSom"></span><span class="al-ver">Ver agora</span></button>
 
 <!-- ============ LOGIN ============ -->
 <style>
@@ -332,6 +333,14 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .mesa.conta{border:2px solid var(--ac);box-shadow:0 0 0 4px #ffedd5}
 .mesa-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:14px 16px 10px}
 .mesa-h b{font-size:22px;line-height:1.1;display:block}.mesa-h small{color:var(--mute)}
+.alarme{position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:16px;background:var(--ac);color:#fff;box-shadow:0 12px 32px rgb(0 0 0/.28);text-align:left;cursor:pointer;animation:alPulse 1.3s ease-in-out infinite;flex-wrap:wrap}
+.alarme.hide{display:none}
+.alarme .al-ic{flex:none;width:38px;height:38px;border-radius:50%;background:rgb(255 255 255/.2);display:grid;place-items:center}.alarme .al-ic svg{width:21px;height:21px;animation:sino 1.4s ease-in-out infinite;transform-origin:50% 8%}
+.alarme .al-tx{flex:1;min-width:0;line-height:1.25}.alarme .al-tx b{display:block;font-size:15px}.alarme .al-tx small{font-size:12.5px;opacity:.85}
+.alarme .al-ver{flex:none;background:#fff;color:var(--ac);font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px}
+.alarme .al-som:empty{display:none}.alarme .al-som{order:5;width:100%;font-size:12.5px;font-weight:700;background:rgb(0 0 0/.18);border-radius:8px;padding:6px 10px;text-align:center}
+@keyframes alPulse{50%{box-shadow:0 12px 32px rgb(0 0 0/.28),0 0 0 6px color-mix(in srgb,var(--ac) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){.alarme,.alarme .al-ic svg{animation:none}}
 .chamados{display:grid;gap:8px;margin-bottom:12px}.chamados:empty{display:none}
 .chamado{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 10%,#fff);border:1.5px solid var(--ac);animation:chIn .3s ease}
 .chamado .ch-ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center}
@@ -369,7 +378,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 </style>
 <section id="t-pedidos" class="hide">
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
-    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Som de novo pedido</label><label class="sw hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
+    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Alarme de chamados e pedidos</label><label class="sw hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
   <div class="ped-cols">
     <div class="sec-salao pc-mesas"><h2 class="sec"><span class="pc-tag">Salão</span>Mesas abertas</h2><div class="chamados" id="pChamados"></div><div class="mesas" id="pMesas"></div></div>
     <div class="sec-delivery pc-deliv"><h2 class="sec"><span class="pc-tag">Delivery</span>Pedidos (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
@@ -1246,7 +1255,23 @@ const itensDe=pid=>pitens.filter(i=>i.pedido_id===pid);
 const totalPed=pid=>itensDe(pid).reduce((s,i)=>s+i.qtd*i.preco_unit,0);
 const pedsDaComanda=cid=>pedidos.filter(x=>x.comanda_id===cid).sort((a,b)=>new Date(a.criado_em)-new Date(b.criado_em));
 const subtotal=cid=>pedsDaComanda(cid).filter(x=>x.status!=='cancelado').reduce((s,x)=>s+totalPed(x.id),0);
-function bip(){if(!$('#pSom').checked)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.18].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.15);o.start(c.currentTime+d);o.stop(c.currentTime+d+.16);});}catch(e){}}
+/* ===== Alarme: toca sem parar até alguém responder ===== */
+let actx=null,timerAlarme=null,tituloOrig=document.title,piscaT=false;
+function audio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}return actx;}
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{audio();alarmeChecar();},{passive:true}));
+function toque(){const c=audio();if(!c||c.state!=='running')return false;
+  const t=c.currentTime;[[0,1318.5],[0,659.3],[.42,1046.5],[.42,523.3]].forEach(([d,f],k)=>{const o=c.createOscillator(),g=c.createGain();o.type=k%2?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);
+    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(k%2?.35:.5,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.start(t+d);o.stop(t+d+.95);});
+  try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}return true;}
+function pendencias(){const ch=chamados.map(c=>`Mesa ${c.mesa} chamou o garçom`),pn=pedidos.filter(x=>x.status==='novo').map(x=>x.tipo==='entrega'?`Novo delivery${x.numero?' nº '+x.numero:''}`:`Novo pedido · mesa ${(comandas.find(c=>c.id===x.comanda_id)||{}).mesa||''}`);return ch.concat(pn);}
+function alarmeChecar(){const p=pendencias(),som=$('#pSom').checked,el=$('#alarme');
+  if(!p.length){clearInterval(timerAlarme);timerAlarme=null;document.title=tituloOrig;el.classList.add('hide');return;}
+  const bloq=som&&(!actx||actx.state!=='running');
+  el.classList.remove('hide');el.classList.toggle('bloq',bloq);
+  $('#alTx').innerHTML=`<b>${esc(p[0])}</b>${p.length>1?`<small>+ ${p.length-1} ${p.length===2?'aviso':'avisos'} esperando</small>`:'<small>Tocando até alguém responder</small>'}`;
+  $('#alSom').textContent=bloq?'Toque aqui para ativar o som':'';
+  if(!timerAlarme){const ciclo=()=>{if($('#pSom').checked)toque();piscaT=!piscaT;document.title=piscaT?'🔔 '+pendencias()[0]:tituloOrig;};ciclo();timerAlarme=setInterval(ciclo,2600);}}
+function bip(){alarmeChecar();}
 async function pedCarrega(){
   if(!R)return;const desde=new Date(Date.now()-36*36e5).toISOString();
   const [a,b,ch]=await Promise.all([sb.from('comandas').select('*').eq('restaurante_id',R.id).gte('aberta_em',desde),sb.from('pedidos').select('*').eq('restaurante_id',R.id).gte('criado_em',desde),
@@ -1257,7 +1282,7 @@ async function pedCarrega(){
   if(ids.length){const c=await sb.from('pedido_itens').select('*').eq('restaurante_id',R.id).in('pedido_id',ids);if(!c.error)it=c.data;}
   comandas=a.data;pedidos=b.data;pitens=it;
   const novos=pedidos.filter(x=>x.status==='novo').map(x=>x.id).concat(comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).map(c=>'conta:'+c.id)).concat(chamados.map(c=>'ch:'+c.id));
-  if(vistos&&novos.some(n=>!vistos.has(n)))bip();vistos=new Set(novos);
+  vistos=new Set(novos);alarmeChecar();
   const n=pedidos.filter(x=>x.status==='novo').length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length+chamados.length;
   $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);$('#bdgPedM').textContent=n+(n===1?' novo':' novos');$('#bdgPedM').classList.toggle('hide',!n);
   if(aba==='pedidos')pedRender(true);
@@ -1306,6 +1331,7 @@ function pedRender(soDados){
   $('#pFechadas').innerHTML=fe.length?`<div class="hist">${fe.map(c=>`<div class="hist-r"><span><b>Mesa ${esc(c.mesa)}</b> · comanda nº ${c.numero}<small>${hora(c.fechada_em)}${c.forma_pagamento?' · '+esc(c.forma_pagamento):''}</small></span><b>${brl(c.total)}</b><button class="sm" data-reimp="${c.id}">Reimprimir</button></div>`).join('')}<div class="hist-r" style="background:#faf9f7"><b>Total do dia</b><b>${brl(somaDia)}</b><span></span></div></div>`:'<div class="vazio">Nenhuma conta fechada hoje.</div>';
 }
 $('#pAtualizar').onclick=()=>pedCarrega();
+$('#pSom').onchange=()=>alarmeChecar();
 $('#pAvisoWa').checked=avisoAuto();$('#pAvisoWa').onchange=e=>{try{localStorage.setItem('prato:avisoWa',e.target.checked?'1':'0');}catch(x){}};
 $('#t-pedidos').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.atender){b.disabled=true;const{error}=await sb.from('chamados').update({atendido_em:new Date().toISOString()}).eq('id',b.dataset.atender);if(error){b.disabled=false;return falhou(error);}
