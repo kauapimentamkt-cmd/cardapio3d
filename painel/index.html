@@ -1260,9 +1260,9 @@ let actx=null,timerAlarme=null,tituloOrig=document.title,piscaT=false;
 function audio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}return actx;}
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{audio();alarmeChecar();},{passive:true}));
 function toque(){const c=audio();if(!c||c.state!=='running')return false;
-  const t=c.currentTime;[0,.22,.44].forEach(d=>[[1760,.42,'sine'],[3520,.12,'sine'],[5280,.05,'triangle']].forEach(([f,v,tp])=>{const o=c.createOscillator(),g=c.createGain();o.type=tp;o.frequency.value=f;o.connect(g);g.connect(c.destination);
-    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d+.32);o.start(t+d);o.stop(t+d+.34);}));
-  try{navigator.vibrate&&navigator.vibrate([120,100,120,100,120]);}catch(e){}return true;}
+  const t=c.currentTime;[[0,1318.5],[0,659.3],[.42,1046.5],[.42,523.3]].forEach(([d,f],k)=>{const o=c.createOscillator(),g=c.createGain();o.type=k%2?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);
+    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(k%2?.35:.5,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.start(t+d);o.stop(t+d+.95);});
+  try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}return true;}
 function pendencias(){const ch=chamados.map(c=>`Mesa ${c.mesa} chamou o garçom`),pn=pedidos.filter(x=>x.status==='novo').map(x=>x.tipo==='entrega'?`Novo delivery${x.numero?' nº '+x.numero:''}`:`Novo pedido · mesa ${(comandas.find(c=>c.id===x.comanda_id)||{}).mesa||''}`);return ch.concat(pn);}
 function alarmeChecar(){const p=pendencias(),som=$('#pSom').checked,el=$('#alarme');
   if(!p.length){clearInterval(timerAlarme);timerAlarme=null;document.title=tituloOrig;el.classList.add('hide');return;}
@@ -1270,7 +1270,7 @@ function alarmeChecar(){const p=pendencias(),som=$('#pSom').checked,el=$('#alarm
   el.classList.remove('hide');el.classList.toggle('bloq',bloq);
   $('#alTx').innerHTML=`<b>${esc(p[0])}</b>${p.length>1?`<small>+ ${p.length-1} ${p.length===2?'aviso':'avisos'} esperando</small>`:'<small>Tocando até alguém responder</small>'}`;
   $('#alSom').textContent=bloq?'Toque aqui para ativar o som':'';
-  if(!timerAlarme){const ciclo=()=>{if($('#pSom').checked)toque();piscaT=!piscaT;document.title=piscaT?'🔔 '+pendencias()[0]:tituloOrig;};ciclo();timerAlarme=setInterval(ciclo,1100);}}
+  if(!timerAlarme){const ciclo=()=>{if($('#pSom').checked)toque();piscaT=!piscaT;document.title=piscaT?'🔔 '+pendencias()[0]:tituloOrig;};ciclo();timerAlarme=setInterval(ciclo,2600);}}
 function bip(){alarmeChecar();}
 async function pedCarrega(){
   if(!R)return;const desde=new Date(Date.now()-36*36e5).toISOString();
