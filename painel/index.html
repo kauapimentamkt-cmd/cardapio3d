@@ -202,6 +202,31 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .st-plano.ativo{background:#dcfce7;color:#166534}.st-plano.teste{background:#ffedd5;color:#9a3412}.st-plano.atrasado{background:#fee2e2;color:#991b1b}.st-plano.pausado{background:#1c1917;color:#fff}
 .plano-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
 .plano-g div{background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.plano-g small{display:block;color:var(--mute)}.plano-g b{font-size:20px}
+.pl-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;border-radius:20px;overflow:hidden;margin-bottom:18px;background:#1c1917;color:#fff;box-shadow:0 12px 32px rgb(0 0 0/.12)}
+.pl-h1{padding:24px 26px;display:grid;gap:18px;background:radial-gradient(120% 140% at 0% 0%,#2c2724,#1c1917 60%)}
+.pl-marca{display:flex;align-items:center;gap:12px}.pl-marca small{display:block;font-size:12px;color:#a8a29e;font-weight:600}.pl-marca b{font-size:18px}
+.pl-marca .st-plano{margin-left:auto}
+.pl-logo{width:42px;height:42px;border-radius:12px;background:var(--ac);display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
+.pl-preco b{font-size:clamp(34px,4.4vw,46px);letter-spacing:-.02em;line-height:1}.pl-preco .por{font-size:16px;font-weight:600;color:#a8a29e;margin-left:4px;letter-spacing:0}
+.pl-cod{justify-self:start;display:grid;gap:2px;text-align:left;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.12);border-radius:12px;padding:8px 14px;min-height:0;color:#fff}
+.pl-cod small{font-size:11.5px;color:#a8a29e;font-weight:600}.pl-cod span{display:flex;align-items:center;gap:10px}.pl-cod b{font-family:ui-monospace,monospace;font-size:16px;letter-spacing:.04em}.pl-cod svg{opacity:.6}
+.pl-cod:hover{border-color:rgb(255 255 255/.3)}
+.pl-h2{padding:24px 26px;background:#fff;color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.pl-h2 small{color:var(--mute);font-weight:600;font-size:13px}.pl-h2 b{font-size:22px;line-height:1.2}
+.pl-barra{height:8px;border-radius:99px;background:#f0ede9;margin:12px 0 6px;overflow:hidden}.pl-barra i{display:block;height:100%;border-radius:99px;background:#16a34a;transition:width .6s}
+.pl-barra i.teste{background:#ea580c}.pl-barra i.atrasado,.pl-barra i.pausado{background:#dc2626}
+.pl-dias{font-size:13.5px;color:var(--mute);font-weight:600}
+.pl-box{background:#fff!important;padding:22px 24px!important;border-radius:18px!important}
+.pl-inc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pl-inc>div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:#faf9f7}
+.pl-inc span{grid-row:span 2;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--ac)}
+.pl-inc b{font-size:14.5px;line-height:1.25}.pl-inc small{color:var(--mute);font-size:12.5px;line-height:1.35;margin-top:2px}
+.pl-passos{list-style:none;counter-reset:p;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:0;margin:0 0 16px}
+.pl-passos li{counter-increment:p;display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--mute);line-height:1.35}
+.pl-passos li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:800;font-size:13px}
+.pl-passos b{display:block;color:var(--ink);font-size:14.5px}
+.pl-ac{margin-top:14px}.btn-pag{gap:8px}
+@media(max-width:760px){.pl-hero{grid-template-columns:1fr}.pl-h1,.pl-h2{padding:20px}}@media(max-width:520px){.pl-inc{grid-template-columns:1fr 1fr;gap:8px}.pl-inc>div{grid-template-columns:1fr;padding:12px;row-gap:8px}.pl-inc span{grid-row:auto}.pl-inc small{display:none}.pl-inc b{font-size:13.5px}.pl-box{padding:18px 16px!important}}
 .inclui{columns:2 240px;padding-left:18px;margin:8px 0 0}.inclui li{margin:4px 0}
 .pl-pix{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:#faf9f7;border:1px solid var(--line);border-radius:14px;padding:16px}
 .pl-qr{width:176px;height:176px;background:#fff;border-radius:12px;padding:8px;flex:none}.pl-qr img,.pl-qr canvas{width:160px!important;height:160px!important}
@@ -546,19 +571,30 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 
 <!-- ---------- ABA PLANO ---------- -->
 <section id="t-plano" class="hide">
-  <div class="cab"><div><h1>Meu plano</h1><p class="mute" style="margin:0">Situação da sua assinatura do Pratô Cardápio.</p></div><span class="st-plano" id="plSt"></span></div>
+  <div class="cab"><div><h1>Meu plano</h1><p class="mute" style="margin:0">Sua assinatura do Pratô Cardápio.</p></div></div>
   <div class="box" id="plPausado" style="border-color:#1c1917">
     <h2>Seu cardápio está pausado</h2>
     <p class="mute" style="margin:6px 0 0">Enquanto o plano estiver pausado, o cardápio não aparece para os clientes e o painel fica só para consulta. Todos os seus pratos, fotos e configurações continuam guardados. É só regularizar que volta tudo na hora.</p>
   </div>
-  <div class="box">
-    <div class="plano-g"><div><small>Código do restaurante</small><b id="plCod" style="font-family:ui-monospace,monospace;letter-spacing:.02em"></b></div><div><small>Plano</small><b>Pratô Cardápio</b></div><div><small>Valor</small><b id="plValor"></b></div><div><small id="plVenceTx">Vencimento</small><b id="plVence"></b></div></div>
-    <h2 style="margin-top:14px">O que está incluso</h2>
-    <ul class="inclui"><li>Cardápio digital com seu link e QR code</li><li>Pratos ilimitados com fotos</li><li>Giro 360° e modelo 3D dos pratos</li><li>"Ver na minha mesa" em realidade aumentada</li><li>Pedidos de mesa e delivery em tempo real no painel</li><li>Pix com QR code no delivery</li><li>Conta impressa com a sua marca</li><li>Painel para editar tudo na hora</li></ul>
+  <div class="pl-hero" id="plHero">
+    <div class="pl-h1">
+      <div class="pl-marca"><span class="pl-logo">P</span><div><small>Seu plano</small><b>Pratô Cardápio</b></div><span class="st-plano" id="plSt"></span></div>
+      <div class="pl-preco"><b id="plValor"></b></div>
+      <button type="button" class="pl-cod" id="plCodBtn" title="Copiar código"><small>Código do restaurante</small><span><b id="plCod"></b><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></button>
+    </div>
+    <div class="pl-h2">
+      <small id="plVenceTx">Vencimento</small><b id="plVence"></b>
+      <div class="pl-barra"><i id="plBarra"></i></div>
+      <span class="pl-dias" id="plDias"></span>
+    </div>
   </div>
-  <div class="box">
-    <h2>Como pagar</h2>
-    <p class="mute" style="margin:6px 0 12px" id="plPagTx">Pagamento por Pix ou cartão. Assim que o pagamento for confirmado, seu acesso é liberado.</p>
+  <div class="box pl-box">
+    <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div><h2>O que está incluso</h2><p>Tudo liberado no seu plano, sem cobrança extra.</p></div></div>
+    <div class="pl-inc"><div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span><b>Cardápio com link e QR code</b><small>Seu endereço próprio, pronto pra divulgar</small></div><div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span><b>Pratos ilimitados com fotos</b><small>Cadastre quantos quiser</small></div><div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></span><b>Giro 360° e modelo 3D</b><small>Seus pratos de todos os ângulos</small></div><div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></span><b>Ver na minha mesa</b><small>O prato em realidade aumentada</small></div><div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span><b>Pedidos em tempo real</b><small>Mesa e delivery chegando na hora, com alarme</small></div><div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 4.5 4.5-4.5 4.5-4.5-4.5zM12 13l4.5 4.5L12 22l-4.5-4.5zM2 12l4.5-4.5L11 12l-4.5 4.5zM13 12l4.5-4.5L22 12l-4.5 4.5z"/></svg></span><b>Pix com QR code</b><small>Valor exato no delivery</small></div><div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg></span><b>Conta impressa</b><small>Com a sua logo e seus dados</small></div><div><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><b>Chamar garçom</b><small>O cliente chama direto da mesa</small></div></div>
+  </div>
+  <div class="box pl-box">
+    <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><h2>Como pagar</h2><p id="plPagTx">Pagamento por Pix ou cartão. Assim que o pagamento for confirmado, seu acesso é liberado.</p></div></div>
+    <ol class="pl-passos"><li><span><b>Pague</b>pelo Pix abaixo ou no cartão</span></li><li><span><b>Envie o comprovante</b>pelo WhatsApp</span></li><li><span><b>Pronto</b>seu plano é renovado</span></li></ol>
     <div class="pl-pix hide" id="plPix">
       <div class="pl-qr" id="plQr" aria-label="QR code Pix da mensalidade"></div>
       <div class="pl-pix-i"><small class="mute">Pix da mensalidade</small><b id="plPixValor"></b>
@@ -566,7 +602,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
         <button class="pri" type="button" id="plCopiar">Copiar código Pix</button>
         <span class="small mute" id="plPixDados"></span></div>
     </div>
-    <div class="acoes" style="margin-top:12px"><a class="btn-pag" id="plCartao" target="_blank" rel="noopener">Pagar com cartão</a><a class="btn-pag wa" id="plComprov" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a><a class="btn-pag" id="plPagar">Falar por e-mail</a></div>
+    <div class="acoes pl-ac"><a class="btn-pag" id="plCartao" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Pagar com cartão</a><a class="btn-pag wa" id="plComprov" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>Enviar comprovante no WhatsApp</a><a class="btn-pag" id="plPagar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>Falar por e-mail</a></div>
   </div>
 </section>
 
@@ -1080,7 +1116,10 @@ function planoRender(){
   const rot={teste:'Teste grátis',ativo:'Ativo',atrasado:'Pagamento pendente',pausado:'Pausado'}[s.estado];
   $('#plSt').textContent=rot;$('#plSt').className='st-plano '+s.estado;
   $('#plCod').textContent=R?.codigo||'—';
-  $('#plValor').textContent=ASS?brl(ASS.valor_mensal)+'/mês':'—';
+  $('#plValor').innerHTML=ASS?`${brl(ASS.valor_mensal)}<span class="por">/mês</span>`:'—';
+  {const tot=s.estado==='teste'?(+PLAT?.dias_teste||7):30,pct=s.estado==='pausado'?0:s.estado==='atrasado'?100:Math.max(4,Math.min(100,s.dias/tot*100)),br=$('#plBarra');
+   br.style.width=pct+'%';br.className=s.estado;
+   $('#plDias').textContent=s.estado==='pausado'?'Plano pausado. Regularize para voltar.':s.estado==='atrasado'?`Pagamento pendente · pausa em ${s.dias} dia${s.dias>1?'s':''}`:s.dias<=1?'Vence hoje':`Faltam ${s.dias} dias`;}
   $('#plVenceTx').textContent=s.estado==='teste'?'Teste grátis até':'Vencimento';$('#plVence').textContent=ASS?dataBR(ASS.vence_em):'—';
   $('#plPausado').classList.toggle('hide',!pausado);
   let html='',cls='';
@@ -1091,6 +1130,7 @@ function planoRender(){
   f.className='faixa '+cls+(html?'':' hide');f.innerHTML=html+(html&&aba!=='plano'?'<button class="sm" type="button" data-ir-plano>Ver meu plano</button>':'');
 }
 $('#faixa').addEventListener('click',e=>{if(e.target.closest('[data-ir-plano]'))mostraAba('plano');});
+$('#plCodBtn').onclick=async()=>{const c=$('#plCod').textContent;try{await navigator.clipboard.writeText(c);toast('Código '+c+' copiado');}catch(e){}};
 
 /* ---------- RESTAURANTE ---------- */
 const campos={rNome:'nome',rDesc:'descricao',rHorario:'horario',rEnd:'endereco',rWpp:'whatsapp',rInsta:'instagram',rPag:'pagamento',rTaxa:'taxa_servico',rAviso:'aviso_rodape',rRazao:'razao_social',rCnpj:'cnpj'};
