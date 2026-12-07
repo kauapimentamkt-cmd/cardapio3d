@@ -1259,6 +1259,11 @@ const subtotal=cid=>pedsDaComanda(cid).filter(x=>x.status!=='cancelado').reduce(
 let actx=null,timerAlarme=null,tituloOrig=document.title,piscaT=false;
 function audio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}return actx;}
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{audio();alarmeChecar();},{passive:true}));
+function somPedido(){const c=audio();if(!c||c.state!=='running')return false;
+  const t=c.currentTime;[[0,784],[.16,988],[.32,1175],[.48,1568]].forEach(([d,f],k)=>[[f,.4,'sine'],[f*4,.06,'sine']].forEach(([fr,v,tp])=>{const o=c.createOscillator(),g=c.createGain();o.type=tp;o.frequency.value=fr;o.connect(g);g.connect(c.destination);
+    const dur=k===3?.7:.28;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d+dur);o.start(t+d);o.stop(t+d+dur+.02);}));
+  try{navigator.vibrate&&navigator.vibrate([90,60,90,60,90,60,200]);}catch(e){}return true;}
+let vezAlarme=0;
 function toque(){const c=audio();if(!c||c.state!=='running')return false;
   const t=c.currentTime;[[0,1318.5],[0,659.3],[.42,1046.5],[.42,523.3]].forEach(([d,f],k)=>{const o=c.createOscillator(),g=c.createGain();o.type=k%2?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);
     g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(k%2?.35:.5,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.start(t+d);o.stop(t+d+.95);});
@@ -1270,7 +1275,7 @@ function alarmeChecar(){const p=pendencias(),som=$('#pSom').checked,el=$('#alarm
   el.classList.remove('hide');el.classList.toggle('bloq',bloq);
   $('#alTx').innerHTML=`<b>${esc(p[0])}</b>${p.length>1?`<small>+ ${p.length-1} ${p.length===2?'aviso':'avisos'} esperando</small>`:'<small>Tocando até alguém responder</small>'}`;
   $('#alSom').textContent=bloq?'Toque aqui para ativar o som':'';
-  if(!timerAlarme){const ciclo=()=>{if($('#pSom').checked)toque();piscaT=!piscaT;document.title=piscaT?'🔔 '+pendencias()[0]:tituloOrig;};ciclo();timerAlarme=setInterval(ciclo,2600);}}
+  if(!timerAlarme){const ciclo=()=>{if($('#pSom').checked){const tem=[chamados.length&&toque,pedidos.some(x=>x.status==='novo')&&somPedido].filter(Boolean);if(tem.length)tem[vezAlarme++%tem.length]();}piscaT=!piscaT;document.title=piscaT?'🔔 '+pendencias()[0]:tituloOrig;};ciclo();timerAlarme=setInterval(ciclo,2600);}}
 function bip(){alarmeChecar();}
 async function pedCarrega(){
   if(!R)return;const desde=new Date(Date.now()-36*36e5).toISOString();
