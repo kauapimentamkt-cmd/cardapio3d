@@ -141,6 +141,7 @@ td a.wa{color:#15803d;font-weight:600;font-size:13px}
       <div><label for="cValor">Mensalidade padrão (R$)</label><input id="cValor" type="number" min="0" step="0.01" inputmode="decimal"><p class="small mute" style="margin:6px 0 0">Valor que todo restaurante novo recebe ao se cadastrar.</p></div>
       <div><label for="cTeste">Dias de teste grátis</label><input id="cTeste" type="number" min="0" max="90" step="1"><p class="small mute" style="margin:6px 0 0">0 = sem teste (começa já vencido, precisa pagar para usar).</p></div>
       <div><label for="cTol">Dias de tolerância após o vencimento</label><input id="cTol" type="number" min="0" max="30" step="1"><p class="small mute" style="margin:6px 0 0">Depois disso, o cardápio do restaurante é pausado automaticamente. Vale para todos.</p></div>
+      <div><label for="cF3d">Modelos 3D com IA por mês (padrão)</label><input id="cF3d" type="number" min="0" step="1"><p class="small mute" style="margin:6px 0 0">Quantos pratos cada restaurante pode gerar com a IA profissional (Tripo) por mês. Dá para mudar por restaurante.</p></div>
       <div><label for="cFranq">Avisos automáticos de WhatsApp por mês</label><input id="cFranq" type="number" min="0" step="50"><p class="small mute" style="margin:6px 0 0">Franquia inclusa no plano. Entra em uso quando a API do WhatsApp for conectada.</p></div>
     </div>
     <div class="barra"><button class="pri" id="cSalvar" type="button">Salvar planos e valores</button></div>
@@ -250,7 +251,7 @@ function render(){
     <td data-l="Dono">${esc(r.dono_email||'—')}${w?`<small><a class="wa" href="https://wa.me/${w}" target="_blank" rel="noopener">${esc(fmtTel(r.whatsapp))}</a></small>`:''}</td>
     <td data-l="Situação"><span class="st ${s.e}">${ROT[s.e]}</span></td>
     <td data-l="Vencimento">${r.vence_em?data(r.vence_em):'—'}<small>${quando}</small></td>
-    <td data-l="Valor" class="num">${brl(r.valor_mensal)}<small>${r.franquia_whats!=null?`${r.franquia_whats} avisos/mês`:''}</small></td>
+    <td data-l="Valor" class="num">${brl(r.valor_mensal)}<small>${r.franquia_whats!=null?`${r.franquia_whats} avisos/mês · `:''}3D: ${r.usados_3d||0}/${r.franquia_3d??CFG?.franquia_3d??10}</small></td>
     <td data-l="Pedidos 30 d" class="num">${r.pedidos_30d??0}<small>${r.pratos} pratos</small></td>
     <td data-l="Ações"><div class="acoes">
       <button class="pri sm" data-a="pago" data-id="${r.id}">Recebi pagamento</button>
@@ -266,11 +267,13 @@ $('#lista').addEventListener('click',async e=>{const b=e.target.closest('[data-a
     if(!await pergunta(`Editar · ${r.codigo||''}`,r.nome,`<label for="fVal">Mensalidade (R$)</label><input id="fVal" type="number" min="0" step="0.01" value="${(+r.valor_mensal||0).toFixed(2)}">
       <label for="fVence">Vencimento</label><input id="fVence" type="date" value="${r.vence_em?isoDia(r.vence_em):isoDia(Date.now())}">
       <label for="fFranq">Avisos de WhatsApp por mês</label><input id="fFranq" type="number" min="0" step="50" placeholder="Padrão (${CFG?.franquia_whats??900})" value="${r.franquia_whats??''}">
+      <label for="fF3d">Modelos 3D com IA por mês</label><input id="fF3d" type="number" min="0" step="1" placeholder="Padrão (${CFG?.franquia_3d??10})" value="${r.franquia_3d??''}"><p class="small mute" style="margin:4px 0 0">Usados este mês: ${r.usados_3d||0}. Cada modelo gasta créditos da sua conta na Tripo.</p>
       <label for="fObs">Observação interna</label><input id="fObs" maxlength="140" placeholder="Ex.: desconto de parceiro até março" value="${esc(r.observacao||'')}">`))return;
     const fr=$('#fFranq').value.trim();
     const args={p_rid:r.id,p_valor:+$('#fVal').value,p_vence:new Date($('#fVence').value+'T23:59:00').toISOString(),p_franquia:fr===''?null:Math.max(0,Math.round(+fr)),p_obs:$('#fObs').value};
     if(!(args.p_valor>=0)||!$('#fVence').value){toast('Confira o valor e a data',true);return;}
-    b.disabled=true;const{error}=await sb.rpc('admin_editar',args);b.disabled=false;
+    const f3=$('#fF3d').value.trim();
+    b.disabled=true;const{error}=await sb.rpc('admin_editar',args);if(!error){const e2=(await sb.rpc('admin_franquia_3d',{p_rid:r.id,p_limite:f3===''?null:Math.max(0,Math.round(+f3))})).error;if(e2){b.disabled=false;toast('Não deu certo: '+e2.message,true);return;}}b.disabled=false;
     if(error){toast('Não deu certo: '+error.message,true);return;}toast(`${r.codigo} atualizado`);carrega();return;}
   let args={p_rid:r.id,p_acao:a};
   if(a==='pago'){if(!await pergunta('Confirmar pagamento',`${r.nome} (${r.codigo}): ativa o plano e soma os dias a partir do vencimento atual (ou de hoje, se já venceu).`,'<label for="fDias">Quantos dias liberar</label><input id="fDias" type="number" min="1" value="30">'))return;args.p_dias=+$('#fDias').value||30;}
@@ -285,13 +288,13 @@ $('#busca').oninput=render;$('#filtro').onchange=render;
 async function carrega(){const{data,error}=await sb.rpc('admin_restaurantes');if(error){toast('Não foi possível carregar: '+error.message,true);return;}lista=data||[];render();}
 
 /* ---------- planos ---------- */
-function planosRender(){if(!CFG)return;$('#cValor').value=(+CFG.valor_padrao).toFixed(2);$('#cTeste').value=CFG.dias_teste;$('#cTol').value=CFG.tolerancia_dias;$('#cFranq').value=CFG.franquia_whats;}
+function planosRender(){if(!CFG)return;$('#cValor').value=(+CFG.valor_padrao).toFixed(2);$('#cTeste').value=CFG.dias_teste;$('#cTol').value=CFG.tolerancia_dias;$('#cFranq').value=CFG.franquia_whats;$('#cF3d').value=CFG.franquia_3d??10;}
 async function salvaCfg(d,msg){const{data,error}=await sb.from('plataforma').update({...d,atualizado_em:new Date().toISOString()}).eq('id',1).select().single();
   if(error){toast('Não deu certo: '+error.message,true);return false;}CFG=data;toast(msg);render();return true;}
 $('#cSalvar').onclick=e=>ocupado(e.target,async()=>{const n=(id,min,max)=>{const v=+$('#'+id).value;return Number.isFinite(v)&&v>=min&&v<=max?v:null;};
-  const d={valor_padrao:n('cValor',0,100000),dias_teste:n('cTeste',0,90),tolerancia_dias:n('cTol',0,30),franquia_whats:n('cFranq',0,1000000)};
+  const d={valor_padrao:n('cValor',0,100000),dias_teste:n('cTeste',0,90),tolerancia_dias:n('cTol',0,30),franquia_whats:n('cFranq',0,1000000),franquia_3d:n('cF3d',0,10000)};
   if(Object.values(d).some(v=>v===null)){toast('Confira os números: teste até 90 dias, tolerância até 30',true);return;}
-  d.dias_teste=Math.round(d.dias_teste);d.tolerancia_dias=Math.round(d.tolerancia_dias);d.franquia_whats=Math.round(d.franquia_whats);
+  d.dias_teste=Math.round(d.dias_teste);d.tolerancia_dias=Math.round(d.tolerancia_dias);d.franquia_whats=Math.round(d.franquia_whats);d.franquia_3d=Math.round(d.franquia_3d);
   await salvaCfg(d,'Planos e valores salvos');});
 
 /* ---------- recebimento ---------- */
