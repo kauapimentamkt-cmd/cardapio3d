@@ -226,6 +226,18 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 #garcomBtn.on::after{content:"";position:absolute;top:9px;right:11px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,#fff 35%,transparent)}
 #garcomBtn.so.on::after{display:none}
 .mesa-qr{display:flex;align-items:baseline;gap:10px;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.mesa-qr span{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--mute)}.mesa-qr b{font-size:22px}.mesa-qr small{color:var(--mute);font-size:12.5px}
+.scan-bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:48px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
+.scan-ov{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+.scan-ov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan-ov .moldura{position:relative;width:min(68vw,300px);aspect-ratio:1;border-radius:22px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);z-index:1}
+.scan-ov .moldura::before,.scan-ov .moldura::after{content:"";position:absolute;inset:-3px;border-radius:24px;border:3px solid #fff;-webkit-mask:linear-gradient(#000 0 0) top/100% 30% no-repeat,linear-gradient(#000 0 0) bottom/100% 30% no-repeat;mask:linear-gradient(#000 0 0) top/100% 30% no-repeat,linear-gradient(#000 0 0) bottom/100% 30% no-repeat}
+.scan-ov .moldura::after{-webkit-mask:linear-gradient(#000 0 0) left/30% 100% no-repeat,linear-gradient(#000 0 0) right/30% 100% no-repeat;mask:linear-gradient(#000 0 0) left/30% 100% no-repeat,linear-gradient(#000 0 0) right/30% 100% no-repeat}
+.scan-ov .linha{position:absolute;left:8%;right:8%;height:2px;background:var(--ac);box-shadow:0 0 12px var(--ac);animation:scanL 2s ease-in-out infinite}
+@keyframes scanL{0%,100%{top:10%}50%{top:88%}}
+.scan-ov .txt{position:relative;z-index:1;margin-top:26px;font-weight:700;font-size:17px;padding:0 24px}.scan-ov .sub{position:relative;z-index:1;margin-top:6px;font-size:14px;opacity:.8;padding:0 28px;max-width:420px}
+.scan-ov .fechar{position:absolute;z-index:2;top:calc(16px + env(safe-area-inset-top));right:16px;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:rgb(255 255 255/.18);color:#fff;font-weight:700;backdrop-filter:blur(6px)}
+.scan-ov .msg{position:relative;z-index:1;margin-top:14px;padding:10px 14px;border-radius:12px;background:rgb(220 38 38/.9);font-size:14px;font-weight:600;max-width:340px}
+@media (prefers-reduced-motion:reduce){.scan-ov .linha{animation:none;top:50%}}
 .mesa-scan{margin:14px 0 0;padding:14px;border-radius:14px;border:1px dashed var(--line);background:var(--card);font-size:14px;color:var(--mute);line-height:1.45}.mesa-scan b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:4px}
 .av-push{display:flex;gap:12px;align-items:center;margin:14px 0 4px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line));background:color-mix(in srgb,var(--ac) 7%,var(--bg));text-align:left}
 .av-push .ap-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ac);color:var(--onac)}.av-push .ap-ic svg{width:22px;height:22px}
@@ -561,6 +573,37 @@ let mesaAtual=(new URLSearchParams(location.search).get('mesa')||'').slice(0,12)
 const qrExigido=()=>restaurante.exigir_qr_mesa!==false,mesaTemQr=()=>!!(mesaAtual&&mesaK);
 let chamado='',chamadoEm=0,timerCham=null,motivoG='atendimento';
 const SINO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+/* ===== Leitor de QR da mesa dentro do cardápio ===== */
+let scanStream=null,scanLoop=0;
+function scanFecha(){cancelAnimationFrame(scanLoop);clearTimeout(scanLoop);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}document.querySelector('.scan-ov')?.remove();}
+function carregaJsQR(){return window.jsQR?Promise.resolve():new Promise((ok,erro)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';sc.onload=ok;sc.onerror=erro;document.head.appendChild(sc);});}
+function qrDaMesa(txt){try{const u=new URL(txt,location.href),r=u.searchParams.get('r'),m=(u.searchParams.get('mesa')||'').slice(0,12),k=(u.searchParams.get('k')||'').replace(/[^0-9a-f]/g,'').slice(0,32);
+  if(!r||!m)return{erro:'Esse QR code não é de uma mesa. Procure o QR com o número da mesa.'};
+  if(r!==restaurante.slug)return{erro:'Esse QR code é de outro restaurante.'};return{mesa:m,k};}catch(e){return{erro:'Não reconheci esse QR code. Tente de novo.'};}}
+async function escanearQr(){
+  const ov=document.createElement('div');ov.className='scan-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Escanear QR code da mesa');
+  ov.innerHTML='<video playsinline muted autoplay></video><button class="fechar" type="button">Cancelar</button><div class="moldura"><div class="linha"></div></div><div class="txt">Aponte para o QR code da mesa</div><div class="sub">Ele fica na mesa, com o número dela.</div>';
+  document.body.appendChild(ov);ov.querySelector('.fechar').onclick=scanFecha;
+  const msg=t=>{let m=ov.querySelector('.msg');if(!m){m=document.createElement('div');m.className='msg';ov.appendChild(m);}m.textContent=t;};
+  if(!navigator.mediaDevices?.getUserMedia){msg('Este navegador não abre a câmera. Use a câmera do celular para ler o QR code, ou digite o número da mesa.');return;}
+  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});}
+  catch(e){msg(/NotAllowed|Permission/i.test(e.name+e.message)?'Para escanear, permita o acesso à câmera. Ou digite o número da mesa.':'Não consegui abrir a câmera. Digite o número da mesa.');return;}
+  if(!document.body.contains(ov)){scanFecha();return;}
+  const v=ov.querySelector('video');v.srcObject=scanStream;try{await v.play();}catch(e){}
+  let det=null;try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']});}catch(e){}
+  if(!det){try{await carregaJsQR();}catch(e){msg('Não consegui carregar o leitor. Digite o número da mesa.');return;}}
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let ultimoErro='';
+  const achou=txt=>{const r=qrDaMesa(txt);if(r.erro){if(r.erro!==ultimoErro){ultimoErro=r.erro;msg(r.erro);}return false;}
+    mesaAtual=r.mesa;mesaK=r.k;guarda.set('mesa',mesaAtual);guarda.set('mesak',mesaK);try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
+    scanFecha();mesaBarra();abrirCarrinho();return true;};
+  const passo=async()=>{if(!scanStream)return;
+    if(v.readyState>=2&&v.videoWidth){
+      try{if(det){const c=await det.detect(v);if(c[0]&&achou(c[0].rawValue))return;}
+        else{const w=Math.min(720,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);
+          const q=window.jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(q&&q.data&&achou(q.data))return;}}catch(e){}}
+    scanLoop=setTimeout(()=>requestAnimationFrame(passo),120);};
+  passo();
+}
 /* ===== Notificação push: avisa mesmo com o cardápio fechado (ex.: no WhatsApp) ===== */
 const VAPID='BN9oL82Tcb-Pwez4N5nNp9CGwQCMvQy9xiMC9ETKsAREznYExrK5AbRBgn2j_-UAp-mOzxYgX573Wj6z4GCRPog';
 const ehIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -708,7 +751,8 @@ function abrirCarrinho(){
   if(tipoPedido==='mesa'){
     corpo=`${lista}<div class="line"><b>Total</b><b>${brl(sub)}</b></div>${seg}
       ${qrExigido()?(mesaTemQr()?`<div class="mesa-qr"><span>MESA</span><b>${esc(mesaAtual)}</b><small>identificada pelo QR code</small></div><input type="hidden" id="mesa" value="${esc(mesaAtual)}">`
-        :`<div class="mesa-scan"><b>Tem QR code na mesa?</b>Escaneie com a câmera do celular para acompanhar seus pedidos e chamar o garçom por aqui. Ou digite o número da mesa abaixo.</div>
+        :`<div class="mesa-scan"><b>Tem QR code na mesa?</b>Escaneie para acompanhar seus pedidos e chamar o garçom por aqui. Ou digite o número da mesa abaixo.
+          <button type="button" class="scan-bt" id="scanQr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>Escanear QR da mesa</button></div>
           <label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">`)
         :`<label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">`}
       <button class="pri" id="fin" style="width:100%;margin-top:16px">Enviar pedido para a cozinha</button><p class="erro hide" id="finErr" role="alert"></p>`;
@@ -785,6 +829,7 @@ function abrirCarrinho(){
   const sn=$('#dSn');if(sn){const ap=()=>{const n=$('#dNum');if(sn.checked){n.value='S/N';n.readOnly=true;}else{if(n.value==='S/N')n.value='';n.readOnly=false;}};sn.addEventListener('change',()=>{ap();if(!sn.checked)$('#dNum').focus();});ap();}
   function guardaForm(){const v=id=>{const e=$('#'+id);return e?e.value.trim():undefined;};
     Object.assign(cli,{nome:v('dNome')??cli.nome,telefone:v('dTel')??cli.telefone,cep:v('dCep')??cli.cep,rua:v('dRua')??cli.rua,numero:v('dNum')??cli.numero,complemento:v('dComp')??cli.complemento,bairro:v('dBairro')??cli.bairro,referencia:v('dRef')??cli.referencia});}
+  $('#scanQr')?.addEventListener('click',escanearQr);
   $('#fin').onclick=async()=>{
     const err=$('#finErr'),bt=$('#fin');err.classList.add('hide');const itensP=carrinho.map(x=>({item_id:x.item_id,qtd:x.qtd,obs:x.obs}));
     const falha=t=>{err.textContent=t;err.classList.remove('hide');};
