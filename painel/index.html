@@ -195,7 +195,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 07/12 · 17h25</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 07/12 · 23h20</span></div>
   </aside>
   <main class="main">
 <style>
@@ -528,6 +528,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .alarme .al-som:empty{display:none}.alarme .al-som{order:5;width:100%;font-size:12.5px;font-weight:700;background:rgb(0 0 0/.18);border-radius:8px;padding:6px 10px;text-align:center}
 @keyframes alPulse{50%{box-shadow:0 12px 32px rgb(0 0 0/.28),0 0 0 6px color-mix(in srgb,var(--ac) 35%,transparent)}}
 @media (prefers-reduced-motion:reduce){.alarme,.alarme .al-ic svg{animation:none}}
+.velha{margin:0 16px 4px;padding:8px 10px;border-radius:10px;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;font-size:12.5px;font-weight:600;line-height:1.35}
 .sem-qr{margin:2px 0 8px;padding:8px 10px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:12.5px;font-weight:600;line-height:1.35}
 .chamados{display:grid;gap:8px;margin-bottom:12px}.chamados:empty{display:none}
 .chamado{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 10%,#fff);border:1.5px solid var(--ac);animation:chIn .3s ease}
@@ -1600,27 +1601,34 @@ function toque(){const c=audio();if(!c||c.state!=='running')return false;
   const t=c.currentTime;[[0,1318.5],[0,659.3],[.42,1046.5],[.42,523.3]].forEach(([d,f],k)=>{const o=c.createOscillator(),g=c.createGain();o.type=k%2?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);
     g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(k%2?.35:.5,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.start(t+d);o.stop(t+d+.95);});
   try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}return true;}
-function pendencias(){const ch=chamados.map(c=>`Mesa ${c.mesa} chamou o garçom`),pn=pedidos.filter(x=>x.status==='novo').map(x=>x.tipo==='entrega'?`Novo delivery${x.numero?' nº '+x.numero:''}`:`Novo pedido · mesa ${(comandas.find(c=>c.id===x.comanda_id)||{}).mesa||''}`);return ch.concat(pn);}
+const novosVisiveis=()=>pedidos.filter(x=>x.status==='novo'&&(x.tipo==='entrega'||comandas.some(c=>c.id===x.comanda_id&&c.status==='aberta')));
+function pendencias(){const ch=chamados.map(c=>`Mesa ${c.mesa} chamou o garçom`),pn=novosVisiveis().map(x=>x.tipo==='entrega'?`Novo delivery${x.numero?' nº '+x.numero:''}`:`Novo pedido · mesa ${(comandas.find(c=>c.id===x.comanda_id)||{}).mesa||''}`);return ch.concat(pn);}
 function alarmeChecar(){const p=pendencias(),som=$('#pSom').checked,el=$('#alarme');
   if(!p.length){clearInterval(timerAlarme);timerAlarme=null;document.title=tituloOrig;el.classList.add('hide');return;}
   const bloq=som&&(!actx||actx.state!=='running');
   el.classList.remove('hide');el.classList.toggle('bloq',bloq);
   $('#alTx').innerHTML=`<b>${esc(p[0])}</b>${p.length>1?`<small>+ ${p.length-1} ${p.length===2?'aviso':'avisos'} esperando</small>`:'<small>Tocando até alguém responder</small>'}`;
   $('#alSom').textContent=bloq?'Toque aqui para ativar o som':'';
-  if(!timerAlarme){const ciclo=()=>{if($('#pSom').checked){const tem=[chamados.length&&toque,pedidos.some(x=>x.status==='novo')&&somPedido].filter(Boolean);if(tem.length)tem[vezAlarme++%tem.length]();}piscaT=!piscaT;document.title=piscaT?'🔔 '+pendencias()[0]:tituloOrig;};ciclo();timerAlarme=setInterval(ciclo,2600);}}
+  if(!timerAlarme){const ciclo=()=>{if($('#pSom').checked){const tem=[chamados.length&&toque,novosVisiveis().length&&somPedido].filter(Boolean);if(tem.length)tem[vezAlarme++%tem.length]();}piscaT=!piscaT;document.title=piscaT?'🔔 '+pendencias()[0]:tituloOrig;};ciclo();timerAlarme=setInterval(ciclo,2600);}}
 function bip(){alarmeChecar();}
 async function pedCarrega(){
   if(!R)return;const desde=new Date(Date.now()-36*36e5).toISOString();
-  const [a,b,ch]=await Promise.all([sb.from('comandas').select('*').eq('restaurante_id',R.id).gte('aberta_em',desde),sb.from('pedidos').select('*').eq('restaurante_id',R.id).gte('criado_em',desde),
+  const [a,ab,b,ch]=await Promise.all([sb.from('comandas').select('*').eq('restaurante_id',R.id).gte('aberta_em',desde),
+    sb.from('comandas').select('*').eq('restaurante_id',R.id).eq('status','aberta'),
+    sb.from('pedidos').select('*').eq('restaurante_id',R.id).gte('criado_em',desde),
     sb.from('chamados').select('*').eq('restaurante_id',R.id).is('atendido_em',null).gte('criado_em',new Date(Date.now()-2*36e5).toISOString())]);
-  if(a.error||b.error)return;chamados=ch.error?[]:(ch.data||[]).sort((x,y)=>new Date(x.criado_em)-new Date(y.criado_em));
+  if(a.error||b.error||ab.error)return;
+  // comandas abertas há mais tempo (ex.: mesa esquecida aberta) também aparecem, com todos os pedidos delas
+  const vistasC=new Set(a.data.map(c=>c.id));ab.data.forEach(c=>{if(!vistasC.has(c.id)){a.data.push(c);vistasC.add(c.id);}});
+  const velhas=ab.data.map(c=>c.id),vistosP=new Set(b.data.map(x=>x.id));
+  if(velhas.length){const o=await sb.from('pedidos').select('*').eq('restaurante_id',R.id).in('comanda_id',velhas);if(!o.error)o.data.forEach(x=>{if(!vistosP.has(x.id)){b.data.push(x);vistosP.add(x.id);}});}chamados=ch.error?[]:(ch.data||[]).sort((x,y)=>new Date(x.criado_em)-new Date(y.criado_em));
   const abertas=new Set(a.data.filter(c=>c.status==='aberta').map(c=>c.id));
   const ids=b.data.map(x=>x.id);let it=[];
   if(ids.length){const c=await sb.from('pedido_itens').select('*').eq('restaurante_id',R.id).in('pedido_id',ids);if(!c.error)it=c.data;}
   comandas=a.data;pedidos=b.data;pitens=it;
   const novos=pedidos.filter(x=>x.status==='novo').map(x=>x.id).concat(comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).map(c=>'conta:'+c.id)).concat(chamados.map(c=>'ch:'+c.id));
   vistos=new Set(novos);alarmeChecar();
-  const n=pedidos.filter(x=>x.status==='novo').length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length+chamados.length;
+  const n=novosVisiveis().length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length+chamados.length;
   $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);$('#bdgPedM').textContent=n+(n===1?' novo':' novos');$('#bdgPedM').classList.toggle('hide',!n);
   if(aba==='pedidos')pedRender(true);
 }
@@ -1658,6 +1666,7 @@ function pedRender(soDados){
   const chMesa=new Set(chamados.map(c=>c.mesa));
   $('#pMesas').innerHTML=ab.length?ab.map(c=>`<div class="mesa ${c.conta_pedida_em?'conta':''}">${c.conta_pedida_em?`<div class="aviso-conta">Pediu a conta ${minAtras(c.conta_pedida_em)}</div>`:''}
     <div class="mesa-h"><div><b>Mesa ${esc(c.mesa)}</b>${chMesa.has(c.mesa)?'<span class="ch-tag">● Chamando · </span>':''}<small>Comanda nº ${c.numero} · aberta ${minAtras(c.aberta_em)}</small></div></div>
+    ${Date.now()-new Date(c.aberta_em)>12*36e5?'<div class="velha">⚠ Esta conta está aberta há mais de 12 horas. Se os clientes já foram embora, feche a conta para a mesa começar uma conta nova.</div>':''}
     ${pedsDaComanda(c.id).map(pedHtml).join('')}
     <div class="mesa-f"><span><small class="mute">Parcial</small><br><b>${brl(subtotal(c.id))}</b></span><button class="pri" data-fechar="${c.id}">Fechar conta</button></div></div>`).join(''):'<div class="vazio">Nenhuma mesa aberta agora. Quando um cliente pedir pelo cardápio, a mesa aparece aqui.</div>';
   const ent=pedidos.filter(x=>x.tipo==='entrega').sort((a,b)=>new Date(b.criado_em)-new Date(a.criado_em));
