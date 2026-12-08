@@ -195,7 +195,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 07/12 · 23h20</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 08/12 · 00h40</span></div>
   </aside>
   <main class="main">
 <style>
@@ -528,6 +528,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .alarme .al-som:empty{display:none}.alarme .al-som{order:5;width:100%;font-size:12.5px;font-weight:700;background:rgb(0 0 0/.18);border-radius:8px;padding:6px 10px;text-align:center}
 @keyframes alPulse{50%{box-shadow:0 12px 32px rgb(0 0 0/.28),0 0 0 6px color-mix(in srgb,var(--ac) 35%,transparent)}}
 @media (prefers-reduced-motion:reduce){.alarme,.alarme .al-ic svg{animation:none}}
+.cli-nome{font-weight:500;opacity:.75}.cli-p{font-weight:700;color:var(--tx,#222)}
 .velha{margin:0 16px 4px;padding:8px 10px;border-radius:10px;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;font-size:12.5px;font-weight:600;line-height:1.35}
 .sem-qr{margin:2px 0 8px;padding:8px 10px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:12.5px;font-weight:600;line-height:1.35}
 .chamados{display:grid;gap:8px;margin-bottom:12px}.chamados:empty{display:none}
@@ -1602,7 +1603,7 @@ function toque(){const c=audio();if(!c||c.state!=='running')return false;
     g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(k%2?.35:.5,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.start(t+d);o.stop(t+d+.95);});
   try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}return true;}
 const novosVisiveis=()=>pedidos.filter(x=>x.status==='novo'&&(x.tipo==='entrega'||comandas.some(c=>c.id===x.comanda_id&&c.status==='aberta')));
-function pendencias(){const ch=chamados.map(c=>`Mesa ${c.mesa} chamou o garçom`),pn=novosVisiveis().map(x=>x.tipo==='entrega'?`Novo delivery${x.numero?' nº '+x.numero:''}`:`Novo pedido · mesa ${(comandas.find(c=>c.id===x.comanda_id)||{}).mesa||''}`);return ch.concat(pn);}
+function pendencias(){const ch=chamados.map(c=>`Mesa ${c.mesa} chamou o garçom`),pn=novosVisiveis().map(x=>x.tipo==='entrega'?`Novo delivery${x.numero?' nº '+x.numero:''}`:`Novo pedido · mesa ${(comandas.find(c=>c.id===x.comanda_id)||{}).mesa||''}${x.cliente_nome?' ('+x.cliente_nome+')':''}`);return ch.concat(pn);}
 function alarmeChecar(){const p=pendencias(),som=$('#pSom').checked,el=$('#alarme');
   if(!p.length){clearInterval(timerAlarme);timerAlarme=null;document.title=tituloOrig;el.classList.add('hide');return;}
   const bloq=som&&(!actx||actx.state!=='running');
@@ -1647,7 +1648,7 @@ const WA_REST=false; // avisos do restaurante: ligar quando a API oficial do Wha
 const avisoAuto=()=>{if(!WA_REST)return false;try{return localStorage.getItem('prato:avisoWa')!=='0';}catch(e){return true;}};
 const obsHtml=o=>{const m=String(o||'').match(/^Ponto: ([^·]+?)(?: · (.*))?$/);return m?`<small class="pt-ped">${esc(m[1])}</small>${m[2]?`<small>${esc(m[2])}</small>`:''}`:`<small>${esc(o)}</small>`;};
 const pixApp=x=>x.tipo==='entrega'&&x.pagamento==='pix'&&!!(R?.entrega_config?.pix?.chave||x.pago_em);
-function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}</span><span class="chip ${x.status}">${stTx(x)}</span></div>
+function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefone||'').replace(/\D/g,'');return `<div class="ped ${x.status}"><div class="ped-l"><span>${x.numero?`<b class="pnum">nº ${x.numero}</b> · `:''}${hora(x.criado_em)} · ${minAtras(x.criado_em)}${x.tipo!=='entrega'&&x.cliente_nome?` · <b class="cli-p">${esc(x.cliente_nome)}</b>`:''}</span><span class="chip ${x.status}">${stTx(x)}</span></div>
   ${x.sem_qr&&x.tipo!=='entrega'?'<div class="sem-qr">⚠ Mesa digitada pelo cliente (sem QR) · confira se ele está mesmo nesta mesa</div>':''}
   ${x.tipo==='entrega'?`<div class="ent"><span class="modo ${x.modo||'entrega'}">${x.modo==='retirada'?'Retirada no local':'Entrega'}</span>
     <div><b>${esc(x.cliente_nome)}</b>${tel?` · <a href="https://wa.me/${tel.length<=11?'55'+tel:tel}" target="_blank" rel="noopener">${esc(fmtTel(tel))}</a>`:''}</div>
@@ -1665,7 +1666,7 @@ function pedRender(soDados){
   $('#pChamados').innerHTML=chamados.map(c=>`<div class="chamado"><span class="ch-ic">${SINO}</span><span class="ch-t"><b>Mesa ${esc(c.mesa)} chamou</b><small>${esc(MOTG[c.motivo]||MOTG.atendimento)} · ${minAtras(c.criado_em)}</small></span><button class="sm pri" data-atender="${c.id}">Atendido</button></div>`).join('');
   const chMesa=new Set(chamados.map(c=>c.mesa));
   $('#pMesas').innerHTML=ab.length?ab.map(c=>`<div class="mesa ${c.conta_pedida_em?'conta':''}">${c.conta_pedida_em?`<div class="aviso-conta">Pediu a conta ${minAtras(c.conta_pedida_em)}</div>`:''}
-    <div class="mesa-h"><div><b>Mesa ${esc(c.mesa)}</b>${chMesa.has(c.mesa)?'<span class="ch-tag">● Chamando · </span>':''}<small>Comanda nº ${c.numero} · aberta ${minAtras(c.aberta_em)}</small></div></div>
+    <div class="mesa-h"><div><b>Mesa ${esc(c.mesa)}${c.cliente_nome?`<span class="cli-nome"> · ${esc(c.cliente_nome)}</span>`:''}</b>${chMesa.has(c.mesa)?'<span class="ch-tag">● Chamando · </span>':''}<small>Comanda nº ${c.numero} · aberta ${minAtras(c.aberta_em)}</small></div></div>
     ${Date.now()-new Date(c.aberta_em)>12*36e5?'<div class="velha">⚠ Esta conta está aberta há mais de 12 horas. Se os clientes já foram embora, feche a conta para a mesa começar uma conta nova.</div>':''}
     ${pedsDaComanda(c.id).map(pedHtml).join('')}
     <div class="mesa-f"><span><small class="mute">Parcial</small><br><b>${brl(subtotal(c.id))}</b></span><button class="pri" data-fechar="${c.id}">Fechar conta</button></div></div>`).join(''):'<div class="vazio">Nenhuma mesa aberta agora. Quando um cliente pedir pelo cardápio, a mesa aparece aqui.</div>';
@@ -1675,7 +1676,7 @@ function pedRender(soDados){
   const hoje=new Date();hoje.setHours(0,0,0,0);
   const fe=comandas.filter(c=>c.status==='fechada'&&new Date(c.fechada_em)>=hoje).sort((a,b)=>new Date(b.fechada_em)-new Date(a.fechada_em));
   const somaDia=fe.reduce((s,c)=>s+(+c.total||0),0);
-  $('#pFechadas').innerHTML=fe.length?`<div class="hist">${fe.map(c=>`<div class="hist-r"><span><b>Mesa ${esc(c.mesa)}</b> · comanda nº ${c.numero}<small>${hora(c.fechada_em)}${c.forma_pagamento?' · '+esc(c.forma_pagamento):''}</small></span><b>${brl(c.total)}</b><button class="sm" data-reimp="${c.id}">Reimprimir</button></div>`).join('')}<div class="hist-r" style="background:#faf9f7"><b>Total do dia</b><b>${brl(somaDia)}</b><span></span></div></div>`:'<div class="vazio">Nenhuma conta fechada hoje.</div>';
+  $('#pFechadas').innerHTML=fe.length?`<div class="hist">${fe.map(c=>`<div class="hist-r"><span><b>Mesa ${esc(c.mesa)}</b>${c.cliente_nome?' · '+esc(c.cliente_nome):''} · comanda nº ${c.numero}<small>${hora(c.fechada_em)}${c.forma_pagamento?' · '+esc(c.forma_pagamento):''}</small></span><b>${brl(c.total)}</b><button class="sm" data-reimp="${c.id}">Reimprimir</button></div>`).join('')}<div class="hist-r" style="background:#faf9f7"><b>Total do dia</b><b>${brl(somaDia)}</b><span></span></div></div>`:'<div class="vazio">Nenhuma conta fechada hoje.</div>';
 }
 $('#pAtualizar').onclick=()=>pedCarrega();
 $('#pSom').onchange=()=>alarmeChecar();
