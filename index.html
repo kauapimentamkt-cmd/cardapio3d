@@ -708,9 +708,10 @@ function abrirCarrinho(){
   if(tipoPedido==='mesa'){
     corpo=`${lista}<div class="line"><b>Total</b><b>${brl(sub)}</b></div>${seg}
       ${qrExigido()?(mesaTemQr()?`<div class="mesa-qr"><span>MESA</span><b>${esc(mesaAtual)}</b><small>identificada pelo QR code</small></div><input type="hidden" id="mesa" value="${esc(mesaAtual)}">`
-        :`<div class="mesa-scan"><b>Escaneie o QR code da sua mesa</b>Para pedir na mesa, aponte a câmera do celular para o QR code que está na mesa. Assim o pedido vai certinho para você.</div>`)
+        :`<div class="mesa-scan"><b>Tem QR code na mesa?</b>Escaneie com a câmera do celular para acompanhar seus pedidos e chamar o garçom por aqui. Ou digite o número da mesa abaixo.</div>
+          <label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">`)
         :`<label for="mesa">Número da mesa</label><input id="mesa" inputmode="numeric" maxlength="12" value="${esc(mesaAtual)}" placeholder="Ex.: 5">`}
-      ${qrExigido()&&!mesaTemQr()?'':'<button class="pri" id="fin" style="width:100%;margin-top:16px">Enviar pedido para a cozinha</button>'}<p class="erro hide" id="finErr" role="alert"></p>`;
+      <button class="pri" id="fin" style="width:100%;margin-top:16px">Enviar pedido para a cozinha</button><p class="erro hide" id="finErr" role="alert"></p>`;
   }else{
     if(!c.retirada)modoDel='entrega';
     const pags=(c.pagamentos||[]).filter(p=>PAGS[p]);if(!pags.includes(cli.pagamento))cli.pagamento=pags[0]||'';
@@ -792,6 +793,9 @@ function abrirCarrinho(){
       bt.disabled=true;bt.textContent='Enviando…';
       let resp;try{resp=await rpc('fazer_pedido',{p_slug:restaurante.slug,p_tipo:'mesa',p_itens:itensP,p_mesa:mesa,p_chave:mesa===mesaAtual?mesaK:''});}
       catch(e){bt.disabled=false;bt.textContent='Enviar pedido para a cozinha';falha(/indispon/.test(e.message)?'Algum item ficou indisponível agora. Revise o pedido.':/qr da mesa/i.test(e.message)?'Escaneie de novo o QR code da sua mesa para pedir.':/muitos pedidos/.test(e.message)?'Muitos pedidos seguidos nesta mesa. Chame o garçom, por favor.':'Não conseguimos enviar. Tente de novo ou chame o garçom.');return;}
+      if(resp?.confirmar_mesa){carrinho=[];atualizaBarra();
+        abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Seu pedido chegou na cozinha para a <b>Mesa ${esc(mesa)}</b>. Como foi sem o QR code, a equipe vai confirmar a mesa com você rapidinho.</p><p class="sample" style="margin-top:-4px">Dica: escaneando o QR code da mesa você acompanha os pedidos e chama o garçom pelo celular.</p>
+          <button class="pri" data-close style="width:100%">Continuar no cardápio</button></div>`,true);return;}
       if(mesa!==mesaAtual){mesaAtual=mesa;mesaK='';}guarda.set('mesa',mesa);guarda.set('mesak',mesaK);if(resp?.comanda){comanda=resp.comanda;guarda.set('comanda',comanda);}
       carrinho=[];atualizaBarra();mesaAtualiza();
       abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Já chegou na cozinha da <b>Mesa ${esc(mesa)}</b>. Acompanhe tudo em <b>Minha mesa</b>, peça mais quando quiser e peça a conta por lá.</p>${blocoAviso(comanda?'m:'+comanda:'')}
