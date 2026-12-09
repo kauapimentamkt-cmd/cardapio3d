@@ -370,9 +370,13 @@ model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(
 .gload{position:absolute;left:12px;top:12px;font-size:13px;background:rgb(0 0 0/.6);color:#fff;padding:4px 10px;border-radius:99px}
 .ghint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:13px;background:rgb(0 0 0/.55);color:#fff;padding:5px 12px;border-radius:99px;white-space:nowrap}
 
-.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;height:min(460px,52vh);background:#fff;scrollbar-width:none}
-.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start}
-@media(max-width:760px){.gal{height:42vh}}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;height:min(460px,52vh);background:#f2ede8;scrollbar-width:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+@media(max-width:760px){.gal{height:auto;aspect-ratio:4/3;max-height:52vh}}
+.gal-w{position:relative}
+.gal-b{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:0;background:rgb(255 255 255/.88);color:#1c1917;font-size:22px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 14px -4px rgb(0 0 0/.4);cursor:pointer}
+.gal-a{left:10px}.gal-p{right:10px}
+.gal-n{position:absolute;right:12px;bottom:12px;font-size:12px;font-weight:700;color:#fff;background:rgb(0 0 0/.55);border-radius:99px;padding:4px 10px;backdrop-filter:blur(4px)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .tags span{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
 .qty{display:flex;align-items:center;gap:10px}.qty span{min-width:2ch;text-align:center;font-weight:600}
@@ -573,7 +577,7 @@ function abrirItem(it){
   let q=1;if(it.modelo_3d||it.giro)abertos3d++;
   const v3d=it.modelo_3d?`<model-viewer id="mv" src="${esc(urlModelo(it.modelo_3d))}" alt="${esc(it.nome)} em 3D" camera-controls camera-orbit="0deg 55deg 0.5m" min-camera-orbit="auto 0deg 0.25m" max-camera-orbit="auto 80deg 0.9m" exposure="1.05" shadow-intensity="1" shadow-softness="0.8" environment-image="neutral" interaction-prompt="none" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" touch-action="none"><span slot="ar-button"></span></model-viewer><p class="sample" style="margin:6px 0 0">Arraste para girar · role ou pince para aproximar</p>`:'';
   const vAR=it.modelo_3d?`<button class="arbtn" id="arbtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Ver na minha mesa <small>tamanho real</small></button><div id="arqr" class="arqr hide"></div>`:'';
-  const vfot=it.fotos.length?`<div class="gal" id="gal">${it.fotos.map((f,k)=>`<img src="${esc(f)}" alt="${esc(it.nome)}, foto ${k+1}">`).join('')}</div>${it.fotos.length>1?`<div class="row" style="margin-top:6px"><button data-g="-1" aria-label="Foto anterior">‹</button><span class="sample" id="gn">1 / ${it.fotos.length}</span><button data-g="1" aria-label="Próxima foto">›</button></div>`:''}`:'';
+  const vfot=it.fotos.length?`<div class="gal-w"><div class="gal" id="gal">${it.fotos.map((f,k)=>`<img src="${esc(f)}" alt="${esc(it.nome)}, foto ${k+1}">`).join('')}</div>${it.fotos.length>1?`<button class="gal-b gal-a" data-g="-1" aria-label="Foto anterior">‹</button><button class="gal-b gal-p" data-g="1" aria-label="Próxima foto">›</button><span class="gal-n" id="gn">1 / ${it.fotos.length}</span>`:''}</div>`:'';
   const vgir=it.giro?`<div class="giro" id="giro"><img id="gimg" alt="${esc(it.nome)} girando em 360°" draggable="false"><div class="gload" id="gload">Carregando 0%</div><span class="ghint">⟷ Arraste para girar o prato</span></div>
     <div class="gctl" id="gctl"><button data-gr="-1" aria-label="Girar para a esquerda">⟲</button><button data-gr="1" aria-label="Girar para a direita">⟳</button>
     <span class="gsep"></span><button data-z="0.8" aria-label="Diminuir zoom">−</button><span id="gz" class="sample">100%</span><button data-z="1.25" aria-label="Aumentar zoom">+</button>
