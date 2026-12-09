@@ -196,7 +196,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 21h10</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 21h40</span></div>
   </aside>
   <main class="main">
 <style>
@@ -226,6 +226,19 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .pk-ok{padding-top:34px}.pk-okic{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:#16a34a;color:#fff;box-shadow:0 0 0 8px rgb(22 163 74/.18);animation:plOkB .6s cubic-bezier(.2,1.5,.4,1) .15s both}
 .pk-ok .pk-sub b{color:#fff}
 @keyframes plOkB{0%{transform:scale(0)}100%{transform:scale(1)}}
+.pk-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;max-width:1120px;margin:8px auto 22px}
+.pk-grade .pk{max-width:none;margin:0;display:flex;flex-direction:column;padding-top:48px}
+.pk-grade .pk-lista{margin-bottom:22px;flex:1;align-content:start;width:100%}.pk-grade .pk-lista li{font-size:14.5px;align-items:flex-start}.pk-grade .pk-lista i{margin-top:1px}
+.pk-grade .pk.dest{border:1.5px solid var(--ac);box-shadow:0 24px 50px -24px rgb(217 72 15/.55)}
+.pk-tag{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--ac);color:#fff;white-space:nowrap}
+.pk-tag.neutro{background:rgb(255 255 255/.12)}
+.pk-grade .pk-logo{margin-top:0}
+.pk-lista li.tudo{font-weight:600;color:#fff}.pk-lista li.tudo i{background:transparent;border:1.5px solid var(--ac);color:var(--ac)}
+.pk-breve{font:600 10px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgb(255 255 255/.12);color:#d6d3d1;margin-left:2px;white-space:nowrap;display:inline-block}
+.pk-btn.sec{background:rgb(255 255 255/.1);color:#fff;border:1px solid rgb(255 255 255/.18)}.pk-btn.sec:hover{background:rgb(255 255 255/.16)}
+.pk-btn[disabled]{opacity:.6;cursor:default}
+@media(max-width:980px){.pk-grade{grid-template-columns:1fr;max-width:420px}.pk-grade #plHero{order:-1}}
+#plPop .pk-tag{display:none}#plPop .pk-logo{margin-top:0}
 .pk-nome{margin:20px 0 2px;font-size:22px;font-weight:700;letter-spacing:.01em}
 .pk-sub{margin:0;font-size:15px;color:#d6d3d1}
 .pk-preco{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:20px 0 22px}
@@ -639,15 +652,18 @@ h2.sec{font-size:18px;margin:26px 0 10px}
     <h2>Seu cardápio está pausado</h2>
     <p class="mute" style="margin:6px 0 0">Enquanto o plano estiver pausado, o cardápio não aparece para os clientes e o painel fica só para consulta. Todos os seus pratos, fotos e configurações continuam guardados. É só regularizar que volta tudo na hora.</p>
   </div>
+  <div class="pk-grade" id="plGrade">
   <div class="pk" id="plHero">
+    <span class="pk-tag" id="plTag">Seu plano</span>
     <img src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" class="pk-logo">
-    <h2 class="pk-nome">PLANO PRO</h2>
-    <p class="pk-sub">Tudo liberado para o seu restaurante</p>
+    <h2 class="pk-nome" id="plNome">PLANO PRO</h2>
+    <p class="pk-sub" id="plSub">Tudo liberado para o seu restaurante</p>
     <div class="pk-preco" id="plValor"></div>
-    <ul class="pk-lista"><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Cardápio com link e QR code</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pratos ilimitados com fotos</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pedidos em tempo real</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pix com QR code</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Conta impressa</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Chamar garçom</li></ul>
+    <ul class="pk-lista" id="plLista"></ul>
     <button type="button" class="pk-btn" id="plIrPagar">Assinar agora</button>
     <p class="pk-st"><span class="st-plano" id="plSt"></span> <span id="plVenceTx">Vencimento</span> <b id="plVence"></b> <span class="pl-dias" id="plDias"></span></p>
     <button type="button" class="pk-cod" id="plCodBtn" title="Copiar código">Código <b id="plCod"></b></button>
+  </div>
   </div>
   <div class="box pl-box" id="plPagBox">
     <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><h2>Pagamento</h2><p id="plPagTx">Pix ou cartão, com pagamento seguro pelo Asaas. Pagou, o plano é liberado sozinho.</p></div></div>
@@ -1108,7 +1124,7 @@ async function carregaTudo(rid){
     sb.from('categorias').select('*').eq('restaurante_id',rid).order('ordem'),sb.from('itens').select('*').eq('restaurante_id',rid).order('ordem')]);
   const e=a.error||b.error||c.error||d.error;if(e)throw e;
   R=a.data;cards=b.data;cats=c.data;itens=d.data;
-  const s=await sb.from('assinaturas').select('*').eq('restaurante_id',rid).maybeSingle();ASS=s.data||null;await carregaPlat();
+  const s=await sb.from('assinaturas').select('*').eq('restaurante_id',rid).maybeSingle();ASS=s.data||null;await Promise.all([carregaPlat(),plCarregaPlanos()]);
   sb.rpc('sou_admin').then(({data})=>$('#aAdmin').classList.toggle('hide',!data));
   planoRender();pedLigar();
   $('#aNome').textContent=R.nome;$('#aNomeM').textContent=R.nome;$('#aVer').href=SITE+'?r='+encodeURIComponent(R.slug);
@@ -1298,6 +1314,7 @@ function planoRender(){
   const rot={teste:'Teste grátis',ativo:'Ativo',atrasado:'Pagamento pendente',pausado:'Pausado'}[s.estado];
   $('#plSt').textContent=rot;$('#plSt').className='st-plano '+s.estado;
   $('#plCod').textContent=R?.codigo||'—';
+  plGradeRender();
   $('#plValor').innerHTML=ASS?`<small>R$</small><b>${(+ASS.valor_mensal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</b><span>/mês</span>`:'—';
   $('#plIrPagar').textContent={teste:'Assinar agora',ativo:'Ver pagamento',atrasado:'Pagar agora',pausado:'Reativar meu cardápio'}[s.estado];
   $('#plDias').textContent=s.estado==='pausado'?'· pausado':s.estado==='atrasado'?`· pausa em ${s.dias} dia${s.dias>1?'s':''}`:s.dias<=1?'· vence hoje':`· faltam ${s.dias} dias`;
@@ -1311,6 +1328,34 @@ function planoRender(){
   f.className='faixa '+cls+(html?'':' hide');f.innerHTML=html+(html&&aba!=='plano'?'<button class="sm" type="button" data-ir-plano>Ver meu plano</button>':'');
 }
 
+
+/* ---------- PLANOS (Start / Pro / Max) ---------- */
+const CK_I='<i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>';
+const PLANOS={
+  start:{nome:'START',sub:'Para começar no digital',valor:159.90,itens:['Cardápio com link e QR code','Pratos ilimitados com fotos','Pedidos de mesa e delivery com alarme','Pix com QR code no delivery','Chamar garçom','Conta impressa com a logo','1 cardápio']},
+  pro:{nome:'PRO',sub:'Para o restaurante organizado',valor:349.90,dest:true,itens:['+Tudo do Start, mais:','QR por mesa protegido','Nome do cliente no pedido','Aviso de pedido pronto no celular do cliente','Vários cardápios (almoço, jantar, bebidas)','Resumo do dia (aba Hoje)']},
+  max:{nome:'MAX',sub:'Seu restaurante com inteligência artificial',valor:449.90,itens:['+Tudo do Pro, mais:','Garçom IA no cardápio|breve','Cardápio em inglês e espanhol|breve','IA que escreve as descrições|breve','Relatório semanal no WhatsApp|breve','Suporte prioritário']}};
+const ORDEM_PL=['start','pro','max'];
+const planoAtual=()=>PLANOS[ASS?.plano]?ASS.plano:'pro';
+const precoHtml=v=>`<small>R$</small><b>${(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</b><span>/mês</span>`;
+const listaHtml=it=>it.map(t=>{const tudo=t[0]==='+',[tx,br]=(tudo?t.slice(1):t).split('|');return`<li${tudo?' class="tudo"':''}>${CK_I}<span>${esc(tx)}${br?' <span class="pk-breve">em breve</span>':''}</span></li>`;}).join('');
+async function plCarregaPlanos(){try{const{data}=await sb.from('planos').select('*').eq('ativo',true);(data||[]).forEach(p=>{if(PLANOS[p.id])PLANOS[p.id].valor=+p.valor;});}catch(e){}}
+function plGradeRender(){const g=$('#plGrade'),hero=$('#plHero');if(!g||!hero)return;const atual=planoAtual();
+  g.querySelectorAll('.pk-outro').forEach(n=>n.remove());
+  const P=PLANOS[atual];$('#plNome').textContent='PLANO '+P.nome;$('#plSub').textContent=P.sub;$('#plLista').innerHTML=listaHtml(P.itens);
+  hero.classList.toggle('dest',true);$('#plTag').textContent='Seu plano';
+  ORDEM_PL.forEach(id=>{if(id===atual){g.appendChild(hero);return;}const p=PLANOS[id],sobe=ORDEM_PL.indexOf(id)>ORDEM_PL.indexOf(atual);
+    const c=document.createElement('div');c.className='pk pk-outro';
+    c.innerHTML=`${p.dest?'<span class="pk-tag neutro">Mais escolhido</span>':''}<img src="${$('#plHero .pk-logo').getAttribute('src')}" alt="" class="pk-logo"><h2 class="pk-nome">PLANO ${p.nome}</h2><p class="pk-sub">${esc(p.sub)}</p><div class="pk-preco">${precoHtml(p.valor)}</div><ul class="pk-lista">${listaHtml(p.itens)}</ul><button type="button" class="pk-btn sec" data-trocar="${id}">Mudar para o ${p.nome[0]+p.nome.slice(1).toLowerCase()}</button>`;
+    g.appendChild(c);});}
+$('#plGrade').addEventListener('click',async e=>{const b=e.target.closest('[data-trocar]');if(!b)return;const id=b.dataset.trocar,p=PLANOS[id];
+  if(trancado()){abreDestrava('plano');return;}
+  const nm=p.nome[0]+p.nome.slice(1).toLowerCase();
+  if(!confirm(`Mudar para o plano ${nm} por ${brl(p.valor)}/mês?\n\nA mensalidade passa a ser ${brl(p.valor)} a partir de agora, inclusive na cobrança em aberto.`))return;
+  b.disabled=true;b.textContent='Mudando…';
+  const{data,error}=await sb.rpc('trocar_plano',{p_rid:R.id,p_plano:id});
+  if(error){b.disabled=false;plGradeRender();return falhou(error);}
+  ASS={...ASS,...data};planoRender();toast(`Pronto! Agora você está no plano ${nm}.`);pgCarrega(true);});
 /* aviso que salta na tela quando o plano venceu */
 let plPopT=null;
 // o aviso volta sempre, menos na aba Meu plano (onde se paga), com a senha do responsável aberta,
