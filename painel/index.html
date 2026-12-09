@@ -196,7 +196,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 18h</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 18h20</span></div>
   </aside>
   <main class="main">
 <style>
@@ -212,6 +212,17 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .pk::after{inset:auto auto -20% -35%;width:100%;height:55%;background:radial-gradient(closest-side,rgb(255 255 255/.32),rgb(255 255 255/.12) 50%,transparent 78%);animation:fumaca 22s ease-in-out infinite alternate-reverse}
 @media (prefers-reduced-motion:reduce){.pk::before,.pk::after{animation:none}}
 .pk-logo{height:34px;width:auto;display:block;margin:0 auto}
+.plpop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgb(12 10 9/.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:plpopF .25s ease-out;overflow-y:auto}
+.plpop-in{position:relative;width:100%;max-width:380px;animation:plpopS .55s cubic-bezier(.2,1.4,.4,1) both}
+.plpop-tit{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;color:#fff;font:600 15px Inter,sans-serif;text-shadow:0 1px 8px rgb(0 0 0/.4)}
+.plpop-tit i{width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 4px rgb(239 68 68/.3);animation:plpopP 1.4s ease-in-out infinite}
+.plpop .pk{margin:0 auto}
+.plpop-x{position:absolute;top:34px;right:-6px;z-index:2;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid #333;background:#111;color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+@media(max-width:420px){.plpop-x{right:4px;top:40px}}
+@keyframes plpopF{from{opacity:0}to{opacity:1}}
+@keyframes plpopS{0%{opacity:0;transform:translateY(60px) scale(.7)}100%{opacity:1;transform:none}}
+@keyframes plpopP{50%{box-shadow:0 0 0 8px rgb(239 68 68/0)}}
+@media (prefers-reduced-motion:reduce){.plpop,.plpop-in,.plpop-tit i{animation:none}}
 .pk-nome{margin:20px 0 2px;font-size:22px;font-weight:700;letter-spacing:.01em}
 .pk-sub{margin:0;font-size:15px;color:#d6d3d1}
 .pk-preco{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:20px 0 22px}
@@ -1086,7 +1097,7 @@ async function iniciar(){
   const {data:mem,error}=await sb.from('membros').select('restaurante_id,papel').eq('user_id',session.user.id);
   if(error){toast('Erro ao carregar seu acesso',true);tela('login');return;}
   if(!mem?.length){$('#oiEmail').textContent='Conectado como '+(session.user.email||'');tela('semacesso');setTimeout(()=>$('#nNome').focus(),50);return;}
-  await carregaTudo(mem[0].restaurante_id);await gestaoCarrega();if(trancado()&&GESTAO.includes(aba))aba='pedidos';tela('app');mostraAba(situacao().estado==='pausado'?'plano':aba);
+  await carregaTudo(mem[0].restaurante_id);await gestaoCarrega();if(trancado()&&GESTAO.includes(aba))aba='pedidos';tela('app');mostraAba(situacao().estado==='pausado'?'plano':aba);setTimeout(plPopAbre,700);
   try{if(sessionStorage.getItem('prato:novaSenha')&&GST.login_recente&&GST.dono){sessionStorage.removeItem('prato:novaSenha');abreDestrava('restaurante','criar');}}catch(e){}
 }
 async function carregaTudo(rid){
@@ -1275,6 +1286,20 @@ function planoRender(){
   else if(pausado){cls='atraso';html=`<span><b>Cardápio pausado</b>Os clientes não estão vendo seu cardápio. Regularize o plano para voltar na hora.</span>`;}
   f.className='faixa '+cls+(html?'':' hide');f.innerHTML=html+(html&&aba!=='plano'?'<button class="sm" type="button" data-ir-plano>Ver meu plano</button>':'');
 }
+
+/* aviso que salta na tela quando o plano venceu */
+function plPopAbre(){const s=situacao();if(s.estado!=='atrasado'&&s.estado!=='pausado')return;
+  if(s.estado==='atrasado'){try{const k='prato:popPlano:'+R.id+':'+(ASS?.vence_em||'');if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}}
+  if($('#plPop'))return;const c=$('#plHero').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  const tit=s.estado==='pausado'?'Seu plano venceu e o cardápio foi pausado':`Seu plano venceu · o cardápio pausa em ${s.dias} dia${s.dias>1?'s':''}`;
+  const o=document.createElement('div');o.className='plpop';o.id='plPop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',tit);
+  o.innerHTML=`<div class="plpop-in"><p class="plpop-tit"><i></i>${esc(tit)}</p><button type="button" class="plpop-x" aria-label="Fechar">×</button></div>`;
+  o.querySelector('.plpop-in').appendChild(c);document.body.appendChild(o);
+  const fecha=()=>{o.remove();document.removeEventListener('keydown',tecla);};const tecla=e=>{if(e.key==='Escape')fecha();};document.addEventListener('keydown',tecla);
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.plpop-x'))fecha();});
+  const b=c.querySelector('.pk-btn');b.textContent='Pagar agora';b.onclick=()=>{fecha();mostraAba('plano');setTimeout(()=>$('#plPagBox')?.scrollIntoView({behavior:'smooth',block:'start'}),250);};
+  const cod=c.querySelector('.pk-cod');if(cod)cod.remove();
+  setTimeout(()=>b.focus(),400);}
 $('#faixa').addEventListener('click',e=>{if(e.target.closest('[data-ir-plano]'))mostraAba('plano');});
 $('#plIrPagar').onclick=()=>$('#plPagBox').scrollIntoView({behavior:'smooth',block:'start'});
 $('#plCodBtn').onclick=async()=>{const c=$('#plCod').textContent;try{await navigator.clipboard.writeText(c);toast('Código '+c+' copiado');}catch(e){}};
