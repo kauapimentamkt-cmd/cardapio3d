@@ -983,7 +983,9 @@ const gvChave=()=>'prato:garcom:'+slugAtual();
 const gvCliente=(()=>{try{let c=localStorage.getItem('prato:cliente');if(!c){c=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('prato:cliente',c);}return c;}catch(e){return '';}})();
 function gvCarrega(){try{GV.msgs=JSON.parse(sessionStorage.getItem(gvChave())||'[]');}catch(e){GV.msgs=[];}}
 function gvSalva(){try{sessionStorage.setItem(gvChave(),JSON.stringify(GV.msgs.slice(-30)));}catch(e){}}
-function gvLiga(){const pode=!restaurante.indisponivel&&restaurante.garcom_ia!==false&&!!itens.length;
+function gvPlano(){const sl=slugAtual();if(GV.plSlug===sl)return;GV.plSlug=sl;GV.permitido=false;
+  rpc('garcom_disponivel',{p_slug:sl}).then(v=>{GV.permitido=v===true;gvLiga();}).catch(()=>{});}
+function gvLiga(){gvPlano();const pode=GV.permitido===true&&!restaurante.indisponivel&&restaurante.garcom_ia!==false&&!!itens.length;
   $('#gvBola').classList.toggle('hide',!pode||GV.aberto);if(!pode){$('#gvBox').classList.add('hide');$('#gvDica').classList.add('hide');return;}
   if(!GV.carregou){GV.carregou=true;gvCarrega();
     try{if(!sessionStorage.getItem('prato:gvdica')){sessionStorage.setItem('prato:gvdica','1');setTimeout(()=>{if(GV.aberto)return;const d=$('#gvDica');d.textContent='Oi! Eu sou o Pedrô, posso anotar seu pedido? 😉';d.classList.remove('hide');setTimeout(()=>d.classList.add('hide'),7000);},2500);}}catch(e){}}}

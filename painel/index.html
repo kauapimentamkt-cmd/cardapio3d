@@ -196,7 +196,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 21h40</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 22h40</span></div>
   </aside>
   <main class="main">
 <style>
@@ -1333,8 +1333,8 @@ function planoRender(){
 const CK_I='<i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>';
 const PLANOS={
   start:{nome:'START',sub:'Para começar no digital',valor:159.90,itens:['Cardápio com link e QR code','Pratos ilimitados com fotos','Pedidos de mesa e delivery com alarme','Pix com QR code no delivery','Chamar garçom','Conta impressa com a logo','1 cardápio']},
-  pro:{nome:'PRO',sub:'Para o restaurante organizado',valor:349.90,dest:true,itens:['+Tudo do Start, mais:','QR por mesa protegido','Nome do cliente no pedido','Aviso de pedido pronto no celular do cliente','Vários cardápios (almoço, jantar, bebidas)','Resumo do dia (aba Hoje)']},
-  max:{nome:'MAX',sub:'Seu restaurante com inteligência artificial',valor:449.90,itens:['+Tudo do Pro, mais:','Garçom IA no cardápio|breve','Cardápio em inglês e espanhol|breve','IA que escreve as descrições|breve','Relatório semanal no WhatsApp|breve','Suporte prioritário']}};
+  pro:{nome:'PRO',sub:'Para o restaurante organizado',valor:349.90,dest:true,itens:['+Tudo do Start, mais:','QR por mesa protegido','Nome do cliente no pedido','Aviso de pedido pronto no celular do cliente','Vários cardápios (almoço, jantar, bebidas)','Resumo do dia (aba Hoje)','Pedrô, garçom com IA (150 mensagens/dia)']},
+  max:{nome:'MAX',sub:'Seu restaurante com inteligência artificial',valor:449.90,itens:['+Tudo do Pro, mais:','Pedrô com uso ampliado (600 mensagens/dia)','Cardápio em inglês e espanhol|breve','IA que escreve as descrições|breve','Relatório semanal no WhatsApp|breve','Suporte prioritário']}};
 const ORDEM_PL=['start','pro','max'];
 const planoAtual=()=>PLANOS[ASS?.plano]?ASS.plano:'pro';
 const precoHtml=v=>`<small>R$</small><b>${(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</b><span>/mês</span>`;
