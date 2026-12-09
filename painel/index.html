@@ -196,7 +196,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 19h</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 19h30</span></div>
   </aside>
   <main class="main">
 <style>
@@ -223,6 +223,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 @keyframes plpopS{0%{opacity:0;transform:translateY(60px) scale(.7)}100%{opacity:1;transform:none}}
 @keyframes plpopP{50%{box-shadow:0 0 0 8px rgb(239 68 68/0)}}
 @media (prefers-reduced-motion:reduce){.plpop,.plpop-in,.plpop-tit i{animation:none}}
+.pk-ok{padding-top:34px}.pk-okic{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:#16a34a;color:#fff;box-shadow:0 0 0 8px rgb(22 163 74/.18);animation:plOkB .6s cubic-bezier(.2,1.5,.4,1) .15s both}
+.pk-ok .pk-sub b{color:#fff}
+@keyframes plOkB{0%{transform:scale(0)}100%{transform:scale(1)}}
 .pk-nome{margin:20px 0 2px;font-size:22px;font-weight:700;letter-spacing:.01em}
 .pk-sub{margin:0;font-size:15px;color:#d6d3d1}
 .pk-preco{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:20px 0 22px}
@@ -1211,10 +1214,30 @@ async function pgAssinar(forma){
   catch(e){PG.enviando=false;pgRender();return pgAviso(e.message);}
   PG.enviando=false;pgRender();pgVigia();}
 function pgAviso(m){const e=$('#pgErr');if(e){e.textContent=m;e.classList.remove('hide');}else toast(m,true);}
-function pgVigia(){clearInterval(PG.poll);if(!PG.d?.cobranca)return;PG.desde=Date.now();
-  PG.poll=setInterval(async()=>{if(document.hidden||aba!=='plano')return;if(Date.now()-PG.desde>20*60e3){clearInterval(PG.poll);return;}
-    const antes=ASS?.vence_em;const s=await sb.from('assinaturas').select('*').eq('restaurante_id',R.id).maybeSingle();
-    if(s.data&&s.data.vence_em!==antes){ASS=s.data;planoRender();toast('Pagamento confirmado! Seu plano foi renovado.');pgCarrega(true);}},7000);}
+function pgVigia(){}
+/* pagamento confirmado na hora: tempo real + conferência rápida enquanto houver cobrança aberta */
+const plVencido=()=>['atrasado','pausado'].includes(situacao().estado);
+function plAtualiza(novo){if(!novo||!ASS||novo.restaurante_id&&R&&novo.restaurante_id!==R.id)return;
+  const antes=ASS.vence_em,eraVencido=plVencido();ASS={...ASS,...novo};
+  if(novo.vence_em===antes&&!eraVencido){planoRender();return;}
+  planoRender();
+  if(new Date(novo.vence_em).getTime()>new Date(antes).getTime()&&!plVencido())plPagoOk(eraVencido);}
+async function plConfere(){if(!R||document.hidden)return;if(!plVencido()&&!PG.d?.cobranca)return;
+  try{const{data}=await sb.from('assinaturas').select('*').eq('restaurante_id',R.id).maybeSingle();if(data)plAtualiza(data);}catch(e){}}
+setInterval(plConfere,3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)plConfere();});
+window.addEventListener('focus',()=>plConfere());
+async function plPagoOk(estavaPausado){
+  clearTimeout(plPopT);$('#plPop')?.remove();$('#plOk')?.remove();
+  const o=document.createElement('div');o.className='plpop';o.id='plOk';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Pagamento confirmado');
+  o.innerHTML=`<div class="plpop-in"><div class="pk pk-ok"><span class="pk-okic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+    <h2 class="pk-nome">Pagamento confirmado!</h2><p class="pk-sub">Seu plano está ativo até <b>${esc(dataBR(ASS.vence_em))}</b>.${estavaPausado?' Seu cardápio já voltou ao ar.':''}</p>
+    <button type="button" class="pk-btn" style="margin-top:22px">Continuar</button></div></div>`;
+  document.body.appendChild(o);const fecha=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.pk-btn'))fecha();});
+  setTimeout(()=>o.querySelector('.pk-btn')?.focus(),300);
+  try{if(navigator.vibrate)navigator.vibrate([60,40,60]);}catch(e){}
+  if(estavaPausado){try{await carregaTudo(R.id);}catch(e){}}
+  pgCarrega(true);}
 function pgRender(){
   const el=$('#plPag');if(!el)return;const d=PG.d;
   if(trancado()){el.innerHTML=`<div class="pl-cc"><b>Área do responsável trancada</b><span class="small mute">Para ver e pagar o plano, digite a senha do responsável.</span><button class="pri" type="button" data-pg="destravar" style="justify-self:start">Destravar</button></div>`;return;}
@@ -1935,6 +1958,7 @@ function rtConecta(){if(!sb.channel||!R)return;if(canalPed){try{sb.removeChannel
     .on('postgres_changes',{event:'*',schema:'public',table:'pedidos',filter:f},pedAgenda)
     .on('postgres_changes',{event:'*',schema:'public',table:'comandas',filter:f},pedAgenda)
     .on('postgres_changes',{event:'*',schema:'public',table:'chamados',filter:f},pedAgenda)
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'assinaturas',filter:f},m=>{if(m?.new)plAtualiza(m.new);})
     .subscribe(st=>{const ok=st==='SUBSCRIBED';if(ok&&!rtOk)pedCarrega();rtOk=ok;rtSinal();
       if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')setTimeout(()=>{if(!rtOk)rtConecta();},4000);});}
 function pedLigar(){prepLogo();clearInterval(timerPed);pedCarrega();rtConecta();
