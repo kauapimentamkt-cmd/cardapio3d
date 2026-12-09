@@ -89,6 +89,25 @@ async function situacao(ctx: any) {
     .sort((a: any, b: any) => a.dueDate.localeCompare(b.dueDate));
   const pagas = (lista?.data || []).filter((p: any) => ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"].includes(p.status));
   let cobranca: any = null;
+  // plano vencido e nenhuma cobrança aberta (ex.: a próxima da assinatura ainda não foi gerada):
+  // gera uma cobrança avulsa pra pagar agora. O webhook reconhece pelo externalReference.
+  const vencido = ctx.vence_em && new Date(ctx.vence_em).getTime() < Date.now();
+  if (!abertas[0] && vencido && ctx.customer_id) {
+    const av = await asaas(`/payments?customer=${ctx.customer_id}&externalReference=${ctx.restaurante_id}&status=PENDING&limit=10`);
+    const pend = (av?.data || []).filter((p: any) => !p.subscription && !p.deleted);
+    const p = pend[0] || await asaas("/payments", {
+      method: "POST",
+      body: JSON.stringify({
+        customer: ctx.customer_id,
+        billingType: sub.billingType === "CREDIT_CARD" ? "CREDIT_CARD" : "PIX",
+        value: Number(ctx.valor),
+        dueDate: hojeSP(),
+        description: `Pratô Cardápio — plano mensal (${ctx.codigo || ctx.nome})`,
+        externalReference: ctx.restaurante_id,
+      }),
+    });
+    abertas.push(p);
+  }
   if (abertas[0]) {
     const p = abertas[0];
     cobranca = { id: p.id, valor: p.value, vencimento: p.dueDate, status: p.status, forma: p.billingType, link: p.invoiceUrl };
