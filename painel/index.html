@@ -32,7 +32,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .mute{color:var(--mute)}.small{font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <button class="alarme hide" id="alarme" type="button" aria-live="assertive" data-aba="pedidos"><span class="al-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="al-tx" id="alTx"></span><span class="al-som" id="alSom"></span><span class="al-ver">Ver agora</span></button>
@@ -196,7 +196,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 16h30</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 17h</span></div>
   </aside>
   <main class="main">
 <style>
@@ -206,44 +206,34 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .st-plano.ativo{background:#dcfce7;color:#166534}.st-plano.teste{background:#ffedd5;color:#9a3412}.st-plano.atrasado{background:#fee2e2;color:#991b1b}.st-plano.pausado{background:#1c1917;color:#fff}
 .plano-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
 .plano-g div{background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.plano-g small{display:block;color:var(--mute)}.plano-g b{font-size:20px}
-.pc{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;margin-bottom:18px;color:#fff;background:#0e0c0b;border:1px solid #26211e;box-shadow:0 1px 0 rgb(255 255 255/.06) inset,0 24px 60px -20px rgb(0 0 0/.45)}
-.pc-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 80% at 100% 0%,rgb(217 72 15/.42),transparent 60%),radial-gradient(40% 60% at 0% 100%,rgb(217 72 15/.14),transparent 70%)}
-.pc-glow::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgb(255 255 255/.045) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.045) 1px,transparent 1px);background-size:36px 36px;-webkit-mask-image:radial-gradient(70% 90% at 80% 10%,#000,transparent 75%);mask-image:radial-gradient(70% 90% at 80% 10%,#000,transparent 75%)}
-.pc-top{display:flex;align-items:center;justify-content:space-between;padding:22px 30px 0}
-.pc-logo{height:30px;width:auto;opacity:.95}
-.pc .st-plano{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 12px;background:rgb(255 255 255/.08);color:#fff;border:1px solid rgb(255 255 255/.14);backdrop-filter:blur(6px)}
-.pc .st-plano::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgb(34 197 94/.25)}
-.pc .st-plano.teste::before{background:#fb923c;box-shadow:0 0 0 3px rgb(251 146 60/.25)}
-.pc .st-plano.atrasado::before,.pc .st-plano.pausado::before{background:#ef4444;box-shadow:0 0 0 3px rgb(239 68 68/.25)}
-.pc-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;padding:22px 30px 30px}
-.pc-eye{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fb923c}
-.pc-nome{margin:6px 0 0;font-family:Jost,Inter,sans-serif;font-weight:400;font-size:clamp(26px,3vw,34px);letter-spacing:-.01em;line-height:1.1}
-.pc-nome span{color:#a8a29e}
-.pc-preco{display:flex;align-items:flex-start;gap:6px;margin:18px 0 10px;line-height:.9}
-.pc-preco .cif{font-size:22px;font-weight:600;color:#d6d3d1;margin-top:10px}
-.pc-preco .int{font-size:clamp(64px,8vw,88px);font-weight:800;letter-spacing:-.045em;background:linear-gradient(180deg,#fff 30%,#d6d3d1);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pc-preco .dec{display:grid;gap:6px;margin-top:10px}.pc-preco .dec b{font-size:22px;font-weight:700}.pc-preco .dec small{font-size:14px;color:#a8a29e;font-weight:600}
-.pc-sub{margin:0;max-width:46ch;color:#d6d3d1;font-size:14.5px;line-height:1.55}
-.pc-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:22px}
-.pc-btn{min-height:48px;padding:0 22px;border-radius:12px;border:0;background:linear-gradient(180deg,#ef5a1a,#d9480f);color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 10px 24px -8px rgb(217 72 15/.8);transition:transform .15s,box-shadow .15s}
-.pc-btn:hover{transform:translateY(-1px);box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 14px 28px -8px rgb(217 72 15/.9)}
-.pc .pl-cod{justify-self:auto;padding:6px 14px;border-radius:12px}
-.pc-r{display:grid;justify-items:center;gap:14px;text-align:center;padding:18px 22px;border-radius:20px;background:rgb(255 255 255/.04);border:1px solid rgb(255 255 255/.09);min-width:220px}
-.pc-ring{position:relative;width:150px;height:150px}.pc-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.pc-ring circle{fill:none;stroke-width:9}.pc-ring .tr{stroke:rgb(255 255 255/.09)}
-.pc-ring .pr{stroke:#22c55e;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px rgb(34 197 94/.5))}
-.pc-ring .pr.teste{stroke:#fb923c;filter:drop-shadow(0 0 6px rgb(251 146 60/.5))}.pc-ring .pr.atrasado,.pc-ring .pr.pausado{stroke:#ef4444;filter:drop-shadow(0 0 6px rgb(239 68 68/.5))}
-.pc-ring-tx{position:absolute;inset:0;display:grid;place-content:center;line-height:1}.pc-ring-tx b{font-size:44px;font-weight:800;letter-spacing:-.03em}.pc-ring-tx small{font-size:12.5px;color:#a8a29e;font-weight:600;margin-top:4px}
-.pc-venc{display:grid;gap:3px}.pc-venc small{font-size:12px;color:#a8a29e;font-weight:600;text-transform:uppercase;letter-spacing:.08em}.pc-venc b{font-size:16px}.pc .pl-dias{color:#a8a29e;font-size:13px}
-.pc-inc{border-top:1px solid rgb(255 255 255/.08);background:rgb(255 255 255/.025);padding:22px 30px 26px}
-.pc-inc-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}.pc-inc-h b{font-size:15px}.pc-inc-h span{font-size:13px;color:#a8a29e}
-.pc-inc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 22px}
-.pc-inc li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;align-content:start}
-.pc-ic{grid-row:span 2;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgb(217 72 15/.14);border:1px solid rgb(217 72 15/.3);color:#fb923c}.pc-ic svg{width:17px;height:17px}
-.pc-inc b{font-size:13.5px;line-height:1.3}.pc-inc small{font-size:12.5px;color:#a8a29e;line-height:1.35;margin-top:2px}
-@media(max-width:980px){.pc-inc ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){.pc-main{grid-template-columns:1fr}.pc-r{grid-template-columns:auto 1fr;justify-items:start;text-align:left;align-items:center;min-width:0}.pc-ring{width:104px;height:104px}.pc-ring-tx b{font-size:32px}.pc-top,.pc-main,.pc-inc{padding-left:20px;padding-right:20px}}
-@media(max-width:460px){.pc-inc ul{grid-template-columns:1fr 1fr;gap:14px}.pc-inc li{grid-template-columns:1fr;row-gap:8px}.pc-ic{grid-row:auto}.pc-inc small{display:none}.pc-cta{flex-direction:column;align-items:stretch}.pc-btn{width:100%}.pc .pl-cod{align-self:flex-start}}
+.pv{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;margin-bottom:18px;padding:34px 24px 30px;color:#fff;background:#050505;text-align:center;font-family:Jost,Inter,sans-serif}
+.pv::before,.pv::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.pv::before{width:900px;height:900px;right:-430px;top:-520px;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 70px,rgb(0 0 0/.45) 70px 150px),radial-gradient(circle at 50% 50%,#ff6a00 0%,#e85200 30%,#7a2600 52%,transparent 66%)}
+.pv::after{width:760px;height:760px;left:-430px;bottom:-470px;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 60px,rgb(0 0 0/.5) 60px 130px),radial-gradient(circle at 50% 50%,#ff6a00 0%,#d94a00 30%,#5c1d00 52%,transparent 64%)}
+.pv-pill{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;max-width:560px;margin:0 auto;padding:10px 12px 10px 26px;border-radius:99px;border:1.5px solid #ff7a1a;background:rgb(10 10 10/.75);backdrop-filter:blur(8px)}
+.pv-logo{height:24px;width:auto}
+.pv-pill-tx{display:grid;gap:2px;line-height:1.15}.pv-pill-tx small{font-size:12.5px;color:#d6d3d1;display:flex;gap:8px;align-items:center;justify-content:center}.pv-pill-tx b{font-size:16px;font-weight:600}
+.pv .st-plano{font-family:Inter,sans-serif;font-size:11px;padding:2px 8px;background:rgb(255 255 255/.1);color:#fff;display:inline-flex;align-items:center;gap:5px}
+.pv .st-plano::before{content:"";width:6px;height:6px;border-radius:50%;background:#22c55e}.pv .st-plano.teste::before{background:#ff8a1a}.pv .st-plano.atrasado::before,.pv .st-plano.pausado::before{background:#ef4444}
+.pv .pl-dias{font-weight:400;color:#ff9a3d;font-size:13.5px}
+.pv-seta{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:0;background:linear-gradient(135deg,#ff9a1a,#ff5a00);color:#111;display:grid;place-items:center;cursor:pointer}
+.pv-tit{margin:34px 0 0;display:grid;line-height:.95}.pv-tit span{font-weight:300;font-size:clamp(30px,4vw,44px)}
+.pv-tit b{font-weight:600;font-size:clamp(64px,10vw,104px);letter-spacing:-.03em;background:linear-gradient(180deg,#ffa03a,#ff5a00 85%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:6px}
+.pv-sub{margin:12px auto 0;max-width:34ch;font-size:clamp(16px,1.8vw,20px);font-weight:400;line-height:1.35;color:#f5f5f4}
+.pv-card{position:relative;max-width:560px;margin:34px auto 0;padding:30px 30px 24px;border-radius:30px;background:linear-gradient(180deg,#141210,#070707) padding-box,linear-gradient(180deg,#ffa03a,#ff5a00 45%,#3a1400) border-box;border:1.5px solid transparent;box-shadow:0 30px 80px -30px rgb(255 90 0/.45)}
+.pv-ic{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:11px;background:linear-gradient(180deg,#ffb020,#ff7a00);color:#fff;box-shadow:0 6px 18px -6px rgb(255 122 0/.8)}
+.pv-card h3{margin:16px 0 2px;font-weight:700;font-size:26px;letter-spacing:.02em}
+.pv-para{margin:0;color:#d6d3d1;font-size:15.5px}
+.pv-preco{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:20px 0 22px}.pv-preco small{font-size:14px;font-weight:600}.pv-preco b{font-weight:600;font-size:clamp(54px,7vw,68px);letter-spacing:-.02em;line-height:1;background:linear-gradient(180deg,#ffa03a,#ff5a00);-webkit-background-clip:text;background-clip:text;color:transparent}.pv-preco span{font-size:14px;font-weight:500}
+.pv-lista{list-style:none;margin:0 auto 24px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;text-align:left;max-width:470px}
+.pv-lista li{display:flex;gap:10px;align-items:center;font-size:16px;line-height:1.25}
+.pv-lista i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffa01a,#ff6a00);color:#111}
+.pv-btn{width:100%;max-width:420px;min-height:52px;border:0;border-radius:99px;background:linear-gradient(90deg,#ff9a00,#ff5a00);color:#fff;font:600 17px Jost,Inter,sans-serif;cursor:pointer;box-shadow:0 12px 30px -10px rgb(255 100 0/.75);transition:transform .15s,filter .15s}
+.pv-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.pv-cod{margin-top:14px;min-height:0;padding:4px 10px;background:none;border:0;color:#a8a29e;font:400 13px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.pv-cod b{color:#fff;font-family:ui-monospace,monospace;letter-spacing:.04em}
+.pv-rod{margin:28px 0 0;font-size:13px;letter-spacing:.32em;color:#e7e5e4;font-weight:400}.pv-rod span{color:#ff7a1a}
+@media(max-width:600px){.pv{padding:22px 14px 24px;border-radius:22px}.pv-pill{padding:8px 8px 8px 16px;gap:10px}.pv-logo{display:none}.pv-pill{grid-template-columns:1fr auto;padding-left:18px;text-align:left}.pv-pill-tx small{justify-content:flex-start}.pv .pl-dias{display:block;font-size:12.5px}.pv::before{width:560px;height:560px;right:-300px;top:-330px}.pv::after{width:480px;height:480px;left:-300px;bottom:-300px}.pv-pill-tx b{font-size:14px}.pv-pill-tx small{font-size:11.5px}
+ .pv-card{padding:24px 18px 20px;border-radius:24px}.pv-lista{grid-template-columns:1fr;gap:12px}.pv-lista li{font-size:15px}.pv-rod{font-size:11px;letter-spacing:.2em}}
 .pl-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;border-radius:20px;overflow:hidden;margin-bottom:18px;background:#1c1917;color:#fff;box-shadow:0 12px 32px rgb(0 0 0/.12)}
 .pl-h1{padding:24px 26px;display:grid;gap:18px;background:radial-gradient(120% 140% at 0% 0%,#2c2724,#1c1917 60%)}
 .pl-marca{display:flex;align-items:center;gap:12px}.pl-marca small{display:block;font-size:12px;color:#a8a29e;font-weight:600}.pl-marca b{font-size:18px}
@@ -646,25 +636,24 @@ h2.sec{font-size:18px;margin:26px 0 10px}
     <h2>Seu cardápio está pausado</h2>
     <p class="mute" style="margin:6px 0 0">Enquanto o plano estiver pausado, o cardápio não aparece para os clientes e o painel fica só para consulta. Todos os seus pratos, fotos e configurações continuam guardados. É só regularizar que volta tudo na hora.</p>
   </div>
-  <div class="pc" id="plHero">
-    <div class="pc-glow" aria-hidden="true"></div>
-    <div class="pc-top"><img src="../marca/prato-logo-branca.png" alt="Pratô" class="pc-logo"><span class="st-plano" id="plSt"></span></div>
-    <div class="pc-main">
-      <div class="pc-l">
-        <span class="pc-eye">Seu plano</span>
-        <h2 class="pc-nome">Pratô <span>Cardápio</span></h2>
-        <div class="pc-preco" id="plValor"></div>
-        <p class="pc-sub">Cardápio 3D, pedidos em tempo real e tudo o que vem junto. Sem taxa por pedido e sem limite de pratos.</p>
-        <div class="pc-cta"><button type="button" class="pc-btn" id="plIrPagar">Pagar agora</button>
-          <button type="button" class="pl-cod" id="plCodBtn" title="Copiar código"><small>Código</small><span><b id="plCod"></b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></button></div>
-      </div>
-      <div class="pc-r">
-        <div class="pc-ring" id="plRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tr"/><circle cx="60" cy="60" r="52" class="pr" id="plArco"/></svg>
-          <div class="pc-ring-tx"><b id="plDiasN">—</b><small id="plDiasU">dias</small></div></div>
-        <div class="pc-venc"><small id="plVenceTx">Vencimento</small><b id="plVence"></b><span class="pl-dias" id="plDias"></span></div>
-      </div>
+  <div class="pv" id="plHero">
+    <div class="pv-pill">
+      <img src="../marca/prato-logo-branca.png" alt="Pratô" class="pv-logo">
+      <div class="pv-pill-tx"><small><span class="st-plano" id="plSt"></span> <span id="plVenceTx">Vencimento</span></small><b><span id="plVence"></span> <span class="pl-dias" id="plDias"></span></b></div>
+      <button type="button" class="pv-seta" id="plSeta" aria-label="Ir para o pagamento"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></button>
     </div>
-    <div class="pc-inc"><div class="pc-inc-h"><b>Tudo incluso</b><span>Sem cobrança extra</span></div><ul><li><span class="pc-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span><b>Cardápio com link e QR code</b><small>Seu endereço próprio, pronto pra divulgar</small></li><li><span class="pc-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span><b>Pratos ilimitados com fotos</b><small>Cadastre quantos quiser</small></li><li><span class="pc-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></span><b>Giro 360° e modelo 3D</b><small>Seus pratos de todos os ângulos</small></li><li><span class="pc-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></span><b>Ver na minha mesa</b><small>O prato em realidade aumentada</small></li><li><span class="pc-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span><b>Pedidos em tempo real</b><small>Mesa e delivery chegando na hora, com alarme</small></li><li><span class="pc-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 4.5 4.5-4.5 4.5-4.5-4.5zM12 13l4.5 4.5L12 22l-4.5-4.5zM2 12l4.5-4.5L11 12l-4.5 4.5zM13 12l4.5-4.5L22 12l-4.5 4.5z"/></svg></span><b>Pix com QR code</b><small>Valor exato no delivery</small></li><li><span class="pc-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg></span><b>Conta impressa</b><small>Com a sua logo e seus dados</small></li><li><span class="pc-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><b>Chamar garçom</b><small>O cliente chama direto da mesa</small></li></ul></div>
+    <h2 class="pv-tit"><span>Seu plano</span><b>Pratô</b></h2>
+    <p class="pv-sub">Seu cardápio 3D, pedidos em tempo real e tudo o que vem junto, num plano só.</p>
+    <div class="pv-card">
+      <span class="pv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 7.5 7.5 11 12 5l4.5 6L21 7.5 19.2 18H4.8z"/><rect x="4.8" y="19.2" width="14.4" height="1.8" rx=".9"/></svg></span>
+      <h3>PRATÔ CARDÁPIO</h3>
+      <p class="pv-para">Tudo liberado para o seu restaurante</p>
+      <div class="pv-preco" id="plValor"></div>
+      <ul class="pv-lista"><li><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Cardápio com link e QR code</li><li><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pratos ilimitados com fotos</li><li><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Giro 360° e modelo 3D</li><li><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Ver na minha mesa</li><li><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pedidos em tempo real</li><li><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pix com QR code</li><li><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Conta impressa</li><li><i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Chamar garçom</li></ul>
+      <button type="button" class="pv-btn" id="plIrPagar">Assinar agora</button>
+      <button type="button" class="pv-cod" id="plCodBtn" title="Copiar código">Código do restaurante <b id="plCod"></b> <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+    </div>
+    <p class="pv-rod">ASSINATURA MENSAL <span>/</span> PIX OU CARTÃO</p>
   </div>
   <div class="box pl-box" id="plPagBox">
     <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><h2>Pagamento</h2><p id="plPagTx">Pix ou cartão, com pagamento seguro pelo Asaas. Pagou, o plano é liberado sozinho.</p></div></div>
@@ -1294,12 +1283,9 @@ function planoRender(){
   const rot={teste:'Teste grátis',ativo:'Ativo',atrasado:'Pagamento pendente',pausado:'Pausado'}[s.estado];
   $('#plSt').textContent=rot;$('#plSt').className='st-plano '+s.estado;
   $('#plCod').textContent=R?.codigo||'—';
-  {const v=+(ASS?.valor_mensal||0),[int,dec]=v.toFixed(2).split('.');$('#plValor').innerHTML=ASS?`<span class="cif">R$</span><span class="int">${Number(int).toLocaleString('pt-BR')}</span><span class="dec"><b>,${dec}</b><small>/mês</small></span>`:'—';}
-  {const tot=s.estado==='teste'?(+PLAT?.dias_teste||7):30,fr=s.estado==='pausado'?0:s.estado==='atrasado'?1:Math.max(.03,Math.min(1,s.dias/tot)),arc=$('#plArco');
-   arc.setAttribute('class','pr '+s.estado);requestAnimationFrame(()=>arc.style.strokeDashoffset=(326.7*(1-fr)).toFixed(1));
-   $('#plDiasN').textContent=s.estado==='pausado'?'0':String(s.dias);$('#plDiasU').textContent=s.estado==='atrasado'?(s.dias>1?'dias p/ pausar':'dia p/ pausar'):s.dias===1?'dia':'dias';
-   $('#plIrPagar').textContent={teste:'Assinar agora',ativo:'Ver pagamento',atrasado:'Pagar agora',pausado:'Reativar meu cardápio'}[s.estado];}
-  $('#plDias').classList.toggle('hide',s.estado==='ativo'||s.estado==='teste');  $('#plDias').textContent=s.estado==='pausado'?'Plano pausado. Regularize para voltar.':s.estado==='atrasado'?`Pagamento pendente · pausa em ${s.dias} dia${s.dias>1?'s':''}`:s.dias<=1?'Vence hoje':`Faltam ${s.dias} dias`;
+  $('#plValor').innerHTML=ASS?`<small>R$</small><b>${(+ASS.valor_mensal||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</b><span>/mês</span>`:'—';
+  $('#plIrPagar').textContent={teste:'Assinar agora',ativo:'Ver pagamento',atrasado:'Pagar agora',pausado:'Reativar meu cardápio'}[s.estado];
+  $('#plDias').textContent=s.estado==='pausado'?'· pausado':s.estado==='atrasado'?`· pausa em ${s.dias} dia${s.dias>1?'s':''}`:s.dias<=1?'· vence hoje':`· faltam ${s.dias} dias`;
   $('#plVenceTx').textContent=s.estado==='teste'?'Teste grátis até':'Vencimento';$('#plVence').textContent=ASS?dataBR(ASS.vence_em):'—';
   $('#plPausado').classList.toggle('hide',!pausado);
   let html='',cls='';
@@ -1310,7 +1296,7 @@ function planoRender(){
   f.className='faixa '+cls+(html?'':' hide');f.innerHTML=html+(html&&aba!=='plano'?'<button class="sm" type="button" data-ir-plano>Ver meu plano</button>':'');
 }
 $('#faixa').addEventListener('click',e=>{if(e.target.closest('[data-ir-plano]'))mostraAba('plano');});
-$('#plIrPagar').onclick=()=>$('#plPagBox').scrollIntoView({behavior:'smooth',block:'start'});
+$('#plSeta').onclick=$('#plIrPagar').onclick=()=>$('#plPagBox').scrollIntoView({behavior:'smooth',block:'start'});
 $('#plCodBtn').onclick=async()=>{const c=$('#plCod').textContent;try{await navigator.clipboard.writeText(c);toast('Código '+c+' copiado');}catch(e){}};
 
 /* ---------- RESTAURANTE ---------- */
