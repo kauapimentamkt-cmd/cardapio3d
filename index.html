@@ -357,6 +357,7 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 #add{white-space:nowrap}
 model-viewer,.no3d{width:100%;height:min(460px,52vh);background:radial-gradient(circle at 50% 40%,#f5f3f0,#d6d3d1);border-radius:14px;display:block;overflow:hidden}
 .no3d svg{width:100%;height:100%}
+.mv-oculto{position:absolute;left:-9999px;top:0;width:300px;height:300px;overflow:hidden;pointer-events:none}
 .arbtn{width:100%;margin-top:12px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;font-size:17px;border-radius:14px}
 .arbtn small{font-weight:400;opacity:.7;font-size:13px}
 .arqr{display:flex;gap:16px;align-items:center;margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:14px}
@@ -489,7 +490,7 @@ function renderMenu(){
   $('#fCa').innerHTML=CARAC.map(a=>`<button data-ca="${esc(a)}" aria-pressed="${fCa.has(a)}">${esc(a)}</button>`).join('');
   const nf=fAl.size+fCa.size;$('#fN').textContent=nf?`(${nf})`:'';
   const card=i=>`<button class="card ${i.disponivel?'':'off'}" data-item="${i.id}" ${i.disponivel?'':'aria-disabled="true"'}>
-    <div class="img">${i.fotos.length?`<img src="${esc(i.fotos[0])}" alt="" loading="lazy">`:prato(i.cor)}${i.caracteristicas.includes('Mais pedido')?'<span class="badge">Mais pedido</span>':i.caracteristicas.includes('Novidade')?'<span class="badge">Novidade</span>':''}${i.modelo_3d||i.giro?'<span class="badge d3">Ver em 360°</span>':''}</div>
+    <div class="img">${i.fotos.length?`<img src="${esc(i.fotos[0])}" alt="" loading="lazy">`:prato(i.cor)}${i.caracteristicas.includes('Mais pedido')?'<span class="badge">Mais pedido</span>':i.caracteristicas.includes('Novidade')?'<span class="badge">Novidade</span>':''}${i.giro?'<span class="badge d3">Ver em 360°</span>':i.modelo_3d?'<span class="badge d3">Ver na sua mesa</span>':''}</div>
     <div class="tx">${i.promo&&i.disponivel&&i.promo.selo?`<span class="pp-selo">${esc(i.promo.selo)}</span>`:''}<h4>${esc(i.nome)}</h4><p>${esc(i.descricao)}</p><span class="pr">${i.disponivel?precoHtml(i):'Indisponível hoje'}</span></div></button>`;
   const html=cats.map(c=>{
     const its=itens.filter(i=>i.categoria_id===c.id&&passa(i)); if(!its.length)return'';
@@ -577,9 +578,10 @@ function abrirItem(it){
     <div class="gctl" id="gctl"><button data-gr="-1" aria-label="Girar para a esquerda">⟲</button><button data-gr="1" aria-label="Girar para a direita">⟳</button>
     <span class="gsep"></span><button data-z="0.8" aria-label="Diminuir zoom">−</button><span id="gz" class="sample">100%</span><button data-z="1.25" aria-label="Aumentar zoom">+</button>
     <span class="gsep"></span><button data-m="mover" aria-pressed="false" title="Arrastar a imagem quando estiver com zoom">Mover</button><button data-reset aria-label="Voltar ao início">↺</button></div>`:'';
-  const ab=[vgir&&['giro','360°'],v3d&&['3d','Modelo 3D'],vfot&&['fotos',`Fotos (${it.fotos.length})`]].filter(Boolean);
+  // a foto real vem primeiro; o modelo 3D não aparece aqui, só no "Ver na minha mesa"
+  const ab=[vfot&&['fotos',`Fotos (${it.fotos.length})`],vgir&&['giro','360°']].filter(Boolean);
   const abas=ab.length>1?`<div class="seg" style="margin:0 0 10px">${ab.map((a,k)=>`<button data-aba="${a[0]}" aria-pressed="${k===0}">${a[1]}</button>`).join('')}</div>`:'';
-  const vis=abas+(vgir?`<div id="a-giro">${vgir}</div>`:'')+(v3d?`<div id="a-3d" class="${ab[0][0]==='3d'?'':'hide'}">${v3d}</div>`:'')+(vfot?`<div id="a-fotos" class="${ab[0][0]==='fotos'?'':'hide'}">${vfot}</div>`:'')+(!ab.length?`<div class="no3d">${prato(it.cor)}</div>`:'');
+  const vis=abas+(vfot?`<div id="a-fotos">${vfot}</div>`:'')+(vgir?`<div id="a-giro" class="${ab[0]?.[0]==='giro'?'':'hide'}">${vgir}</div>`:'')+(!ab.length?`<div class="no3d">${prato(it.cor)}</div>`:'')+(v3d?`<div id="a-3d" class="mv-oculto" aria-hidden="true">${v3d}</div>`:'');
   abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="dt"><div>${vis}${vAR}</div>
     <div><h2 style="margin:4px 0;font-size:28px;line-height:1.1">${esc(it.nome)}</h2><p style="font-size:22px;font-weight:700;margin:6px 0" class="pp">${precoHtml(it)}</p>${it.promo?.ate?`<p class="pp-ate">Promoção até ${new Date(it.promo.ate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</p>`:''}
     <p style="color:var(--mute);margin:0">${esc(it.descricao)}</p>
@@ -590,7 +592,7 @@ function abrirItem(it){
     <button class="pri" id="add" style="flex:1">Adicionar · <span id="sub">${brl(it.preco)}</span></button></div></div></div>`);
   const up=()=>{$('#q').textContent=q;$('#sub').textContent=brl(q*it.preco)};
   $('#panel').onclick=e=>{
-    const a=e.target.closest('[data-aba]');if(a){document.querySelectorAll('[data-aba]').forEach(x=>x.setAttribute('aria-pressed',x===a));['giro','3d','fotos'].forEach(n=>$('#a-'+n)?.classList.toggle('hide',a.dataset.aba!==n));return;}
+    const a=e.target.closest('[data-aba]');if(a){document.querySelectorAll('[data-aba]').forEach(x=>x.setAttribute('aria-pressed',x===a));['giro','fotos'].forEach(n=>$('#a-'+n)?.classList.toggle('hide',a.dataset.aba!==n));return;}
     const pt=e.target.closest('[data-pt]');if(pt){document.querySelectorAll('[data-pt]').forEach(x=>x.setAttribute('aria-pressed',x===pt));$('#ptErr')?.classList.add('hide');$('#pontos')?.classList.remove('falta');return;}
     const g=e.target.closest('[data-g]');if(g){const el=$('#gal');el.scrollBy({left:+g.dataset.g*el.clientWidth,behavior:'smooth'});}};
   if(it.giro)iniciaGiro(it.giro);
