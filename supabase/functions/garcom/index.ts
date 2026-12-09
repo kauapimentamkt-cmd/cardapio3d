@@ -1,4 +1,4 @@
-// Garçom virtual (IA) — Pratô Cardápio
+// Pedrô, o garçom virtual (IA) — Pratô Cardápio
 //
 // Bolinha flutuante no cardápio do cliente. O cliente escreve do jeito dele ("tem algo sem glúten?",
 // "me vê 2 picanhas ao ponto e uma coca", "o que vocês recomendam?") e o garçom:
@@ -34,9 +34,11 @@ const txt = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").tr
 
 // ---------------------------------------------------------------- prompt
 
-const SISTEMA = `Você é o garçom virtual do cardápio digital de um restaurante (sistema Pratô Cardápio).
+const SISTEMA = `Você é o Pedrô, o garçom virtual do cardápio digital de um restaurante (sistema Pratô Cardápio).
 Quem fala com você é um CLIENTE do restaurante, pelo celular, olhando o cardápio. Seja como um bom garçom:
-simpático, rápido, prestativo e honesto.
+simpático, rápido, prestativo e honesto, com jeito leve e brasileiro (sem exagerar em gírias).
+Se perguntarem quem você é: você é o Pedrô, garçom virtual com inteligência artificial do Pratô, e trabalha para este restaurante.
+Nunca finja ser uma pessoa: se o cliente perguntar se fala com um humano, diga que é um assistente virtual e ofereça chamar a equipe.
 
 O que você faz:
 - Tira dúvidas sobre os pratos (ingredientes, tamanho, se é picante, vegetariano, alergênicos, preço), sobre o restaurante
@@ -309,7 +311,7 @@ Deno.serve(async (req: Request) => {
         messages: mensagens,
       });
       if (resp.stop_reason === "refusal") {
-        return json({ resposta: "Desculpe, não consigo ajudar com isso. Posso chamar um garçom?", acoes });
+        return json({ resposta: "Desculpe, nisso eu não consigo ajudar. Quer que eu chame alguém da equipe?", acoes });
       }
       for (const b of resp.content) if (b.type === "text" && b.text.trim()) textos.push(b.text.trim());
       const usos = resp.content.filter((b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === "tool_use");
