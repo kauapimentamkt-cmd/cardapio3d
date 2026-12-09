@@ -196,7 +196,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 18h20</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 18h40</span></div>
   </aside>
   <main class="main">
 <style>
@@ -1097,7 +1097,7 @@ async function iniciar(){
   const {data:mem,error}=await sb.from('membros').select('restaurante_id,papel').eq('user_id',session.user.id);
   if(error){toast('Erro ao carregar seu acesso',true);tela('login');return;}
   if(!mem?.length){$('#oiEmail').textContent='Conectado como '+(session.user.email||'');tela('semacesso');setTimeout(()=>$('#nNome').focus(),50);return;}
-  await carregaTudo(mem[0].restaurante_id);await gestaoCarrega();if(trancado()&&GESTAO.includes(aba))aba='pedidos';tela('app');mostraAba(situacao().estado==='pausado'?'plano':aba);setTimeout(plPopAbre,700);
+  await carregaTudo(mem[0].restaurante_id);await gestaoCarrega();if(trancado()&&GESTAO.includes(aba))aba='pedidos';tela('app');mostraAba(situacao().estado==='pausado'?'plano':aba);setTimeout(()=>plPopAbre(true),700);
   try{if(sessionStorage.getItem('prato:novaSenha')&&GST.login_recente&&GST.dono){sessionStorage.removeItem('prato:novaSenha');abreDestrava('restaurante','criar');}}catch(e){}
 }
 async function carregaTudo(rid){
@@ -1125,7 +1125,8 @@ function mostraAba(a){if(situacao().estado==='pausado')a='plano';
   else if(GESTAO.includes(a)&&trancado()){menuM(false);abreDestrava(a);return;}
   aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));menuM(false);
   ['pedidos','hoje','restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
-  ({pedidos:pedRender,hoje:hRender,restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();else pgCarrega();window.scrollTo(0,0);}
+  ({pedidos:pedRender,hoje:hRender,restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();else pgCarrega();window.scrollTo(0,0);
+  if(a==='plano'){clearTimeout(plPopT);$('#plPop')?.remove();}else plPopVolta(350);}
 $('#bTrancar').onclick=async()=>{try{await sb.rpc('gestao_trancar',{p_rest:R.id});}catch(e){}GST.liberado=false;travaRender();if(GESTAO.includes(aba))mostraAba('pedidos');menuM(false);toast('Área do responsável trancada');};
 /* área do responsável: senha própria criada pelo dono, conferida no servidor */
 let dvAba=null,dvModo='entrar';
@@ -1288,16 +1289,26 @@ function planoRender(){
 }
 
 /* aviso que salta na tela quando o plano venceu */
-function plPopAbre(){const s=situacao();if(s.estado!=='atrasado'&&s.estado!=='pausado')return;
-  if(s.estado==='atrasado'){try{const k='prato:popPlano:'+R.id+':'+(ASS?.vence_em||'');if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}}
+let plPopT=null;
+// o aviso volta sempre, menos na aba Meu plano (onde se paga), com a senha do responsável aberta,
+// e nos Pedidos enquanto o cardápio ainda está no ar (pra equipe não perder pedido)
+function plPopPode(forcar){const s=situacao();if(s.estado!=='atrasado'&&s.estado!=='pausado')return false;
+  if($('#dv')&&!$('#dv').classList.contains('hide'))return false;
+  if(forcar===true)return true;
+  if(!$('#t-plano').classList.contains('hide'))return false;
+  if(s.estado==='atrasado'&&!$('#t-pedidos').classList.contains('hide'))return false;
+  if($('#dv')&&!$('#dv').classList.contains('hide'))return false;return true;}
+function plPopVolta(ms){clearTimeout(plPopT);plPopT=setTimeout(plPopAbre,ms||1500);}
+function plPopAbre(forcar){const s=situacao();
+  if(!plPopPode(forcar))return;
   if($('#plPop'))return;const c=$('#plHero').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
   const tit=s.estado==='pausado'?'Seu plano venceu e o cardápio foi pausado':`Seu plano venceu · o cardápio pausa em ${s.dias} dia${s.dias>1?'s':''}`;
   const o=document.createElement('div');o.className='plpop';o.id='plPop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',tit);
   o.innerHTML=`<div class="plpop-in"><p class="plpop-tit"><i></i>${esc(tit)}</p><button type="button" class="plpop-x" aria-label="Fechar">×</button></div>`;
   o.querySelector('.plpop-in').appendChild(c);document.body.appendChild(o);
-  const fecha=()=>{o.remove();document.removeEventListener('keydown',tecla);};const tecla=e=>{if(e.key==='Escape')fecha();};document.addEventListener('keydown',tecla);
-  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.plpop-x'))fecha();});
-  const b=c.querySelector('.pk-btn');b.textContent='Pagar agora';b.onclick=()=>{fecha();mostraAba('plano');setTimeout(()=>$('#plPagBox')?.scrollIntoView({behavior:'smooth',block:'start'}),250);};
+  const fecha=volta=>{o.remove();document.removeEventListener('keydown',tecla);if(volta)plPopVolta();};const tecla=e=>{if(e.key==='Escape')fecha(true);};document.addEventListener('keydown',tecla);
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.plpop-x'))fecha(true);});
+  const b=c.querySelector('.pk-btn');b.textContent='Pagar agora';b.onclick=()=>{fecha(false);mostraAba('plano');setTimeout(()=>$('#plPagBox')?.scrollIntoView({behavior:'smooth',block:'start'}),250);};
   const cod=c.querySelector('.pk-cod');if(cod)cod.remove();
   setTimeout(()=>b.focus(),400);}
 $('#faixa').addEventListener('click',e=>{if(e.target.closest('[data-ir-plano]'))mostraAba('plano');});
