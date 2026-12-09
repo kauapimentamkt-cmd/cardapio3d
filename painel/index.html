@@ -196,7 +196,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 17h20</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 17h40</span></div>
   </aside>
   <main class="main">
 <style>
@@ -206,25 +206,19 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .st-plano.ativo{background:#dcfce7;color:#166534}.st-plano.teste{background:#ffedd5;color:#9a3412}.st-plano.atrasado{background:#fee2e2;color:#991b1b}.st-plano.pausado{background:#1c1917;color:#fff}
 .plano-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
 .plano-g div{background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.plano-g small{display:block;color:var(--mute)}.plano-g b{font-size:20px}
-.pm{border-radius:22px;margin-bottom:18px;background:#0c0a09;color:#fafaf9;padding:30px 34px;font-family:Jost,Inter,sans-serif}
-.pm-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pm-logo{height:34px;width:auto;display:block}
-.pm .st-plano{font-family:Inter,sans-serif;font-size:12px;font-weight:600;padding:4px 10px;background:transparent;color:#d6d3d1;border:1px solid #292524;display:inline-flex;align-items:center;gap:7px}
-.pm .st-plano::before{content:"";width:6px;height:6px;border-radius:50%;background:#22c55e}.pm .st-plano.teste::before{background:#f59e0b}.pm .st-plano.atrasado::before,.pm .st-plano.pausado::before{background:#ef4444}
-.pm-preco{margin:40px 0 30px}
-.pm-eye{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#a8a29e;margin-bottom:10px}
-#plValor{display:flex;align-items:baseline;gap:6px;line-height:1}
-#plValor small{font-size:20px;font-weight:300;color:#d6d3d1}#plValor b{font-size:clamp(56px,7vw,76px);font-weight:400;letter-spacing:-.03em}#plValor span{font-size:18px;font-weight:300;color:#a8a29e}
-.pm-preco p{margin:12px 0 0;font-size:16px;font-weight:300;color:#d6d3d1}
-.pm-lista{list-style:none;margin:0;padding:22px 0;border-top:1px solid #292524;border-bottom:1px solid #292524;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
-.pm-lista li{position:relative;padding-left:22px;font-size:15px;font-weight:300;color:#e7e5e4}
-.pm-lista li::before{content:"";position:absolute;left:2px;top:.45em;width:9px;height:5px;border-left:1.5px solid #fafaf9;border-bottom:1.5px solid #fafaf9;transform:rotate(-45deg)}
-.pm-pe{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:24px}
-.pm-venc{display:grid;gap:4px}.pm-venc small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#a8a29e}.pm-venc>b{font-size:17px;font-weight:500}
-.pm .pl-dias{font-weight:300;color:#a8a29e}
-.pm-cod{justify-self:start;margin-top:4px;min-height:0;padding:0;background:none;border:0;color:#78716c;font:300 13px Jost,Inter,sans-serif;cursor:pointer}.pm-cod b{color:#d6d3d1;font-weight:500;letter-spacing:.04em}.pm-cod:hover b{text-decoration:underline}
-.pm-btn{min-height:48px;padding:0 26px;border-radius:99px;border:0;background:#fafaf9;color:#0c0a09;font:500 15.5px Jost,Inter,sans-serif;cursor:pointer;transition:opacity .15s}.pm-btn:hover{opacity:.88}
-@media(max-width:600px){.pm{padding:24px 20px;border-radius:18px}.pm-logo{height:28px}.pm-preco{margin:30px 0 24px}.pm-lista{grid-template-columns:1fr;gap:10px}.pm-pe{flex-direction:column;align-items:stretch}.pm-btn{width:100%}}
+.pk{max-width:380px;margin:8px auto 22px;padding:30px 28px 22px;border-radius:28px;background:#fff;border:1.5px solid var(--ac);box-shadow:0 18px 40px -24px rgb(217 72 15/.45);text-align:center;font-family:Jost,Inter,sans-serif;color:var(--ink)}
+.pk-logo{height:34px;width:auto;filter:invert(1);display:block;margin:0 auto}
+.pk-nome{margin:20px 0 2px;font-size:22px;font-weight:700;letter-spacing:.01em}
+.pk-sub{margin:0;font-size:15px;color:var(--mute)}
+.pk-preco{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:20px 0 22px}
+.pk-preco small{font-size:13px;font-weight:600}.pk-preco b{font-size:52px;font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--ac)}.pk-preco span{font-size:13px;color:var(--mute)}
+.pk-lista{list-style:none;margin:0 auto 24px;padding:0;display:grid;gap:12px;text-align:left;width:max-content;max-width:100%}
+.pk-lista li{display:flex;align-items:center;gap:10px;font-size:15.5px}
+.pk-lista i{flex:none;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff}
+.pk-btn{width:100%;min-height:46px;border:0;border-radius:99px;background:var(--ac);color:#fff;font:600 16px Jost,Inter,sans-serif;cursor:pointer;transition:filter .15s}.pk-btn:hover{filter:brightness(1.08)}
+.pk-st{margin:16px 0 0;font-family:Inter,sans-serif;font-size:12.5px;color:var(--mute);line-height:1.5}.pk-st b{color:var(--ink);font-weight:600}
+.pk .st-plano{font-size:11px;padding:2px 8px;vertical-align:1px}
+.pk-cod{margin-top:4px;min-height:0;padding:2px 6px;background:none;border:0;color:var(--mute);font:12px Inter,sans-serif;cursor:pointer}.pk-cod b{color:var(--ink);letter-spacing:.04em}
 .pl-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;border-radius:20px;overflow:hidden;margin-bottom:18px;background:#1c1917;color:#fff;box-shadow:0 12px 32px rgb(0 0 0/.12)}
 .pl-h1{padding:24px 26px;display:grid;gap:18px;background:radial-gradient(120% 140% at 0% 0%,#2c2724,#1c1917 60%)}
 .pl-marca{display:flex;align-items:center;gap:12px}.pl-marca small{display:block;font-size:12px;color:#a8a29e;font-weight:600}.pl-marca b{font-size:18px}
@@ -627,15 +621,15 @@ h2.sec{font-size:18px;margin:26px 0 10px}
     <h2>Seu cardápio está pausado</h2>
     <p class="mute" style="margin:6px 0 0">Enquanto o plano estiver pausado, o cardápio não aparece para os clientes e o painel fica só para consulta. Todos os seus pratos, fotos e configurações continuam guardados. É só regularizar que volta tudo na hora.</p>
   </div>
-  <div class="pm" id="plHero">
-    <div class="pm-top"><img src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" class="pm-logo"><span class="st-plano" id="plSt"></span></div>
-    <div class="pm-preco"><small class="pm-eye">Plano mensal</small><div id="plValor"></div><p>Tudo liberado para o seu restaurante.</p></div>
-    <ul class="pm-lista"><li>Cardápio com link e QR code</li><li>Pratos ilimitados com fotos</li><li>Giro 360° e modelo 3D</li><li>Ver na minha mesa</li><li>Pedidos em tempo real</li><li>Pix com QR code</li><li>Conta impressa</li><li>Chamar garçom</li></ul>
-    <div class="pm-pe">
-      <div class="pm-venc"><small id="plVenceTx">Vencimento</small><b><span id="plVence"></span> <span class="pl-dias" id="plDias"></span></b>
-        <button type="button" class="pm-cod" id="plCodBtn" title="Copiar código">Código <b id="plCod"></b></button></div>
-      <button type="button" class="pm-btn" id="plIrPagar">Assinar agora</button>
-    </div>
+  <div class="pk" id="plHero">
+    <img src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" class="pk-logo">
+    <h2 class="pk-nome">PLANO COMPLETO</h2>
+    <p class="pk-sub">Tudo liberado para o seu restaurante</p>
+    <div class="pk-preco" id="plValor"></div>
+    <ul class="pk-lista"><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Cardápio com link e QR code</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pratos ilimitados com fotos</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Giro 360° e modelo 3D</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Ver na minha mesa</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pedidos em tempo real</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Pix com QR code</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Conta impressa</li><li><i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Chamar garçom</li></ul>
+    <button type="button" class="pk-btn" id="plIrPagar">Assinar agora</button>
+    <p class="pk-st"><span class="st-plano" id="plSt"></span> <span id="plVenceTx">Vencimento</span> <b id="plVence"></b> <span class="pl-dias" id="plDias"></span></p>
+    <button type="button" class="pk-cod" id="plCodBtn" title="Copiar código">Código <b id="plCod"></b></button>
   </div>
   <div class="box pl-box" id="plPagBox">
     <div class="sh"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><div><h2>Pagamento</h2><p id="plPagTx">Pix ou cartão, com pagamento seguro pelo Asaas. Pagou, o plano é liberado sozinho.</p></div></div>
