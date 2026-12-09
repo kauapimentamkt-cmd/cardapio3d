@@ -150,6 +150,27 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 .card:hover{transform:translateY(-2px)}
 .card .img{position:relative;aspect-ratio:4/3;background:var(--dark);overflow:hidden;flex:none;min-height:0;contain:size}
 .card .img svg,.card .img img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.pp-n{color:#16a34a;font-weight:800}.pp-s{color:var(--mute,#8a8580);font-weight:500;font-size:.85em}.pp-c{font-style:normal;font-weight:800;font-size:.78em;color:#15803d;background:#dcfce7;border-radius:7px;padding:2px 6px;white-space:nowrap}
+.pp .pp-n{font-size:inherit}.pp-ate{margin:-2px 0 8px;font-size:13px;color:#15803d;font-weight:600}
+.pp-selo{display:inline-block;align-self:flex-start;margin-bottom:4px;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#15803d;background:#dcfce7;border-radius:6px;padding:3px 7px}
+.ppop-p{white-space:nowrap}
+.promo-faixa{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 18px;padding:12px 14px;border-radius:16px;border:1px solid #bbf7d0;background:#f0fdf4;color:#14532d;text-align:left;cursor:pointer}
+.promo-faixa .pf-ic{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:#16a34a;color:#fff;font-weight:900;font-size:20px}
+.promo-faixa b{display:block;font-size:16px}.promo-faixa small{color:#166534}.promo-faixa .pf-v{margin-left:auto;font-weight:700;color:#15803d}
+.ppop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgb(0 0 0/.45);opacity:0;transition:opacity .2s}
+.ppop.on{opacity:1}.ppop-c{width:100%;max-width:480px;max-height:min(80vh,720px);display:flex;flex-direction:column;background:#fff;color:#1c1917;border-radius:22px;overflow:hidden;transform:translateY(30px) scale(.96);transition:transform .35s cubic-bezier(.2,1.3,.4,1);box-shadow:0 30px 60px -20px rgb(0 0 0/.5)}
+.ppop.on .ppop-c{transform:none}
+.ppop-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #eee}.ppop-h h2{margin:0;font-size:24px}
+.ppop-x{width:42px;height:42px;border-radius:50%;border:0;background:#f1f1f1;font-size:24px;line-height:1;cursor:pointer;color:#444}
+.ppop-l{overflow-y:auto;padding:14px;display:grid;gap:12px;background:#fafafa}
+.ppop-i{display:grid;grid-template-columns:1fr 112px;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:16px;border:1px solid #eee;background:#fff;cursor:pointer;color:inherit;font:inherit}
+.ppop-i img{width:112px;height:112px;object-fit:cover;border-radius:12px}
+.ppop-t{display:grid;gap:6px;min-width:0}.ppop-t b{font-size:17px;text-transform:uppercase;letter-spacing:.01em}
+.ppop-t small{color:#78716c;font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ppop-p{font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ppop-selo{justify-self:start;font-size:11px;font-weight:800;letter-spacing:.06em;color:#15803d;background:#dcfce7;border-radius:7px;padding:4px 8px}
+@media(max-width:420px){.ppop-i{grid-template-columns:1fr 92px}.ppop-i img{width:92px;height:92px}}
+@media (prefers-reduced-motion:reduce){.ppop,.ppop-c{transition:none}}
 .badge{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#fff;color:#1c1917}
 .badge.d3{left:auto;right:10px;background:var(--ac);color:var(--onac)}
 .card .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
@@ -403,12 +424,18 @@ textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius
 /* ===== Dados vindos do Supabase (o dono edita tudo pelo painel) ===== */
 const SB_URL='https://rycuetmixnzcbuvmdocz.supabase.co',SB_KEY='sb_publishable_rC6Z7Ta3vQeYJLTM6m-stQ_orXjEbSG';
 let restaurante={},menus=[],categorias=[],itens=[];
+/* promoção do prato: o servidor cobra o mesmo cálculo (privado.preco_atual) */
+const SELO_TX={oferta:'OFERTA',dia:'PROMOÇÃO DO DIA',relampago:'RELÂMPAGO',especial:'ESPECIAL'};
+function promoDe(i){const p=+i.preco,v=+i.promo_valor;if(!i.promo_tipo||!(p>0)||!(v>0))return null;if(i.promo_ate&&new Date(i.promo_ate)<=new Date())return null;
+  let novo;if(i.promo_tipo==='desconto'){if(v<1||v>90)return null;novo=Math.round(p*(1-v/100)*100)/100;}else{if(v>=p)return null;novo=v;}
+  return{novo,pct:Math.round((1-novo/p)*100),selo:SELO_TX[i.promo_selo]||'',ate:i.promo_ate||null};}
+const precoHtml=i=>i.promo?`<b class="pp-n">${brl(i.preco)}</b> <s class="pp-s">${brl(i.preco_cheio)}</s> <em class="pp-c">-${i.promo.pct}%</em>`:brl(i.preco);
 const porOrdem=(a,b)=>(a.ordem??0)-(b.ordem??0);
 function aplica(d,disp){
   restaurante=d;restaurante.indisponivel=disp===false;
   menus=d.cardapios.filter(m=>m.ativo).sort(porOrdem).map(m=>({id:m.id,nome:m.nome}));
   categorias=d.categorias.sort(porOrdem).map(c=>({id:c.id,menu_id:c.cardapio_id,nome:c.nome,sub:c.subgrupos?.length?c.subgrupos:null}));
-  itens=d.itens.sort(porOrdem).map(i=>({...i,preco:+i.preco,fotos:[i.foto_principal,...(i.fotos||[]).filter(f=>f!==i.foto_principal)].filter(Boolean),cor:'#a8a29e'}));
+  itens=d.itens.sort(porOrdem).map(i=>{const pr=promoDe(i);return{...i,preco:pr?pr.novo:+i.preco,preco_cheio:pr?+i.preco:null,promo:pr,fotos:[i.foto_principal,...(i.fotos||[]).filter(f=>f!==i.foto_principal)].filter(Boolean),cor:'#a8a29e'};});
   if(!menus.some(m=>m.id===menuAtivo))menuAtivo=menus[0]?.id;
   if(window.Paleta){const v=Paleta.aplicar({primaria:d.cor_primaria,destaque:d.cor_destaque,fundo:d.cor_fundo,texto:d.cor_texto});document.querySelector('.foot')?.classList.toggle('claro',v['--ondark']!=='#ffffff');}
   document.title=d.nome+' · Cardápio';
@@ -457,17 +484,29 @@ function renderMenu(){
   const nf=fAl.size+fCa.size;$('#fN').textContent=nf?`(${nf})`:'';
   const card=i=>`<button class="card ${i.disponivel?'':'off'}" data-item="${i.id}" ${i.disponivel?'':'aria-disabled="true"'}>
     <div class="img">${i.fotos.length?`<img src="${esc(i.fotos[0])}" alt="" loading="lazy">`:prato(i.cor)}${i.caracteristicas.includes('Mais pedido')?'<span class="badge">Mais pedido</span>':i.caracteristicas.includes('Novidade')?'<span class="badge">Novidade</span>':''}${i.modelo_3d||i.giro?'<span class="badge d3">Ver em 360°</span>':''}</div>
-    <div class="tx"><h4>${esc(i.nome)}</h4><p>${esc(i.descricao)}</p><span class="pr">${i.disponivel?brl(i.preco):'Indisponível hoje'}</span></div></button>`;
+    <div class="tx">${i.promo&&i.disponivel&&i.promo.selo?`<span class="pp-selo">${esc(i.promo.selo)}</span>`:''}<h4>${esc(i.nome)}</h4><p>${esc(i.descricao)}</p><span class="pr">${i.disponivel?precoHtml(i):'Indisponível hoje'}</span></div></button>`;
   const html=cats.map(c=>{
     const its=itens.filter(i=>i.categoria_id===c.id&&passa(i)); if(!its.length)return'';
     const soltos=c.sub?its.filter(i=>!c.sub.includes(i.subgrupo)):its;
     const corpo=(soltos.length?`<div class="grid">${soltos.map(card).join('')}</div>`:'')+(c.sub?c.sub.map(s=>{const g=its.filter(i=>i.subgrupo===s);return g.length?`<h3>${esc(s)}</h3><div class="grid">${g.map(card).join('')}</div>`:''}).join(''):'');
     return `<section class="sec" id="sec-${c.id}"><h2>${esc(c.nome)}</h2>${corpo}</section>`;
   }).join('');
-  $('#secs').innerHTML=(html||'<p class="empty">Nenhum prato com esses filtros. Tente limpar algum.</p>');
+  const np=promosAtivas().length;
+  $('#secs').innerHTML=(np?`<button type="button" class="promo-faixa" id="promoFaixa"><span class="pf-ic" aria-hidden="true">%</span><span><b>Promoções</b><small>${np} prato${np>1?'s':''} com desconto hoje</small></span><span class="pf-v">Ver</span></button>`:'')+(html||'<p class="empty">Nenhum prato com esses filtros. Tente limpar algum.</p>');
   $('#foot').innerHTML=rodape();
   atualizaBarra();
 }
+const promosAtivas=()=>itens.filter(i=>i.promo&&i.disponivel&&categorias.some(c=>c.id===i.categoria_id&&c.menu_id===menuAtivo));
+function promoPop(){const ps=promosAtivas();if(!ps.length)return;$('#promoPop')?.remove();
+  const d=document.createElement('div');d.className='ppop';d.id='promoPop';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Promoções');
+  d.innerHTML=`<div class="ppop-c"><div class="ppop-h"><h2>Promoções</h2><button type="button" class="ppop-x" aria-label="Fechar">×</button></div><div class="ppop-l">${ps.map(i=>`<button type="button" class="ppop-i" data-pitem="${i.id}"><span class="ppop-t">${i.promo.selo?`<span class="ppop-selo">${esc(i.promo.selo)}</span>`:''}<b>${esc(i.nome)}</b>${i.descricao?`<small>${esc(i.descricao)}</small>`:''}<span class="ppop-p">${precoHtml(i)}</span></span>${i.fotos[0]?`<img src="${esc(i.fotos[0])}" alt="" loading="lazy">`:''}</button>`).join('')}</div></div>`;
+  const fecha=()=>{d.classList.remove('on');document.removeEventListener('keydown',tecla);setTimeout(()=>d.remove(),200);document.body.style.overflow='';};
+  const tecla=e=>{if(e.key==='Escape')fecha();};document.addEventListener('keydown',tecla);
+  d.addEventListener('click',e=>{const it=e.target.closest('[data-pitem]');if(it){fecha();const x=itens.find(i=>i.id===it.dataset.pitem);if(x)setTimeout(()=>abrirItem(x),220);return;}if(e.target===d||e.target.closest('.ppop-x'))fecha();});
+  document.body.appendChild(d);document.body.style.overflow='hidden';requestAnimationFrame(()=>d.classList.add('on'));setTimeout(()=>d.querySelector('.ppop-x')?.focus(),300);}
+function promoAuto(){if(restaurante.promo_popup===false||restaurante.indisponivel)return;try{const k='prato:promo:'+(restaurante.slug||'');if(sessionStorage.getItem(k))return;if(!promosAtivas().length)return;sessionStorage.setItem(k,'1');}catch(e){}
+  setTimeout(()=>{if(!document.querySelector('.sheet:not(.hide)'))promoPop();},900);}
+document.addEventListener('click',e=>{if(e.target.closest('#promoFaixa'))promoPop();});
 function verLogo(){if(!restaurante.logo_url)return;const d=document.createElement('div');d.className='lb';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Logo de '+restaurante.nome);
   d.innerHTML=`<button type="button" class="lb-x" aria-label="Fechar">×</button><figure><img src="${esc(restaurante.logo_url)}" alt="Logo de ${esc(restaurante.nome)}"><figcaption>${esc(restaurante.nome)}</figcaption></figure>`;
   const fecha=()=>{d.classList.remove('on');document.removeEventListener('keydown',tecla);setTimeout(()=>d.remove(),200);document.body.style.overflow='';$('#hAvatar').focus();};
@@ -536,7 +575,7 @@ function abrirItem(it){
   const abas=ab.length>1?`<div class="seg" style="margin:0 0 10px">${ab.map((a,k)=>`<button data-aba="${a[0]}" aria-pressed="${k===0}">${a[1]}</button>`).join('')}</div>`:'';
   const vis=abas+(vgir?`<div id="a-giro">${vgir}</div>`:'')+(v3d?`<div id="a-3d" class="${ab[0][0]==='3d'?'':'hide'}">${v3d}</div>`:'')+(vfot?`<div id="a-fotos" class="${ab[0][0]==='fotos'?'':'hide'}">${vfot}</div>`:'')+(!ab.length?`<div class="no3d">${prato(it.cor)}</div>`:'');
   abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="dt"><div>${vis}${vAR}</div>
-    <div><h2 style="margin:4px 0;font-size:28px;line-height:1.1">${esc(it.nome)}</h2><p style="font-size:22px;font-weight:700;margin:6px 0">${brl(it.preco)}</p>
+    <div><h2 style="margin:4px 0;font-size:28px;line-height:1.1">${esc(it.nome)}</h2><p style="font-size:22px;font-weight:700;margin:6px 0" class="pp">${precoHtml(it)}</p>${it.promo?.ate?`<p class="pp-ate">Promoção até ${new Date(it.promo.ate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</p>`:''}
     <p style="color:var(--mute);margin:0">${esc(it.descricao)}</p>
     <div class="tags">${it.caracteristicas.map(t=>`<span>${esc(t)}</span>`).join('')}${it.alergenicos.map(t=>`<span>Contém ${esc(t.toLowerCase())}</span>`).join('')}</div>
     ${it.pontos?.length?`<fieldset class="pontos" id="pontos"><legend>Ponto da carne <span class="obrig">obrigatório</span></legend><div class="pt-opts">${it.pontos.map(p=>`<button type="button" class="pt" data-pt="${esc(p)}" aria-pressed="false"><i style="--miolo:${corPonto(p)}"></i>${esc(p)}</button>`).join('')}</div><p class="pt-err hide" id="ptErr" role="alert">Escolha o ponto da carne.</p></fieldset>`:''}
@@ -974,7 +1013,7 @@ const rota=()=>{const h=location.hash;const m=h.match(/^#prato-([0-9a-f-]{8,})$/
 window.addEventListener('hashchange',rota);
 let iniciou=false;
 const tiraCarga=()=>{const c=$('#carga');if(c){c.classList.add('sai');setTimeout(()=>c.remove(),300);}};
-function iniciar(){iniciou=true;try{$('#mTit').content=restaurante.nome||'Cardápio';if(restaurante.logo_url)$('#mIco').href=restaurante.logo_url;}catch(e){}tiraCarga();if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();gvLiga();if(pedAcomp)acompanhar(pedAcomp,false);
+function iniciar(){iniciou=true;try{$('#mTit').content=restaurante.nome||'Cardápio';if(restaurante.logo_url)$('#mIco').href=restaurante.logo_url;}catch(e){}tiraCarga();if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();gvLiga();promoAuto();if(pedAcomp)acompanhar(pedAcomp,false);
   timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},10000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}
 /* ===== Garçom virtual (IA): tira dúvidas e anota o pedido no carrinho; o cliente confirma em "Ver pedido" ===== */

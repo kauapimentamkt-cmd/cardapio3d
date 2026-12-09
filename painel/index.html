@@ -196,7 +196,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 23h10</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 23h55</span></div>
   </aside>
   <main class="main">
 <style>
@@ -448,6 +448,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <label class="mod"><input type="radio" name="rMod" value="delivery"><span><b>Só delivery</b><small>Entrega e retirada</small></span></label>
       <label class="mod"><input type="radio" name="rMod" value="ambos"><span><b>Salão e delivery</b><small>Os dois no mesmo cardápio</small></span></label>
     </div>
+    <div class="sub-h">Promoções</div>
+    <label class="sw" style="margin:6px 0 4px"><input type="checkbox" id="rPromoPop"> Mostrar as promoções em destaque quando o cliente abrir o cardápio</label>
+    <p class="dica" style="margin-top:0">Aparece uma janelinha com os pratos em promoção, uma vez por visita. Os pratos em promoção você escolhe em Pratos → editar prato → Promoção.</p>
     <div class="sub-h">QR code das mesas</div>
     <label class="sw" style="margin:6px 0 4px"><input type="checkbox" id="rQrExige"> Exigir o QR da mesa para pedir e chamar o garçom</label>
     <p class="dica" style="margin-top:0">Recomendado. Cada mesa tem um QR com código secreto: ninguém consegue pedir ou ver a conta de uma mesa estando fora do restaurante. Salve o perfil depois de mudar.</p>
@@ -775,6 +778,16 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .ra-prev{height:320px;border-radius:14px;overflow:hidden;background:#efedea;display:grid;place-items:center}.ra-prev model-viewer{width:100%;height:100%}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);z-index:60;display:grid;place-items:center;padding:20px}
 .dlg div{background:#fff;border-radius:16px;padding:20px;width:min(420px,100%)}
+.promo-ed{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#faf9f7}
+.promo-ed .g2{margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.seg button{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg-s{margin-top:6px}.seg-s button{min-height:32px;font-size:13px;padding:0 12px}
+.promo-prev{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.promo-prev .pn{font-size:20px;font-weight:800;color:#15803d}.promo-prev s{color:var(--mute)}.promo-prev .pc{background:#dcfce7;color:#15803d;font-weight:800;border-radius:8px;padding:3px 8px}
+.promo-prev .pe{background:#dcfce7;color:#15803d;font-weight:800;font-size:11px;letter-spacing:.06em;border-radius:6px;padding:3px 8px}
+.promo-prev.erro{border-color:#fca5a5;color:#b91c1c}
+.tag.promo{background:#dcfce7;color:#15803d}
 .dlg p{margin:0 0 16px}
 </style>
 <div class="modal hide" id="ed" role="dialog" aria-modal="true" aria-labelledby="edTit"><div class="gaveta">
@@ -785,6 +798,24 @@ h2.sec{font-size:18px;margin:26px 0 10px}
     <div><label for="eCat">Categoria</label><select id="eCat"></select></div>
     <div id="eSubBox"><label for="eSub">Subgrupo</label><select id="eSub"></select></div>
     <div class="full"><label for="eDesc">Descrição</label><textarea id="eDesc" rows="3" maxlength="400"></textarea></div>
+  </div>
+  <div class="promo-ed">
+    <label class="sw" style="margin:0"><input type="checkbox" id="ePromo"> <b>Colocar este prato em promoção</b></label>
+    <div id="ePromoCampos" class="hide">
+      <div class="seg" role="radiogroup" aria-label="Tipo de promoção">
+        <button type="button" role="radio" data-pt="desconto">Desconto em %</button>
+        <button type="button" role="radio" data-pt="preco">Preço promocional (de/por)</button>
+      </div>
+      <div class="g2">
+        <div><label for="ePromoVal" id="ePromoValL">Desconto (%)</label><input id="ePromoVal" type="number" min="1" step="0.01" inputmode="decimal"></div>
+        <div><label for="ePromoAte">Termina em <span class="small" style="font-weight:400">(opcional)</span></label><input id="ePromoAte" type="datetime-local"></div>
+      </div>
+      <label>Etiqueta</label>
+      <div class="seg seg-s" role="radiogroup" aria-label="Etiqueta da promoção">
+        <button type="button" role="radio" data-ps="">Nenhuma</button><button type="button" role="radio" data-ps="oferta">Oferta</button><button type="button" role="radio" data-ps="dia">Promoção do dia</button><button type="button" role="radio" data-ps="relampago">Relâmpago</button><button type="button" role="radio" data-ps="especial">Especial</button>
+      </div>
+      <div class="promo-prev" id="ePromoPrev" aria-live="polite"></div>
+    </div>
   </div>
   <label>Fotos <span class="small" style="font-weight:400">— a marcada como principal aparece no card do cardápio</span></label>
   <div class="fotos" id="eFotos"></div>
@@ -1470,13 +1501,13 @@ function entColeta(){const n=v=>Math.max(0,parseFloat(v)||0);
   let tmin=Math.round(n($('#eTempoMin').value))||30,tmax=Math.round(n($('#eTempoMax').value))||tmin+20;if(tmax<tmin)tmax=tmin;
   return{retirada:$('#eRetirada').checked,taxa_tipo:document.querySelector('input[name=eTaxaTipo]:checked').value,taxa_fixa:n($('#eTaxaFixa').value),bairros,
     minimo:n($('#eMinimo').value),gratis_acima:n($('#eGratis').value),tempo_min:tmin,tempo_max:tmax,pagamentos:[...document.querySelectorAll('input[name=ePag]:checked')].map(x=>x.value),pix:pxColeta().pix||null};}
-function rRender(){$('#rQrExige').checked=R.exigir_qr_mesa!==false;entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim(),null,()=>R.logo_url||null);for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();palRest?.nome?.();pfMarca(false);pfSpy();}
+function rRender(){$('#rQrExige').checked=R.exigir_qr_mesa!==false;$('#rPromoPop').checked=R.promo_popup!==false;entRender();const mr=document.querySelector(`input[name=rMod][value="${R.modalidade||'ambos'}"]`);if(mr)mr.checked=true;linkRender();palRest=seletorPaleta($('#rPaleta'),{primaria:R.cor_primaria||'#1c1917',destaque:R.cor_destaque||'#d9480f',fundo:R.cor_fundo||'#ffffff',texto:R.cor_texto||'#1c1917'},()=>$('#rNome').value.trim(),null,()=>R.logo_url||null);for(const[id,k]of Object.entries(campos))$('#'+id).value=R[k]??'';$('#rAberto').checked=!!R.aberto;rPrev();palRest?.nome?.();pfMarca(false);pfSpy();}
 ['rNome','rDesc'].forEach(id=>$('#'+id).addEventListener('input',()=>{rPrev();palRest?.nome();}));
 $('#rAberto').onchange=async e=>{const v=e.target.checked;rPrev();const{error}=await sb.rpc('mudar_aberto',{p_rest:R.id,p_valor:v});if(error){e.target.checked=!v;rPrev();return falhou(error);}R.aberto=v;toast(v?'Restaurante aberto no cardápio':'Cardápio mostra "Fechado agora"');};
 $('#rSalvar').onclick=e=>ocupado(e.target,async()=>{
   const d={};for(const[id,k]of Object.entries(campos))d[k]=$('#'+id).value.trim();
   if(!d.nome){toast('O nome do restaurante não pode ficar vazio',true);return;}
-  d.modalidade=document.querySelector('input[name=rMod]:checked')?.value||'ambos';d.exigir_qr_mesa=$('#rQrExige').checked;
+  d.modalidade=document.querySelector('input[name=rMod]:checked')?.value||'ambos';d.exigir_qr_mesa=$('#rQrExige').checked;d.promo_popup=$('#rPromoPop').checked;
   if(d.modalidade!=='salao'){const ec=entColeta();if(!ec.pagamentos.length){toast('Marque pelo menos uma forma de pagamento do delivery',true);return;}if(ec.taxa_tipo==='bairro'&&!ec.bairros.length){toast('Adicione pelo menos um bairro atendido',true);return;}const pr=pxColeta();if(pr.erro){toast('Pix: '+pr.erro,true);$('#pxChave').focus();return;}d.entrega_config=ec;}
   const c=palRest.valor();Object.assign(d,{cor_primaria:c.primaria,cor_destaque:c.destaque,cor_fundo:c.fundo,cor_texto:c.texto});
   d.cnpj=d.cnpj.replace(/\D/g,'').slice(0,14);if(d.cnpj&&d.cnpj.length!==14){toast('CNPJ precisa ter 14 números',true);return;}
@@ -1549,7 +1580,7 @@ function pRender(){
   const grupos=catsOrdenadas().filter(c=>!f.value||c.id===f.value).map(c=>{const its=itens.filter(i=>i.categoria_id===c.id&&(!q||i.nome.toLowerCase().includes(q))).sort(porOrdem);
     return its.length?`<div class="p-grupo"><h3>${esc(nomeCat(c.id))}</h3>${its.map(i=>`<div class="p-row ${i.disponivel?'':'off'}">
       <div class="th" style="${i.foto_principal?`background-image:url('${esc(urlMidia(i.foto_principal)).replace(/'/g,'')}')`:''}">${i.foto_principal?'':'Sem foto'}</div>
-      <div><b>${esc(i.nome)}</b><span class="info">${brl(i.preco)}${i.modelo_3d?'<span class="tag">3D</span>':''}${i.giro?'<span class="tag">360°</span>':''}${(i.fotos||[]).length?`<span class="tag">${i.fotos.length} foto${i.fotos.length>1?'s':''}</span>`:''}</span></div>
+      <div><b>${esc(i.nome)}</b><span class="info">${brl(i.preco)}${promoAtiva(i)?`<span class="tag promo">Promo -${promoCalc(+i.preco,i.promo_tipo,+i.promo_valor)?.pct||0}%</span>`:''}${i.modelo_3d?'<span class="tag">3D</span>':''}${i.giro?'<span class="tag">360°</span>':''}${(i.fotos||[]).length?`<span class="tag">${i.fotos.length} foto${i.fotos.length>1?'s':''}</span>`:''}</span></div>
       <label class="sw small"><input type="checkbox" data-pdisp="${i.id}" ${i.disponivel?'checked':''}><span>${i.disponivel?'Disponível':'Pausado'}</span></label>
       <div class="acoes"><button class="sm" data-ped="${i.id}">Editar</button></div></div>`).join('')}</div>`:'';}).join('');
   $('#pLista').innerHTML=cats.length?(grupos||'<div class="box mute">Nenhum prato encontrado.</div>'):'<div class="box mute">Crie primeiro um cardápio e uma categoria na aba Cardápios.</div>';
@@ -1566,7 +1597,7 @@ const chips=(lista,sel,nm)=>lista.map(x=>`<label><input type="checkbox" name="${
 function abreEditor(it){
   ed=JSON.parse(JSON.stringify(it));ed.novasMidias=[];ed.removidas=[];modoCriar=!it.id;
   $('#edTit').textContent=modoCriar?'Novo prato':'Editar prato';$('#eExcluir').classList.toggle('hide',modoCriar);
-  pontosRender();$('#eNome').value=ed.nome;$('#ePreco').value=ed.preco===''?'':(+ed.preco).toFixed(2);$('#eDesc').value=ed.descricao||'';$('#eDisp').checked=ed.disponivel;
+  promoCarrega();pontosRender();$('#eNome').value=ed.nome;$('#ePreco').value=ed.preco===''?'':(+ed.preco).toFixed(2);$('#eDesc').value=ed.descricao||'';$('#eDisp').checked=ed.disponivel;
   $('#eCat').innerHTML=catsOrdenadas().map(c=>`<option value="${c.id}">${esc(nomeCat(c.id))}</option>`).join('');$('#eCat').value=ed.categoria_id;
   $('#eCar').innerHTML=chips(CARAC,ed.caracteristicas||[],'car');$('#eAlg').innerHTML=chips(ALERG,ed.alergenicos||[],'alg');
   subRender();fotosRender();extrasRender();
@@ -1753,13 +1784,41 @@ async function fechaEditor(salvou){
 $('#edFechar').onclick=()=>fechaEditor(false);
 $('#ed').addEventListener('click',e=>{if(e.target.id==='ed')fechaEditor(false);});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.querySelector('.est-m:not(.hide)');if(m){m.classList.add('hide');return;}if(ed&&$('#dlg').classList.contains('hide'))fechaEditor(false);});
+
+/* ---------- PROMOÇÃO DO PRATO ---------- */
+const promoAtiva=i=>!!i.promo_tipo&&(!i.promo_ate||new Date(i.promo_ate)>new Date())&&!!promoCalc(+i.preco,i.promo_tipo,+i.promo_valor);
+const SELOS={oferta:'OFERTA',dia:'PROMOÇÃO DO DIA',relampago:'RELÂMPAGO',especial:'ESPECIAL'};
+const PR={tipo:'desconto',selo:''};
+function promoCalc(preco,tipo,val){if(!(preco>0)||!(val>0))return null;
+  if(tipo==='desconto'){if(val<1||val>90)return null;const novo=Math.round(preco*(1-val/100)*100)/100;return{novo,pct:Math.round(val)};}
+  if(val>=preco)return null;return{novo:val,pct:Math.round((1-val/preco)*100)};}
+const dtLocal=t=>{if(!t)return'';const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);};
+function promoSeg(){document.querySelectorAll('#ePromoCampos [data-pt]').forEach(b=>b.setAttribute('aria-checked',b.dataset.pt===PR.tipo));
+  document.querySelectorAll('#ePromoCampos [data-ps]').forEach(b=>b.setAttribute('aria-checked',b.dataset.ps===PR.selo));
+  $('#ePromoValL').textContent=PR.tipo==='desconto'?'Desconto (%)':'Preço promocional (R$)';$('#ePromoVal').max=PR.tipo==='desconto'?90:'';}
+function promoPrev(){const on=$('#ePromo').checked;$('#ePromoCampos').classList.toggle('hide',!on);if(!on)return;promoSeg();
+  const preco=parseFloat(String($('#ePreco').value).replace(',','.')),val=parseFloat(String($('#ePromoVal').value).replace(',','.')),el=$('#ePromoPrev');
+  const c=promoCalc(preco,PR.tipo,val);el.classList.toggle('erro',!c);
+  if(!c){el.textContent=!(preco>0)?'Informe o preço do prato primeiro.':PR.tipo==='desconto'?'Escolha um desconto entre 1% e 90%.':'O preço promocional precisa ser menor que o preço normal.';return;}
+  el.innerHTML=`<span class="small mute" style="width:100%">Como o cliente vai ver:</span>${PR.selo?`<span class="pe">${SELOS[PR.selo]}</span>`:''}<span class="pn">${brl(c.novo)}</span><s>${brl(preco)}</s><span class="pc">-${c.pct}%</span>`;}
+function promoCarrega(){const on=!!ed.promo_tipo;$('#ePromo').checked=on;PR.tipo=ed.promo_tipo||'desconto';PR.selo=ed.promo_selo||'';
+  $('#ePromoVal').value=ed.promo_valor?(+ed.promo_valor):'';$('#ePromoAte').value=dtLocal(ed.promo_ate);promoPrev();}
+function promoValor(){if(!$('#ePromo').checked)return{promo_tipo:null,promo_valor:null,promo_ate:null,promo_selo:null};
+  const preco=parseFloat(String($('#ePreco').value).replace(',','.')),val=parseFloat(String($('#ePromoVal').value).replace(',','.'));
+  if(!promoCalc(preco,PR.tipo,val))return null;const ate=$('#ePromoAte').value;
+  return{promo_tipo:PR.tipo,promo_valor:Math.round(val*100)/100,promo_ate:ate?new Date(ate).toISOString():null,promo_selo:PR.selo||null};}
+$('#ePromo').onchange=promoPrev;$('#ePromoVal').oninput=promoPrev;$('#ePreco').addEventListener('input',promoPrev);
+$('#ePromoCampos').addEventListener('click',e=>{const t=e.target.closest('[data-pt]'),u=e.target.closest('[data-ps]');
+  if(t){PR.tipo=t.dataset.pt;$('#ePromoVal').value='';}if(u)PR.selo=u.dataset.ps;if(t||u)promoPrev();});
 $('#eSalvar').onclick=e=>ocupado(e.target,async()=>{
   const nome=$('#eNome').value.trim(),preco=parseFloat(String($('#ePreco').value).replace(',','.'));
   if(!nome){toast('Dê um nome ao prato',true);$('#eNome').focus();return;}
   if(isNaN(preco)||preco<0){toast('Informe o preço',true);$('#ePreco').focus();return;}
+  const promo=promoValor();if(!promo){toast('Confira a promoção do prato',true);$('#ePromoVal').focus();return;}
+  if(promo.promo_ate&&new Date(promo.promo_ate)<=new Date()){toast('A data de término da promoção já passou',true);$('#ePromoAte').focus();return;}
   const vals=n=>[...document.querySelectorAll(`#ed input[name=${n}]:checked`)].map(x=>x.value);
   const d={nome,preco,descricao:$('#eDesc').value.trim(),categoria_id:$('#eCat').value,subgrupo:$('#eSub').value||null,
-    fotos:ed.fotos,foto_principal:ed.foto_principal,modelo_3d:ed.modelo_3d,giro:ed.giro,caracteristicas:vals('car'),alergenicos:vals('alg'),disponivel:$('#eDisp').checked,pontos:pontosValor()};
+    fotos:ed.fotos,foto_principal:ed.foto_principal,modelo_3d:ed.modelo_3d,giro:ed.giro,caracteristicas:vals('car'),alergenicos:vals('alg'),disponivel:$('#eDisp').checked,pontos:pontosValor(),...promo};
   if(modoCriar){d.restaurante_id=R.id;d.ordem=itens.filter(i=>i.categoria_id===d.categoria_id).length;
     const{data,error}=await sb.from('itens').insert(d).select().single();if(error)return falhou(error);itens.push(data);}
   else{const{data,error}=await sb.from('itens').update(d).eq('id',ed.id).select().single();if(error)return falhou(error);Object.assign(itens.find(i=>i.id===ed.id),data);}

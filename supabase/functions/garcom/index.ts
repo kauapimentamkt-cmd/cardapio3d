@@ -140,6 +140,18 @@ const FERRAMENTAS = [
 
 type Item = Record<string, any>;
 
+// mesma regra do banco (privado.preco_atual): é o preço que o pedido vai cobrar
+function promo(i: Item) {
+  const p = +i.preco, v = +i.promo_valor;
+  if (!i.promo_tipo || !(p > 0) || !(v > 0)) return null;
+  if (i.promo_ate && new Date(i.promo_ate).getTime() <= Date.now()) return null;
+  let novo: number;
+  if (i.promo_tipo === "desconto") { if (v < 1 || v > 90) return null; novo = Math.round(p * (1 - v / 100) * 100) / 100; }
+  else { if (v >= p) return null; novo = v; }
+  const ate = i.promo_ate ? new Date(new Date(i.promo_ate).getTime() - 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ") : "";
+  return { novo, pct: Math.round((1 - novo / p) * 100), ate };
+}
+
 function montaCardapio(r: Record<string, any>) {
   const porOrdem = (a: any, b: any) => (a.ordem ?? 0) - (b.ordem ?? 0);
   const cards = (r.cardapios ?? []).filter((m: any) => m.ativo).sort(porOrdem);
@@ -159,7 +171,8 @@ function montaCardapio(r: Record<string, any>) {
         const cod = `P${++n}`;
         codigo.set(i.id, cod);
         porCodigo.set(cod, i);
-        const partes = [`${cod} · ${txt(i.nome, 80)} · ${brl(+i.preco)}`];
+        const pr = promo(i);
+        const partes = [`${cod} · ${txt(i.nome, 80)} · ${pr ? `${brl(pr.novo)} (PROMOÇÃO: de ${brl(+i.preco)} por ${brl(pr.novo)}, -${pr.pct}%${pr.ate ? `, até ${pr.ate}` : ""})` : brl(+i.preco)}`];
         if (!i.disponivel) partes.push("[ESGOTADO]");
         if (i.subgrupo) partes.push(`grupo: ${txt(i.subgrupo, 40)}`);
         if (i.descricao) partes.push(txt(i.descricao, 300));
@@ -261,6 +274,7 @@ Deno.serve(async (req: Request) => {
   if (lim.error) {
     if (lim.error.code === "P0429") return json({ erro: "Muitas mensagens seguidas. Espere um pouco ou chame o garçom." }, 429);
     if (lim.error.code === "P0430") return json({ erro: "O garçom virtual está muito ocupado hoje. Chame um garçom, por favor." }, 429);
+    if (lim.error.code === "P0403") return json({ erro: "O garçom virtual não está disponível neste restaurante." }, 403);
     console.error("garcom_consumir", lim.error);
     return json({ erro: "Não deu para responder agora." }, 500);
   }
