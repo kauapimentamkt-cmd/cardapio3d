@@ -190,13 +190,14 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
     </nav>
     <div class="grp grp-g">Área do responsável <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></div>
     <nav aria-label="Área do responsável" class="gest">
+      <button data-aba="resumo" aria-current="false">Resumo de vendas <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
       <button data-aba="restaurante" aria-current="true">Perfil do restaurante <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
       <button data-aba="cardapios" aria-current="false">Cardápios <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
       <button data-aba="pratos" aria-current="false">Pratos <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 09/12 · 20h45</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 10/12 · 13h30</span></div>
   </aside>
   <main class="main">
 <style>
@@ -649,6 +650,16 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 </section>
 
 <!-- ---------- ABA PLANO ---------- -->
+<section id="t-resumo" class="hide">
+  <div class="rs-cab">
+    <div><h1>Resumo de vendas</h1><p class="mute" id="rsSub">Quanto o restaurante vendeu, em pedidos de mesa e delivery.</p></div>
+    <div class="rs-ctl">
+      <div class="seg rs-seg" role="radiogroup" aria-label="Período"><button type="button" role="radio" data-rp="dia">Hoje</button><button type="button" role="radio" data-rp="mes">Mês inteiro</button></div>
+      <div class="rs-nav"><button type="button" class="sm" data-rn="-1" aria-label="Período anterior">‹</button><b id="rsData">—</b><button type="button" class="sm" data-rn="1" aria-label="Próximo período">›</button></div>
+    </div>
+  </div>
+  <div id="rsCorpo"><p class="mute">Carregando…</p></div>
+</section>
 <section id="t-plano" class="hide">
   <div class="cab"><div><h1>Meu plano</h1><p class="mute" style="margin:0">Sua assinatura do Pratô Cardápio.</p></div></div>
   <div class="box" id="plPausado" style="border-color:#1c1917">
@@ -778,6 +789,27 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .ra-prev{height:320px;border-radius:14px;overflow:hidden;background:#efedea;display:grid;place-items:center}.ra-prev model-viewer{width:100%;height:100%}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);z-index:60;display:grid;place-items:center;padding:20px}
 .dlg div{background:#fff;border-radius:16px;padding:20px;width:min(420px,100%)}
+.rs-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}.rs-cab h1{margin:0}.rs-cab p{margin:4px 0 0}
+.rs-ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.rs-seg{margin:0}
+.rs-nav{display:flex;align-items:center;gap:8px}.rs-nav b{min-width:150px;text-align:center;font-size:14.5px}.rs-nav button{min-width:38px}
+.rs-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.rs-k{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}.rs-k small{display:block;color:var(--mute);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.rs-k b{display:block;font-size:26px;letter-spacing:-.02em;margin-top:6px}.rs-k.dest{background:#0c0a09;border-color:#0c0a09;color:#fff}.rs-k.dest small{color:#a8a29e}
+.rs-var{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#f5f5f4;color:var(--mute)}.rs-var.up{background:#dcfce7;color:#15803d}.rs-var.dn{background:#fee2e2;color:#b91c1c}.rs-k.dest .rs-var{background:rgb(255 255 255/.12);color:#fff}
+.rs-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.rs-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.rs-box h2{margin:0 0 14px;font-size:16px}
+.rs-bars{display:flex;align-items:flex-end;gap:3px;height:220px;padding-top:6px;border-bottom:1px solid var(--line)}
+.rs-bar{flex:1;min-width:3px;background:#f1ece7;border-radius:4px 4px 0 0;position:relative}.rs-bar.v{background:var(--ac)}.rs-bar:hover::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c0a09;color:#fff;font-size:11.5px;padding:4px 8px;border-radius:6px;z-index:2}
+.rs-eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.rs-split{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#f1ece7;margin:6px 0 10px}.rs-split i{display:block;background:var(--ac)}.rs-split i+i{background:#0c0a09}
+.rs-leg{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.rs-leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ac);margin-right:6px}.rs-leg span+span::before{background:#0c0a09}
+.rs-top{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rs-top li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;font-size:14px}.rs-top li em{font-style:normal;font-weight:800;color:var(--mute);text-align:center}
+.rs-top .bar{grid-column:2/4;height:6px;border-radius:99px;background:#f1ece7;overflow:hidden;margin-top:-4px}.rs-top .bar i{display:block;height:100%;background:var(--ac)}
+.rs-vazio{text-align:center;padding:40px 20px;color:var(--mute)}
+.rs-trava{max-width:520px;margin:20px auto;text-align:center;background:#0c0a09;color:#fff;border-radius:24px;padding:34px 28px}.rs-trava h2{margin:12px 0 6px}.rs-trava p{color:#d6d3d1;margin:0 0 20px}
+.rs-trava .ic{width:54px;height:54px;border-radius:16px;margin:0 auto;display:grid;place-items:center;background:var(--ac);font-size:26px}
+@media(max-width:900px){.rs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rs-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.rs-k b{font-size:21px}.rs-nav b{min-width:0;flex:1}.rs-ctl{width:100%}.rs-nav{flex:1}}
 .promo-ed{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#faf9f7}
 .promo-ed .g2{margin-top:10px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.seg button{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer}
@@ -1163,7 +1195,7 @@ async function carregaTudo(rid){
 
 /* ---------- navegação ---------- */
 document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>mostraAba(b.dataset.aba));
-const GESTAO=['restaurante','cardapios','pratos','plano'];
+const GESTAO=['resumo','restaurante','cardapios','pratos','plano'];
 let UID=null,USER=null;
 let GST={tem_senha:false,liberado:true,dono:true,login_recente:false};
 async function gestaoCarrega(){if(!R)return;try{const{data,error}=await sb.rpc('gestao_status',{p_rest:R.id});if(!error&&data)GST=data;}catch(e){}travaRender();}
@@ -1174,8 +1206,8 @@ $('#mMenu').onclick=()=>menuM(true);$('#mFecha').onclick=$('#veu').onclick=()=>m
 function mostraAba(a){if(situacao().estado==='pausado')a='plano';
   else if(GESTAO.includes(a)&&trancado()){menuM(false);abreDestrava(a);return;}
   aba=a;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-current',b.dataset.aba===a));menuM(false);
-  ['pedidos','hoje','restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
-  ({pedidos:pedRender,hoje:hRender,restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();else pgCarrega();window.scrollTo(0,0);
+  ['pedidos','hoje','resumo','restaurante','cardapios','pratos','plano'].forEach(n=>$('#t-'+n).classList.toggle('hide',n!==a));
+  ({pedidos:pedRender,hoje:hRender,resumo:rsRender,restaurante:rRender,cardapios:cRender,pratos:pRender,plano:planoRender})[a]();if(a!=='plano')planoRender();else pgCarrega();window.scrollTo(0,0);
   if(a==='plano'){clearTimeout(plPopT);$('#plPop')?.remove();}else plPopVolta(350);}
 $('#bTrancar').onclick=async()=>{try{await sb.rpc('gestao_trancar',{p_rest:R.id});}catch(e){}GST.liberado=false;travaRender();if(GESTAO.includes(aba))mostraAba('pedidos');menuM(false);toast('Área do responsável trancada');};
 /* área do responsável: senha própria criada pelo dono, conferida no servidor */
@@ -1364,7 +1396,7 @@ function planoRender(){
 const CK_I='<i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>';
 const PLANOS={
   start:{nome:'START',sub:'Para começar no digital',valor:159.90,itens:['Cardápio com link e QR code','Pratos ilimitados com fotos','Pedidos de mesa e delivery com alarme','Pix com QR code no delivery','Chamar garçom','Conta impressa com a logo','Vários cardápios (almoço, jantar, bebidas)']},
-  pro:{nome:'PRO',sub:'Para o restaurante organizado',valor:349.90,dest:true,itens:['+Tudo do Start, mais:','QR por mesa protegido','Nome do cliente no pedido','Aviso de pedido pronto no celular do cliente','Resumo do dia (aba Hoje)','Pedrô, garçom com IA (300 mensagens/dia)']},
+  pro:{nome:'PRO',sub:'Para o restaurante organizado',valor:349.90,dest:true,itens:['+Tudo do Start, mais:','QR por mesa protegido','Nome do cliente no pedido','Aviso de pedido pronto no celular do cliente','Resumo de vendas do dia e do mês','Pedrô, garçom com IA (300 mensagens/dia)']},
   max:{nome:'MAX',sub:'Seu restaurante com inteligência artificial',valor:449.90,itens:['+Tudo do Pro, mais:','Pedrô com uso ampliado (800 mensagens/dia)','Cardápio em inglês e espanhol|breve','IA que escreve as descrições|breve','Relatório semanal no WhatsApp|breve','Suporte prioritário']}};
 const ORDEM_PL=['start','pro','max'];
 // lista com tudo o que o plano tem (sem o "Tudo do ..., mais:"), pra quando o cartão aparece sozinho
@@ -1389,6 +1421,49 @@ $('#plGrade').addEventListener('click',async e=>{const b=e.target.closest('[data
   const{data,error}=await sb.rpc('trocar_plano',{p_rid:R.id,p_plano:id});
   if(error){b.disabled=false;plGradeRender();return falhou(error);}
   ASS={...ASS,...data};planoRender();toast(`Pronto! Agora você está no plano ${nm}.`);pgCarrega(true);});
+
+/* ---------- RESUMO DE VENDAS (Pro e Max) ---------- */
+const RS={per:'dia',ref:null,d:null,carregando:false};
+const hojeSP=()=>new Date(Date.now()-3*3600e3).toISOString().slice(0,10);
+function rsMuda(n){const d=new Date((RS.ref||hojeSP())+'T12:00:00Z');if(RS.per==='mes'){d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);}else d.setUTCDate(d.getUTCDate()+n);
+  const nv=d.toISOString().slice(0,10);if(nv>hojeSP())return;RS.ref=nv;rsCarrega();}
+function rsRotulo(){const r=RS.ref||hojeSP(),d=new Date(r+'T12:00:00Z');
+  if(RS.per==='mes')return d.toLocaleDateString('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).replace(/^./,c=>c.toUpperCase());
+  if(r===hojeSP())return'Hoje, '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',timeZone:'UTC'});
+  return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',timeZone:'UTC'});}
+async function rsCarrega(){RS.carregando=true;rsDesenha();
+  const{data,error}=await sb.rpc('resumo_vendas',{p_rid:R.id,p_periodo:RS.per,p_ref:RS.ref||hojeSP()});
+  RS.carregando=false;if(error){RS.d=null;RS.erro=error.message;if(/trancad/.test(error.message)){GST.liberado=false;travaRender();abreDestrava('resumo');}}else{RS.d=data;RS.erro=null;}rsDesenha();}
+function rsVar(a,b,txt){if(!(b>0))return a>0?`<span class="rs-var up">novo</span>`:'';const p=Math.round((a-b)/b*100);return`<span class="rs-var ${p>0?'up':p<0?'dn':''}">${p>0?'▲':p<0?'▼':''} ${Math.abs(p)}% ${txt}</span>`;}
+function rsDesenha(){const el=$('#rsCorpo');
+  document.querySelectorAll('[data-rp]').forEach(b=>b.setAttribute('aria-checked',b.dataset.rp===RS.per));$('#rsData').textContent=rsRotulo();
+  {const r=RS.ref||hojeSP(),h=hojeSP();$('[data-rn="1"]').disabled=RS.per==='mes'?r.slice(0,7)>=h.slice(0,7):r>=h;}
+  if(RS.carregando&&!RS.d){el.innerHTML='<p class="mute">Carregando…</p>';return;}
+  if(RS.erro&&!RS.d){el.innerHTML=`<div class="rs-vazio">Não foi possível carregar o resumo agora.<br><button class="sm" type="button" data-rs="tentar" style="margin-top:10px">Tentar de novo</button></div>`;return;}
+  const d=RS.d;if(!d)return;const tm=d.pedidos?d.vendas/d.pedidos:0,ant=RS.per==='mes'?'vs mês passado':'vs dia anterior';
+  const kp=`<div class="rs-kpis">
+    <div class="rs-k dest"><small>Vendas</small><b>${brl(d.vendas)}</b>${rsVar(+d.vendas,+d.anterior.vendas,ant)}</div>
+    <div class="rs-k"><small>Pedidos</small><b>${d.pedidos}</b>${rsVar(d.pedidos,d.anterior.pedidos,ant)}</div>
+    <div class="rs-k"><small>Ticket médio</small><b>${brl(tm)}</b></div>
+    <div class="rs-k"><small>Cancelados</small><b>${d.cancelados}</b></div></div>`;
+  if(!d.pedidos){el.innerHTML=kp+`<div class="rs-box rs-vazio">Nenhum pedido ${RS.per==='mes'?'neste mês':'neste dia'} ainda.</div>`;return;}
+  const n=RS.per==='mes'?d.dias_mes:24,ini=RS.per==='mes'?1:0,mapa={};(d.serie||[]).forEach(x=>mapa[x.k]=x);const mx=Math.max(1,...(d.serie||[]).map(x=>+x.v));
+  const bars=Array.from({length:n},(_,k)=>{const i=k+ini,x=mapa[i],h=x?Math.max(4,Math.round(+x.v/mx*100)):3;
+    return`<div class="rs-bar${x?' v':''}" style="height:${h}%" data-t="${RS.per==='mes'?'Dia '+i:i+'h'}: ${x?brl(x.v)+' · '+x.n+' pedido'+(x.n>1?'s':''):'sem pedidos'}"></div>`;}).join('');
+  const eixo=RS.per==='mes'?`<span>1</span><span>10</span><span>20</span><span>${n}</span>`:'<span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span>';
+  const tot=(+d.mesa.v)+(+d.delivery.v)||1,pm=Math.round(+d.mesa.v/tot*100);
+  const mxq=Math.max(1,...d.top.map(t=>t.qtd));
+  el.innerHTML=kp+`<div class="rs-grid">
+    <div class="rs-box"><h2>${RS.per==='mes'?'Vendas por dia':'Vendas por horário'}</h2><div class="rs-bars">${bars}</div><div class="rs-eixo">${eixo}</div></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="rs-box"><h2>Mesa × Delivery</h2><div class="rs-split"><i style="width:${pm}%"></i><i style="width:${100-pm}%"></i></div>
+        <div class="rs-leg"><span>Mesa: <b>${brl(d.mesa.v)}</b> · ${d.mesa.n}</span><span>Delivery: <b>${brl(d.delivery.v)}</b> · ${d.delivery.n}</span></div></div>
+      <div class="rs-box"><h2>Mais vendidos</h2><ol class="rs-top">${d.top.map((t,k)=>`<li><em>${k+1}</em><span>${esc(t.nome)}</span><b>${t.qtd}×</b><span class="bar"><i style="width:${Math.round(t.qtd/mxq*100)}%"></i></span></li>`).join('')}</ol></div>
+    </div></div>`;}
+function rsRender(){const el=$('#rsCorpo');
+  if(!['pro','max'].includes(planoAtual())){$('.rs-ctl').classList.add('hide');el.innerHTML=`<div class="rs-trava"><div class="ic">📊</div><h2>Resumo de vendas</h2><p>Veja quanto vendeu no dia e no mês, os pratos mais pedidos e os horários de pico. Disponível nos planos <b>Pro</b> e <b>Max</b>.</p><button type="button" class="pk-btn" data-rs="planos">Ver planos</button></div>`;return;}
+  $('.rs-ctl').classList.remove('hide');rsCarrega();}
+$('#t-resumo').addEventListener('click',e=>{const x=e.target.closest('[data-rs]');if(x){if(x.dataset.rs==='planos')mostraAba('plano');else rsCarrega();return;}const p=e.target.closest('[data-rp]');if(p){RS.per=p.dataset.rp;RS.ref=null;RS.d=null;rsCarrega();return;}const n=e.target.closest('[data-rn]');if(n)rsMuda(+n.dataset.rn);});
 /* aviso que salta na tela quando o plano venceu */
 let plPopT=null;
 // o aviso volta sempre, menos na aba Meu plano (onde se paga), com a senha do responsável aberta,
