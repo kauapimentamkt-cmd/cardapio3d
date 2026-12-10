@@ -150,6 +150,15 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 .card:hover{transform:translateY(-2px)}
 .card .img{position:relative;aspect-ratio:4/3;background:var(--dark);overflow:hidden;flex:none;min-height:0;contain:size}
 .card .img svg,.card .img img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.av-cab{text-align:center;margin:-4px 0 18px}.av-ic{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:24px;font-weight:800}
+.av-cab h2{margin:0 0 6px;font-size:21px;line-height:1.2}.av-cab p{margin:0;color:var(--mute);font-size:14.5px}
+.av-row{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.av-l{font-weight:700}.av-st{display:flex;gap:4px}.av-st button{width:44px;height:44px;min-height:0;padding:0;border:0;background:none;font-size:32px;line-height:1;color:#d6d3d1;cursor:pointer;transition:transform .12s,color .12s}
+.av-st button.on{color:#f59e0b}.av-st button:active{transform:scale(1.2)}
+.av-tx{grid-column:2;font-size:12.5px;color:var(--mute);min-height:15px;margin-top:-4px}
+.av-cl{display:block;margin:14px 0 6px;font-weight:600}.av-cl span{font-weight:400;color:var(--mute)}
+.av textarea{width:100%;margin-bottom:12px}
+@media(max-width:400px){.av-row{grid-template-columns:1fr}.av-tx{grid-column:1}.av-st button{width:46px}}
 .pp-n{color:#d9480f;font-weight:800}.pp-s{color:var(--mute,#8a8580);font-weight:500;font-size:.85em}.pp-c{font-style:normal;font-weight:800;font-size:.78em;color:#c2410c;background:#fff1e8;border-radius:7px;padding:2px 6px;white-space:nowrap}
 .pp .pp-n{font-size:inherit}.pp-ate{margin:-2px 0 8px;font-size:13px;color:#c2410c;font-weight:600}
 .pp-selo{display:inline-block;align-self:flex-start;margin-bottom:4px;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:#d9480f;border-radius:6px;padding:3px 7px}
@@ -757,7 +766,8 @@ function mesaIni(){if(restaurante.modalidade==='delivery')return;if(mesaAtual&&m
 async function mesaAtualiza(){
   if(!comanda){mesaInfo=null;return mesaBarra();}
   try{const d=await rpc('minha_mesa',{p_comanda:comanda});
-    if(!d){comanda='';guarda.set('comanda','');mesaInfo=null;}else{mesaInfo=d;checaProntoMesa(d);}}catch(e){}
+    if(!d){comanda='';guarda.set('comanda','');mesaInfo=null;}else{mesaInfo=d;checaProntoMesa(d);
+      if(d.status!=='aberta'&&avalPode(comanda,d)){const id=comanda;comanda='';guarda.set('comanda','');mesaInfo=null;mesaBarra();return abrirAvaliacao(id,d);}}}catch(e){}
   mesaBarra();if(!$('#sheet').classList.contains('hide')&&$('#mesaSheet'))abrirMesa(true);
 }
 function mesaBarra(){
@@ -776,9 +786,32 @@ function mesaBarra(){
     b.innerHTML=`<span class="mb-n"><small>MESA</small><b>${esc(mesaInfo.mesa)}</b></span><span class="mb-t"><b>Minha mesa</b><span><i class="${st[0]}"></i>${st[1]}</span></span><span class="mb-v">${brl(+mesaInfo.subtotal)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>`;
     b.setAttribute('aria-label',`Minha mesa ${mesaInfo.mesa}: ${st[1]}, total ${brl(+mesaInfo.subtotal)}`);}
 }
+
+/* ===== Avaliação da visita (salão), depois que a conta fecha ===== */
+const AV_ITENS=[['atendimento','Atendimento'],['comida','Comida'],['ambiente','Ambiente']];
+const AV_TX=['','Ruim','Regular','Bom','Muito bom','Excelente'];
+function avalPode(id,d){if(!id||!d||d.avaliada||restaurante.modalidade==='delivery')return false;try{return!localStorage.getItem('prato:aval:'+id);}catch(e){return true;}}
+function abrirAvaliacao(id,d){try{localStorage.setItem('prato:aval:'+id,'1');}catch(e){}
+  const nota={};const est=k=>`<div class="av-row" data-av="${k}"><span class="av-l">${AV_ITENS.find(x=>x[0]===k)[1]}</span><span class="av-st" role="radiogroup" aria-label="${AV_ITENS.find(x=>x[0]===k)[1]}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="false" data-n="${n}" aria-label="${n} de 5 — ${AV_TX[n]}">★</button>`).join('')}</span><small class="av-tx"></small></div>`;
+  abrirSheet(`<div class="av"><div class="x"><button data-close>Agora não</button></div>
+    <div class="av-cab"><div class="av-ic" aria-hidden="true">✓</div><h2>Conta fechada. Obrigado pela visita!</h2><p>${d.total_fechado?`Total ${brl(+d.total_fechado)} · `:''}Conta pra gente como foi sua experiência no <b>${esc(restaurante.nome||'restaurante')}</b>.</p></div>
+    ${AV_ITENS.map(x=>est(x[0])).join('')}
+    <label for="avCom" class="av-cl">Quer deixar um comentário? <span>(opcional)</span></label>
+    <textarea id="avCom" maxlength="500" rows="3" placeholder="Ex.: o garçom foi super atencioso, a picanha estava no ponto certo…"></textarea>
+    <p class="erro hide" id="avErr" role="alert"></p>
+    <button class="pri" id="avEnv" style="width:100%" disabled>Enviar avaliação</button></div>`,true);
+  const pronto=()=>{$('#avEnv').disabled=AV_ITENS.some(x=>!nota[x[0]]);};
+  $('#panel').onclick=async e=>{const b=e.target.closest('.av-st button');
+    if(b){const row=b.closest('[data-av]'),k=row.dataset.av,n=+b.dataset.n;nota[k]=n;row.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.n<=n);x.setAttribute('aria-checked',+x.dataset.n===n);});row.querySelector('.av-tx').textContent=AV_TX[n];pronto();return;}
+    if(e.target.closest('#avEnv')){const bt=$('#avEnv');bt.disabled=true;bt.textContent='Enviando…';
+      try{await rpc('avaliar_conta',{p_comanda:id,p_atendimento:nota.atendimento,p_comida:nota.comida,p_ambiente:nota.ambiente,p_comentario:$('#avCom').value.trim()||null});
+        const m=Math.round((nota.atendimento+nota.comida+nota.ambiente)/3);
+        $('#panel').innerHTML=`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">♥</div><h2>Valeu pela avaliação!</h2><p>${m>=4?'Que bom que você curtiu. Volte sempre!':'Obrigado pela sinceridade. A equipe vai usar sua opinião para melhorar.'}</p><button class="pri" data-close style="width:100%">Voltar ao cardápio</button></div>`;}
+      catch(er){bt.disabled=false;bt.textContent='Enviar avaliação';const x=$('#avErr');x.textContent=/já foi avaliada/.test(er.message)?'Esta conta já foi avaliada. Obrigado!':'Não deu para enviar agora. Tente de novo.';x.classList.remove('hide');}}};}
 const STC={novo:'Recebido',preparo:'Em preparo',pronto:'A caminho',entregue:'Entregue',cancelado:'Cancelado'};
 function abrirMesa(reaproveita){
   const d=mesaInfo;if(!d)return;
+  if(d.status!=='aberta'&&avalPode(comanda,d)){const id=comanda;comanda='';guarda.set('comanda','');mesaInfo=null;mesaBarra();return abrirAvaliacao(id,d);}
   if(d.status!=='aberta'){comanda='';guarda.set('comanda','');
     abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Conta fechada</h2><p>Obrigado pela visita${d.total_fechado?` · total ${brl(+d.total_fechado)}`:''}!</p><button class="pri" data-close style="width:100%">Voltar ao cardápio</button></div>`,true);mesaInfo=null;mesaBarra();return;}
   const sub=+d.subtotal,taxa=Math.round(sub*(+d.taxa_pct||0))/100;
