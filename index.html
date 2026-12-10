@@ -159,6 +159,9 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 .av-cl{display:block;margin:14px 0 6px;font-weight:600}.av-cl span{font-weight:400;color:var(--mute)}
 .av textarea{width:100%;margin-bottom:12px}
 @media(max-width:400px){.av-row{grid-template-columns:1fr}.av-tx{grid-column:1}.av-st button{width:46px}}
+.meta .h-nota{cursor:pointer;font:inherit;font-size:13.5px;font-weight:700}.h-nota .st{color:#f59e0b;font-size:15px;line-height:1}.h-nota small{font-weight:500;color:var(--mute);margin-left:-3px}
+.nt-g{text-align:center;margin:-6px 0 18px;display:grid;gap:4px}.nt-g b{font-size:48px;letter-spacing:-.03em;line-height:1}.nt-s{color:#f59e0b;font-size:22px;letter-spacing:3px}.nt-g small{color:var(--mute)}
+.nt-l{display:grid;grid-template-columns:100px 1fr 34px;gap:12px;align-items:center;padding:8px 0;font-size:15px}.nt-b{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.nt-b i{display:block;height:100%;background:#f59e0b}.nt-l b{text-align:right}
 .pp-n{color:#d9480f;font-weight:800}.pp-s{color:var(--mute,#8a8580);font-weight:500;font-size:.85em}.pp-c{font-style:normal;font-weight:800;font-size:.78em;color:#c2410c;background:#fff1e8;border-radius:7px;padding:2px 6px;white-space:nowrap}
 .pp .pp-n{font-size:inherit}.pp-ate{margin:-2px 0 8px;font-size:13px;color:#c2410c;font-weight:600}
 .pp-selo{display:inline-block;align-self:flex-start;margin-bottom:4px;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:#d9480f;border-radius:6px;padding:3px 7px}
@@ -492,7 +495,8 @@ function renderMenu(){
   const end=String(R_.endereco||'').trim(),mapa=end?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}`:'';
   $('#hMeta').innerHTML=`<span class="${R_.aberto?'on':'off'}">${R_.aberto?'Aberto agora':'Fechado agora'}</span>`
     +(R_.horario?`<span>${IC.rel}${esc(R_.horario)}</span>`:'')
-    +(end?`<a href="${mapa}" target="_blank" rel="noopener" title="Abrir no mapa">${IC.pin}${esc(end.split(' · ')[0])}</a>`:'');
+    +(end?`<a href="${mapa}" target="_blank" rel="noopener" title="Abrir no mapa">${IC.pin}${esc(end.split(' · ')[0])}</a>`:'')
+    +notaChip();notaCarrega();
   const wa=String(R_.whatsapp||'').replace(/\D/g,''),ig=String(R_.instagram||'').replace(/^@/,'').trim();
   $('#hLinks').innerHTML=(wa?`<a data-wa-ola href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp do restaurante">${IC.wa}</a>`:'')+(ig?`<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener" aria-label="Instagram @${esc(ig)}">${IC.ig}</a>`:'');
   $('#menus').innerHTML=menus.map(m=>`<button data-menu="${m.id}" aria-pressed="${m.id===menuAtivo}">${esc(m.nome)}</button>`).join('');
@@ -527,6 +531,18 @@ function promoPop(){const ps=promosAtivas();if(!ps.length)return;$('#promoPop')?
 function promoAuto(){if(restaurante.promo_popup===false||restaurante.indisponivel)return;try{const k='prato:promo:'+(restaurante.slug||'');if(sessionStorage.getItem(k))return;if(!promosAtivas().length)return;sessionStorage.setItem(k,'1');}catch(e){}
   setTimeout(()=>{if(!document.querySelector('.sheet:not(.hide)'))promoPop();},900);}
 document.addEventListener('click',e=>{if(e.target.closest('#promoFaixa'))promoPop();});
+
+/* nota do restaurante (avaliações do salão) no cabeçalho */
+let NOTA=null,notaSlug='';
+const nf=v=>(+v).toFixed(1).replace('.',',');
+function notaChip(){if(!NOTA||!NOTA.n)return'';return`<button type="button" class="h-nota" id="hNota" aria-label="Nota ${nf(NOTA.geral)} de 5, ${NOTA.n} avaliações. Ver detalhes"><b class="st">★</b>${nf(NOTA.geral)}<small>(${NOTA.n})</small></button>`;}
+function notaCarrega(){const sl=slugAtual();if(!sl||notaSlug===sl||restaurante.modalidade==='delivery')return;notaSlug=sl;
+  rpc('nota_restaurante',{p_slug:sl}).then(n=>{NOTA=n||null;if(NOTA&&!$('#hNota'))$('#hMeta').insertAdjacentHTML('afterbegin',notaChip());}).catch(()=>{});}
+function notaAbre(){if(!NOTA)return;const lin=(t,v)=>`<div class="nt-l"><span>${t}</span><span class="nt-b"><i style="width:${v/5*100}%"></i></span><b>${nf(v)}</b></div>`;
+  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="nt"><div class="nt-g"><b>${nf(NOTA.geral)}</b><span class="nt-s">${'★'.repeat(Math.round(NOTA.geral))}${'☆'.repeat(5-Math.round(NOTA.geral))}</span><small>${NOTA.n} avaliaç${NOTA.n>1?'ões':'ão'} de clientes do salão</small></div>
+    ${lin('Atendimento',NOTA.atendimento)}${lin('Comida',NOTA.comida)}${lin('Ambiente',NOTA.ambiente)}
+    <p class="sample" style="margin:14px 0 0;text-align:center">As notas vêm de clientes que fizeram pedido pelo cardápio e avaliaram depois de fechar a conta.</p></div>`,true);}
+document.addEventListener('click',e=>{if(e.target.closest('#hNota'))notaAbre();});
 function verLogo(){if(!restaurante.logo_url)return;const d=document.createElement('div');d.className='lb';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Logo de '+restaurante.nome);
   d.innerHTML=`<button type="button" class="lb-x" aria-label="Fechar">×</button><figure><img src="${esc(restaurante.logo_url)}" alt="Logo de ${esc(restaurante.nome)}"><figcaption>${esc(restaurante.nome)}</figcaption></figure>`;
   const fecha=()=>{d.classList.remove('on');document.removeEventListener('keydown',tecla);setTimeout(()=>d.remove(),200);document.body.style.overflow='';$('#hAvatar').focus();};
