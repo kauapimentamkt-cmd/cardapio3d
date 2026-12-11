@@ -51,6 +51,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
   animation:fumaca 22s ease-in-out infinite alternate-reverse}
 @keyframes fumaca{0%{transform:translate(0,0) scale(1) rotate(0deg)}50%{transform:translate(-4%,3%) scale(1.08) rotate(6deg)}100%{transform:translate(3%,-2%) scale(.96) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.login .lado::before,.login .lado::after{animation:none}}
+.l-teste{display:inline-flex;align-items:center;gap:7px;margin:0 0 18px;padding:6px 12px;border:1px solid #e7e3de;border-radius:99px;background:#fff;color:#1c1917;font-size:13px;font-weight:600;letter-spacing:.01em}.l-teste svg{color:#166534;flex:none}
 .lado-logo{display:block;width:clamp(170px,20vw,260px);height:auto}
 .login .lado h1{font-family:Jost,Inter,sans-serif;font-weight:400;font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:.005em;color:#fff;margin:0 0 14px;text-wrap:balance}
 .login .lado p{font-family:Jost,Inter,sans-serif;font-weight:300;font-size:14px;line-height:1.6;letter-spacing:.015em;color:#fff;opacity:.85;max-width:36ch;margin:0}
@@ -68,7 +69,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
   <div class="lado"><img class="lado-logo" src="../marca/prato-logo-branca.png" alt="Pratô Cardápio" width="1024" height="330"><div class="lado-tx"><h1>Seu cardápio pronto em minutos</h1><p>Crie sua conta, monte seu restaurante e mostre seus pratos em 3D e na mesa do cliente.</p></div></div>
   <form id="fLogin" novalidate>
     <h2 id="lTit">Criar sua conta</h2>
-    <p class="mute small" id="lSub" style="margin:0 0 14px">Primeira vez aqui? Escolha como quer entrar.</p>
+    <p class="mute small" id="lSub" style="margin:0 0 12px">Primeira vez aqui? Escolha como quer entrar.</p>
+    <p class="l-teste" id="lTeste"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Teste grátis por 7 dias · sem cartão</p>
     <div class="soc">
       <button type="button" data-oauth="google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h6c-.3 1.4-1 2.5-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8C3.9 20.5 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7.1H2.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9l3.6-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>Continuar com Google</button>
       <button type="button" data-oauth="facebook"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Continuar com Facebook</button>
@@ -1189,7 +1191,7 @@ document.querySelectorAll('[data-oauth]').forEach(b=>b.onclick=async()=>{const p
   b.disabled=true;const{error}=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});
   if(error){b.disabled=false;m.className='msg';m.textContent='Não foi possível abrir o login com '+nome+'. Tente de novo.';}});
 $('#lTroca').onclick=()=>{criando=!criando;$('#lTit').textContent=criando?'Criar sua conta':'Entrar';$('#lBtn').textContent=criando?'Criar conta':'Entrar';
-  $('#lSub').textContent=criando?'Primeira vez aqui? Escolha como quer entrar.':'Bem-vindo de volta.';
+  $('#lSub').textContent=criando?'Primeira vez aqui? Escolha como quer entrar.':'Bem-vindo de volta.';$('#lTeste').classList.toggle('hide',!criando);
   $('#lTroca').textContent=criando?'Já tenho conta — entrar':'Ainda não tenho acesso — criar conta';$('#lSenha').autocomplete=criando?'new-password':'current-password';$('#lMsg').classList.add('hide');};
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const m=$('#lMsg');m.className='msg hide';
   const email=$('#lEmail').value.trim(),password=$('#lSenha').value;
