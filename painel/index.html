@@ -198,7 +198,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 11/12 · 11h40</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 11/12 · 11h20</span></div>
   </aside>
   <main class="main">
 <style>
@@ -243,6 +243,25 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 @media(max-width:1280px){.pk-grade{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px}}
 @media(max-width:760px){.pk-grade{grid-template-columns:1fr;max-width:420px}.pk-grade #plHero{order:-1}}
 #plPop .pk-tag{display:none}#plPop .pk-logo{margin-top:0}
+
+/* cartões da grade: estilo editorial grafite */
+.pk-grade .pk{text-align:left;padding:40px 26px 24px;border-radius:24px;border:1px solid rgb(255 255 255/.07);background:radial-gradient(120% 70% at 0% 0%,#45403c 0%,rgb(69 64 60/0) 60%),linear-gradient(170deg,#2e2a27 0%,#1c1917 48%,#110f0e 100%);box-shadow:0 26px 50px -28px rgb(0 0 0/.7)}
+.pk-grade .pk::before,.pk-grade .pk::after{display:none}
+.pk-grade .pk-pre{display:none}
+.pk-grade .pk-logo{order:9;height:30px;margin:26px auto 0;opacity:.92}
+.pk-grade .pk-nome{margin:0 0 4px;font:700 21px Inter,sans-serif;letter-spacing:.2em}
+.pk-grade .pk-sub{font:400 15px Inter,sans-serif;color:#a8a29e;line-height:1.4;min-height:42px}
+.pk-grade .pk-preco{justify-content:flex-start;margin:18px 0 22px;gap:6px}
+.pk-grade .pk-preco b{color:#f5f2ef;font-family:Inter,sans-serif;font-weight:700;letter-spacing:-.045em;font-size:clamp(32px,2.6vw,50px)}
+.pk-grade .pk-preco small{font:500 17px Inter,sans-serif;color:#a8a29e}.pk-grade .pk-preco span{font:400 15px Inter,sans-serif;color:#a8a29e}
+.pk-grade .pk-lista{margin:0 0 24px;gap:14px}
+.pk-grade .pk-lista li{font:400 15px/1.35 Inter,sans-serif;color:#eeeae6;gap:12px}
+.pk-grade .pk-lista i{width:22px;height:22px;margin-top:-1px;background:rgb(217 72 15/.2);color:#ff6a1f}
+.pk-grade .pk-lista i svg{width:12px;height:12px}
+.pk-grade .pk-lista li.tudo{color:#fff;font-weight:600}.pk-grade .pk-lista li.tudo i{border:0;background:rgb(255 255 255/.08);color:#ff6a1f}
+.pk-grade .pk-tag{left:26px;transform:none;top:16px}
+.pk-grade .pk-st,.pk-grade .pk-cod{text-align:center}
+.pk-grade .pk-cod{align-self:center}
 .pk-nome{margin:20px 0 2px;font-size:22px;font-weight:700;letter-spacing:.01em}
 .pk-sub{margin:0;font-size:15px;color:#d6d3d1}
 .pk-preco{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:20px 0 22px}
@@ -1429,11 +1448,11 @@ const listaHtml=it=>it.map(t=>{const tudo=t[0]==='+',[tx,br]=(tudo?t.slice(1):t)
 async function plCarregaPlanos(){try{const{data}=await sb.from('planos').select('*').eq('ativo',true);(data||[]).forEach(p=>{if(PLANOS[p.id])PLANOS[p.id].valor=+p.valor;});}catch(e){}}
 function plGradeRender(){const g=$('#plGrade'),hero=$('#plHero');if(!g||!hero)return;const atual=planoAtual();
   g.querySelectorAll('.pk-outro').forEach(n=>n.remove());
-  const P=PLANOS[atual];$('#plNome').textContent='PLANO '+P.nome;$('#plSub').textContent=P.sub;$('#plLista').innerHTML=listaHtml(P.itens);
+  const P=PLANOS[atual];$('#plNome').innerHTML='<span class="pk-pre">PLANO </span>'+P.nome;$('#plSub').textContent=P.sub;$('#plLista').innerHTML=listaHtml(P.itens);
   hero.classList.toggle('dest',true);$('#plTag').textContent='Seu plano';
   ORDEM_PL.forEach(id=>{if(id===atual){g.appendChild(hero);return;}const p=PLANOS[id],sobe=ORDEM_PL.indexOf(id)>ORDEM_PL.indexOf(atual);
     const c=document.createElement('div');c.className='pk pk-outro';
-    c.innerHTML=`${p.dest?'<span class="pk-tag neutro">Mais escolhido</span>':''}<img src="${$('#plHero .pk-logo').getAttribute('src')}" alt="" class="pk-logo"><h2 class="pk-nome">PLANO ${p.nome}</h2><p class="pk-sub">${esc(p.sub)}</p><div class="pk-preco">${precoHtml(p.valor)}</div><ul class="pk-lista">${listaHtml(p.itens)}</ul><button type="button" class="pk-btn sec" data-trocar="${id}">Mudar para o ${p.nome[0]+p.nome.slice(1).toLowerCase()}</button>`;
+    c.innerHTML=`${p.dest?'<span class="pk-tag neutro">Mais escolhido</span>':''}<img src="${$('#plHero .pk-logo').getAttribute('src')}" alt="" class="pk-logo"><h2 class="pk-nome"><span class="pk-pre">PLANO </span>${p.nome}</h2><p class="pk-sub">${esc(p.sub)}</p><div class="pk-preco">${precoHtml(p.valor)}</div><ul class="pk-lista">${listaHtml(p.itens)}</ul><button type="button" class="pk-btn sec" data-trocar="${id}">Mudar para o ${p.nome[0]+p.nome.slice(1).toLowerCase()}</button>`;
     g.appendChild(c);});}
 $('#plGrade').addEventListener('click',async e=>{const b=e.target.closest('[data-trocar]');if(!b)return;const id=b.dataset.trocar,p=PLANOS[id];
   if(trancado()){abreDestrava('plano');return;}
