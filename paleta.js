@@ -66,34 +66,11 @@ function coresDaImagem(img){
   const unicas=[];for(const x of grupos){if(!unicas.some(u=>Math.hypot(...rgb(u.cor).map((v,i)=>v-rgb(x.cor)[i]))<38))unicas.push(x);else unicas.find(u=>Math.hypot(...rgb(u.cor).map((v,i)=>v-rgb(x.cor)[i]))<38).peso+=x.peso;}
   return{fundo:fundo?hex(fundo):null,cores:unicas};
 }
-/* ---------- cor da marca: gera 2 paletas premium a partir de uma cor (e uma cor de apoio opcional) ---------- */
-const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-function daMarca(cor,apoio){
-  if(!ok(cor))cor='#1f5c4a';
-  const[H,S]=hsl(cor);const Sd=cl(S,.28,.5);
-  let ap=null;if(ok(apoio)){const[Ha,Sa]=hsl(apoio);const dh=Math.min(Math.abs(Ha-H),1-Math.abs(Ha-H));if(Sa>.2&&dh>.06)ap=apoio;}
-  const Ht=ap?hsl(ap)[0]:H;
-  // profunda: o corpo todo no tom da marca, bem fechado, com letras creme
-  const fP=deHsl(H,Sd,.14);
-  const dP=ap?legivel(deHsl(hsl(ap)[0],cl(hsl(ap)[1],.4,.7),cl(hsl(ap)[2],.55,.68)),fP,4.5):legivel('#d6bf93',fP,4.5); // sem cor de apoio: champanhe
-  const profunda={nome:'Marca · profunda',primaria:deHsl(H,Sd,.09),destaque:dP,fundo:fP,texto:deHsl(Ht,ap?.35:.18,.94)};
-  // suave: fundo claro levemente tingido, detalhes no tom fechado da marca
-  const fS=deHsl(ap?Ht:H,ap?.3:.22,.965);
-  const suave={nome:'Marca · suave',primaria:deHsl(H,Sd,.14),destaque:legivel(deHsl(H,cl(S,.35,.6),.3),fS,5),fundo:fS,texto:deHsl(H,Sd,.12)};
-  return[profunda,suave];
-}
 function paletasDaImagem(img){
   const{fundo,cores}=coresDaImagem(img);const todas=(fundo?[{cor:fundo,peso:1}]:[]).concat(cores);
   // destaque: a cor mais viva e presente; se a logo for preto e branco, usa um tom neutro elegante
   const vivas=cores.map(x=>{const[,S,L]=hsl(x.cor);return{...x,S,L,nota:S*(1-Math.abs(L-.5)*1.4)*Math.sqrt(x.peso)};}).filter(x=>x.S>.22&&x.L>.12&&x.L<.9).sort((a,b)=>b.nota-a.nota);
   const mono=!vivas.length;
-  if(!mono){
-    // cor da marca: o fundo colorido da logo (quando houver) ou a cor mais forte; apoio = a próxima cor viva
-    let marca=null,apoio=null;
-    if(fundo){const[,Sf,Lf]=hsl(hex(rgb(fundo)));if(Sf>.2&&Lf>.06&&Lf<.85)marca=fundo;}
-    if(marca)apoio=vivas[0].cor;else{marca=vivas[0].cor;apoio=vivas[1]?.cor||null;}
-    return{paletas:daMarca(marca,apoio),cores:todas.slice(0,6).map(x=>x.cor),mono};
-  }
   let destaque=mono?null:vivas[0].cor;
   // primária: a cor mais escura da logo (ou do fundo dela); se não houver, escurece o destaque
   const escuras=todas.filter(x=>lum(x.cor)<.12).sort((a,b)=>b.peso-a.peso);
@@ -130,5 +107,5 @@ const NEUTROS={
   escuro:{nome:'Escuro',primaria:'#000000',destaque:'#f5f5f5',fundo:'#0e0e0e',texto:'#f5f5f5'}
 };
 const neutroDe=p=>{for(const k in NEUTROS){const n=NEUTROS[k];if(['primaria','destaque','fundo','texto'].every(c=>String(p[c]||'').toLowerCase()===n[c]))return k;}return null;};
-window.Paleta={PALETAS,NEUTROS,daMarca,neutroDe,aplicar,ok,contraste,paletasDaImagem,tema,ehEscuro};
+window.Paleta={PALETAS,NEUTROS,neutroDe,aplicar,ok,contraste,paletasDaImagem,tema,ehEscuro};
 })();
