@@ -198,7 +198,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 10/12 · 17h10</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 11/12 · 11h40</span></div>
   </aside>
   <main class="main">
 <style>
@@ -228,9 +228,10 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .pk-ok{padding-top:34px}.pk-okic{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:#16a34a;color:#fff;box-shadow:0 0 0 8px rgb(22 163 74/.18);animation:plOkB .6s cubic-bezier(.2,1.5,.4,1) .15s both}
 .pk-ok .pk-sub b{color:#fff}
 @keyframes plOkB{0%{transform:scale(0)}100%{transform:scale(1)}}
-.pk-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;max-width:1120px;margin:8px auto 22px}
+.pk-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch;max-width:1320px;margin:8px auto 22px}
 .pk-grade .pk{max-width:none;margin:0;display:flex;flex-direction:column;padding-top:48px}
 .pk-grade .pk-lista{margin-bottom:22px;flex:1;align-content:start;width:100%}.pk-grade .pk-lista li{font-size:14.5px;align-items:flex-start}.pk-grade .pk-lista i{margin-top:1px}
+.pk-grade .pk-preco b{font-size:clamp(30px,2.6vw,40px)}.pk-grade .pk-preco{gap:5px;flex-wrap:nowrap}.pk-grade .pk-preco span,.pk-grade .pk-preco small{white-space:nowrap}
 .pk-grade .pk.dest{border:1.5px solid var(--ac);box-shadow:0 24px 50px -24px rgb(217 72 15/.55)}
 .pk-tag{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--ac);color:#fff;white-space:nowrap}
 .pk-tag.neutro{background:rgb(255 255 255/.12)}
@@ -239,7 +240,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .pk-breve{font:600 10px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgb(255 255 255/.12);color:#d6d3d1;margin-left:2px;white-space:nowrap;display:inline-block}
 .pk-btn.sec{background:rgb(255 255 255/.1);color:#fff;border:1px solid rgb(255 255 255/.18)}.pk-btn.sec:hover{background:rgb(255 255 255/.16)}
 .pk-btn[disabled]{opacity:.6;cursor:default}
-@media(max-width:980px){.pk-grade{grid-template-columns:1fr;max-width:420px}.pk-grade #plHero{order:-1}}
+@media(max-width:1280px){.pk-grade{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px}}
+@media(max-width:760px){.pk-grade{grid-template-columns:1fr;max-width:420px}.pk-grade #plHero{order:-1}}
 #plPop .pk-tag{display:none}#plPop .pk-logo{margin-top:0}
 .pk-nome{margin:20px 0 2px;font-size:22px;font-weight:700;letter-spacing:.01em}
 .pk-sub{margin:0;font-size:15px;color:#d6d3d1}
@@ -828,6 +830,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .av-it p{margin:10px 0 0;font-size:14.5px;line-height:1.45;background:#faf9f7;border-radius:10px;padding:10px 12px}
 .av-it.baixa{border-color:#fecaca}
 @media(max-width:800px){.av-top{grid-template-columns:1fr}.av-n{grid-template-columns:92px 1fr 36px}}
+.lite-trava{margin:10px auto 20px}.promo-ed.lite-off{opacity:.75}
 .promo-ed{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#faf9f7}
 .promo-ed .g2{margin-top:10px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.seg button{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer}
@@ -1413,10 +1416,11 @@ function planoRender(){
 /* ---------- PLANOS (Start / Pro / Max) ---------- */
 const CK_I='<i><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>';
 const PLANOS={
-  start:{nome:'START',sub:'Para começar no digital',valor:159.90,itens:['Cardápio com link e QR code','Pratos ilimitados com fotos','Pedidos de mesa e delivery com alarme','Pix com QR code no delivery','Chamar garçom','Conta impressa com a logo','Vários cardápios (almoço, jantar, bebidas)']},
+  lite:{nome:'LITE',sub:'Seu cardápio digital, simples e bonito',valor:59.90,itens:['Cardápio com link e QR code','Pratos ilimitados com fotos','Vários cardápios (almoço, jantar, bebidas)','Pedidos chegam prontos no seu WhatsApp','Horário, endereço e redes sociais no topo']},
+  start:{nome:'START',sub:'Para começar no digital',valor:159.90,itens:['+Tudo do Lite, mais:','Pedidos no painel em tempo real, com alarme','Mesa e delivery pelo cardápio','Pix com QR code no delivery','Chamar garçom','Conta impressa com a logo','Promoções com pop-up no cardápio','Avaliações do salão']},
   pro:{nome:'PRO',sub:'Para o restaurante organizado',valor:349.90,dest:true,itens:['+Tudo do Start, mais:','QR por mesa protegido','Nome do cliente no pedido','Aviso de pedido pronto no celular do cliente','Resumo de vendas do dia e do mês','Pedrô, garçom com IA (300 mensagens/dia)']},
   max:{nome:'MAX',sub:'Seu restaurante com inteligência artificial',valor:449.90,itens:['+Tudo do Pro, mais:','Pedrô com uso ampliado (800 mensagens/dia)','Cardápio em inglês e espanhol|breve','IA que escreve as descrições|breve','Relatório semanal no WhatsApp|breve','Suporte prioritário']}};
-const ORDEM_PL=['start','pro','max'];
+const ORDEM_PL=['lite','start','pro','max'];
 // lista com tudo o que o plano tem (sem o "Tudo do ..., mais:"), pra quando o cartão aparece sozinho
 const listaCompleta=id=>ORDEM_PL.slice(0,ORDEM_PL.indexOf(id)+1).flatMap(k=>PLANOS[k].itens.filter(t=>t[0]!=='+'));
 const planoAtual=()=>PLANOS[ASS?.plano]?ASS.plano:'pro';
@@ -1440,6 +1444,11 @@ $('#plGrade').addEventListener('click',async e=>{const b=e.target.closest('[data
   if(error){b.disabled=false;plGradeRender();return falhou(error);}
   ASS={...ASS,...data};planoRender();toast(`Pronto! Agora você está no plano ${nm}.`);pgCarrega(true);});
 
+
+/* ---------- LITE: pedidos vão pelo WhatsApp; recursos do Start em diante ficam travados ---------- */
+const ehLite=()=>planoAtual()==='lite';
+const liteCard=(tit,tx)=>`<div class="rs-trava lite-trava"><div class="ic">🔒</div><h2>${tit}</h2><p>${tx}</p><button type="button" class="pk-btn" data-ir-plano>Ver planos</button></div>`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-ir-plano]'))mostraAba('plano');});
 /* ---------- RESUMO DE VENDAS (Pro e Max) ---------- */
 const RS={per:'dia',ref:null,d:null,carregando:false};
 const hojeSP=()=>new Date(Date.now()-3*3600e3).toISOString().slice(0,10);
@@ -1486,7 +1495,7 @@ $('#t-resumo').addEventListener('click',e=>{const x=e.target.closest('[data-rs]'
 /* ---------- AVALIAÇÕES (salão) ---------- */
 const AVP={dias:30,lista:null};
 const estrelas=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
-function navAval(){const b=$('#navAval');if(b)b.classList.toggle('hide',R?.modalidade==='delivery');}
+function navAval(){const b=$('#navAval');if(b)b.classList.toggle('hide',R?.modalidade==='delivery'||ehLite());}
 async function avCarrega(){let q=sb.from('avaliacoes').select('*').eq('restaurante_id',R.id).order('criado_em',{ascending:false}).limit(300);
   if(AVP.dias)q=q.gte('criado_em',new Date(Date.now()-AVP.dias*864e5).toISOString());
   const{data,error}=await q;AVP.lista=error?[]:(data||[]);avDesenha();}
@@ -1915,7 +1924,8 @@ function promoPrev(){const on=$('#ePromo').checked;$('#ePromoCampos').classList.
   const c=promoCalc(preco,PR.tipo,val);el.classList.toggle('erro',!c);
   if(!c){el.textContent=!(preco>0)?'Informe o preço do prato primeiro.':PR.tipo==='desconto'?'Escolha um desconto entre 1% e 90%.':'O preço promocional precisa ser menor que o preço normal.';return;}
   el.innerHTML=`<span class="small mute" style="width:100%">Como o cliente vai ver:</span>${PR.selo?`<span class="pe">${SELOS[PR.selo]}</span>`:''}<span class="pn">${brl(c.novo)}</span><s>${brl(preco)}</s><span class="pc">-${c.pct}%</span>`;}
-function promoCarrega(){const on=!!ed.promo_tipo;$('#ePromo').checked=on;PR.tipo=ed.promo_tipo||'desconto';PR.selo=ed.promo_selo||'';
+function promoCarrega(){$('.promo-ed').classList.toggle('lite-off',ehLite());$('#ePromo').disabled=ehLite();if(ehLite()&&!$('#ePromoLite'))$('.promo-ed').insertAdjacentHTML('beforeend','<p class="small mute" id="ePromoLite" style="margin:8px 0 0">🔒 Promoções fazem parte do plano <b>Start</b> em diante. <a href="#" data-ir-plano>Ver planos</a></p>');else if(!ehLite())$('#ePromoLite')?.remove();
+  const on=!!ed.promo_tipo;$('#ePromo').checked=on;PR.tipo=ed.promo_tipo||'desconto';PR.selo=ed.promo_selo||'';
   $('#ePromoVal').value=ed.promo_valor?(+ed.promo_valor):'';$('#ePromoAte').value=dtLocal(ed.promo_ate);promoPrev();}
 function promoValor(){if(!$('#ePromo').checked)return{promo_tipo:null,promo_valor:null,promo_ate:null,promo_selo:null};
   const preco=parseFloat(String($('#ePreco').value).replace(',','.')),val=parseFloat(String($('#ePromoVal').value).replace(',','.'));
@@ -1973,8 +1983,8 @@ function toque(){const c=audio();if(!c||c.state!=='running')return false;
   const t=c.currentTime;[[0,1318.5],[0,659.3],[.42,1046.5],[.42,523.3]].forEach(([d,f],k)=>{const o=c.createOscillator(),g=c.createGain();o.type=k%2?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);
     g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(k%2?.35:.5,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);o.start(t+d);o.stop(t+d+.95);});
   try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}return true;}
-const novosVisiveis=()=>pedidos.filter(x=>x.status==='novo'&&(x.tipo==='entrega'||comandas.some(c=>c.id===x.comanda_id&&c.status==='aberta')));
-function pendencias(){const ch=chamados.map(c=>`Mesa ${c.mesa} chamou o garçom`),pn=novosVisiveis().map(x=>x.tipo==='entrega'?`Novo delivery${x.numero?' nº '+x.numero:''}`:`Novo pedido · mesa ${(comandas.find(c=>c.id===x.comanda_id)||{}).mesa||''}${x.cliente_nome?' ('+x.cliente_nome+')':''}`);return ch.concat(pn);}
+const novosVisiveis=()=>ehLite()?[]:(pedidos.filter(x=>x.status==='novo'&&(x.tipo==='entrega'||comandas.some(c=>c.id===x.comanda_id&&c.status==='aberta'))));
+function pendencias(){if(ehLite())return[];const ch=chamados.map(c=>`Mesa ${c.mesa} chamou o garçom`),pn=novosVisiveis().map(x=>x.tipo==='entrega'?`Novo delivery${x.numero?' nº '+x.numero:''}`:`Novo pedido · mesa ${(comandas.find(c=>c.id===x.comanda_id)||{}).mesa||''}${x.cliente_nome?' ('+x.cliente_nome+')':''}`);return ch.concat(pn);}
 function alarmeChecar(){const p=pendencias(),som=$('#pSom').checked,el=$('#alarme');
   if(!p.length){clearInterval(timerAlarme);timerAlarme=null;document.title=tituloOrig;el.classList.add('hide');return;}
   const bloq=som&&(!actx||actx.state!=='running');
@@ -2000,7 +2010,7 @@ async function pedCarrega(){
   comandas=a.data;pedidos=b.data;pitens=it;
   const novos=pedidos.filter(x=>x.status==='novo').map(x=>x.id).concat(comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).map(c=>'conta:'+c.id)).concat(chamados.map(c=>'ch:'+c.id));
   vistos=new Set(novos);alarmeChecar();
-  const n=novosVisiveis().length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length+chamados.length;
+  const n=ehLite()?0:novosVisiveis().length+comandas.filter(c=>c.status==='aberta'&&c.conta_pedida_em).length+chamados.length;
   $('#bdgPed').textContent=n;$('#bdgPed').classList.toggle('hide',!n);$('#bdgPedM').textContent=n+(n===1?' novo':' novos');$('#bdgPedM').classList.toggle('hide',!n);
   if(aba==='pedidos')pedRender(true);
 }
@@ -2031,6 +2041,10 @@ function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefo
   ${pixApp(x)&&!x.pago_em&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-pixok="${x.id}">✓ Confirmar Pix recebido</button></div>`:''}
   ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${btnTx(x,px)}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
 function pedRender(soDados){
+  {const t=$('#t-pedidos');let lc=$('#pedLite');if(ehLite()){if(!lc){lc=document.createElement('div');lc.id='pedLite';t.prepend(lc);}
+    lc.innerHTML=liteCard('No plano Lite, os pedidos chegam no seu WhatsApp','O cliente monta o pedido no cardápio e ele chega pronto numa mensagem pro WhatsApp do restaurante. Para receber os pedidos aqui no painel, com alarme, mesas, delivery e Pix, suba para o plano <b>Start</b>.');
+    [...t.children].forEach(c=>c.classList.toggle('hide',c!==lc));return;}
+   else if(lc){lc.remove();[...t.children].forEach(c=>c.classList.remove('hide'));}}
   if(!soDados)pedCarrega();
   const md=R?.modalidade||'ambos';document.querySelectorAll('.sec-salao').forEach(e=>e.classList.toggle('hide',md==='delivery'));document.querySelectorAll('.sec-delivery').forEach(e=>e.classList.toggle('hide',md==='salao'));
   const ab=comandas.filter(c=>c.status==='aberta').sort((a,b)=>(b.conta_pedida_em?1:0)-(a.conta_pedida_em?1:0)||new Date(a.aberta_em)-new Date(b.aberta_em));
