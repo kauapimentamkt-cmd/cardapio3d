@@ -6,7 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; media-src 'self' data: blob: https://rycuetmixnzcbuvmdocz.supabase.co; connect-src 'self' https://rycuetmixnzcbuvmdocz.supabase.co wss://rycuetmixnzcbuvmdocz.supabase.co https://viacep.com.br https://brasilapi.com.br https://cdn.jsdelivr.net https://www.gstatic.com data: blob:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiFrame">html{display:none!important}</style><script>if(self===top){document.getElementById("antiFrame").remove();}else{try{top.location=self.location;}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel do restaurante</title>
+<meta name="description" content="Pratô Cardápio: cardápio digital para restaurantes, com pedidos de mesa e delivery.">
+<title>Pratô Cardápio · Painel do restaurante</title>
 <meta name="robots" content="noindex">
 <style>
 /* VOICE: ferramenta de trabalho do dono do restaurante — clara, rápida, sem enfeite
@@ -59,6 +60,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .msg.ok{background:#f0fdf4;color:var(--ok)}
 .soc{display:grid;gap:8px}.soc button{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;min-height:48px}
 .ou{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 6px}.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.l-legal{margin:18px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}.l-legal a{color:inherit;text-decoration:underline}.l-legal b{font-weight:600;color:var(--ink,inherit)}
 .trocar{background:none;border:0;color:var(--ac);padding:0;min-height:0;font-weight:600;margin-top:14px}
 @media(max-width:760px){.login{grid-template-columns:1fr}.login .lado{min-height:0;gap:22px}.lado-logo{width:150px}.login .lado h1{font-size:26px}.login .lado p{font-size:13.5px}}
 </style>
@@ -78,6 +80,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
     <button class="pri" style="width:100%;margin-top:18px" id="lBtn">Criar conta</button>
     <div id="lMsg" class="msg hide" role="status"></div>
     <button type="button" class="trocar" id="lTroca">Já tenho conta — entrar</button>
+    <p class="l-legal">Ao continuar, você concorda com os <a href="https://pratocardapio.com.br/termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="https://pratocardapio.com.br/privacidade.html" target="_blank" rel="noopener">Política de privacidade</a> do <b>Pratô Cardápio</b>.</p>
   </form>
 </main>
 
@@ -198,7 +201,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 11/12 · 11h20</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 11/12 · 20h20</span></div>
   </aside>
   <main class="main">
 <style>
@@ -1586,7 +1589,8 @@ $('#rQrGerar').onclick=e=>ocupado(e.target,async()=>{const ms=listaMesas($('#rQr
     .bar{position:sticky;top:0;background:#fff;padding:10px 0 14px;display:flex;gap:10px;align-items:center;font-size:14px}.bar button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:0;background:#1c1917;color:#fff;cursor:pointer}
     @media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="print()">Imprimir</button><span>${cards.length} mesas · ${esc(R.nome)} · recorte cada cartão e cole na mesa</span></div><div class="g">
     ${cards.map(c=>`<div class="c">${logo}<div class="n">MESA</div><div class="m">${esc(c.mesa)}</div><img class="q" src="${c.img}" alt="QR da mesa ${esc(c.mesa)}"><div class="t">Aponte a câmera para pedir</div><div class="s">${esc(R.nome)} · cardápio digital</div></div>`).join('')}
-    </div></body></html>`);w.document.close();toast(cards.length+' QR codes prontos para imprimir');});
+    </div><noscript><p style="padding:24px;font-family:sans-serif"><b>Pratô Cardápio</b> — painel do restaurante. <a href="https://pratocardapio.com.br/termos.html">Termos de uso</a> · <a href="https://pratocardapio.com.br/privacidade.html">Política de privacidade</a></p></noscript>
+</body></html>`);w.document.close();toast(cards.length+' QR codes prontos para imprimir');});
 $('#rQrTrocar').onclick=async()=>{if(!await confirma('Trocar todos os códigos das mesas? Os QR impressos que estão nas mesas param de funcionar e você vai precisar imprimir de novo.'))return;
   const{error}=await sb.rpc('trocar_chaves_mesas',{p_rest:R.id});if(error)return falhou(error);toast('Códigos trocados. Imprima os QR novos das mesas.');};
 $('#lkBaixar').onclick=()=>{try{const u=$('#lkUrl').href,c=document.createElement('div');new QRCode(c,{text:u,width:1024,height:1024,correctLevel:QRCode.CorrectLevel.M});

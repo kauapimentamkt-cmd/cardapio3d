@@ -18,9 +18,9 @@ a{color:#c2410c}
 </head>
 <body>
 <main>
-<p class="mute">Pratô Cardápio</p>
+<p class="mute"><a href="https://painelpratocardapio.com.br" style="color:inherit;text-decoration:none"><b>Pratô Cardápio</b></a></p>
 <h1>Política de privacidade</h1>
-<p class="mute">Atualizada em 4 de dezembro de 2026</p>
+<p class="mute">Atualizada em 11 de dezembro de 2026</p>
 
 <p>O Pratô Cardápio é um sistema de cardápio digital com pratos em 3D e realidade aumentada. Restaurantes usam o nosso painel para montar o próprio cardápio, e os clientes desses restaurantes acessam o cardápio pelo navegador. Esta página explica quais dados tratamos, para quê e como você pode pedir a exclusão, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
 
@@ -28,24 +28,34 @@ a{color:#c2410c}
 <p>Para criar e acessar a conta, coletamos:</p>
 <ul>
 <li><b>Dados de login:</b> e-mail e senha (guardada de forma criptografada), ou, se você entrar com Google ou Facebook, o nome, o e-mail e o identificador da conta que esses serviços nos enviam.</li>
+<li><b>Dados de pagamento do plano:</b> nome, CPF ou CNPJ e e-mail para emitir a cobrança da mensalidade. O pagamento por Pix ou cartão é feito no Asaas; não recebemos nem guardamos o número do seu cartão.</li>
 <li><b>Dados do restaurante:</b> nome, descrição, horário, endereço, WhatsApp, Instagram, formas de pagamento, cores, logo, foto de capa, pratos, preços, fotos e modelos 3D que você cadastrar.</li>
 </ul>
 <p>Usamos esses dados só para manter sua conta, mostrar o cardápio do seu restaurante e dar suporte. As informações do restaurante são públicas por natureza: aparecem no cardápio para qualquer pessoa que acessar o link.</p>
 
 <h2>2. Quem acessa o cardápio (clientes dos restaurantes)</h2>
-<p>Para ver o cardápio não é preciso criar conta. Não coletamos nome, telefone nem localização de quem só olha o cardápio. Quando o cliente monta um pedido e escolhe enviar pelo WhatsApp, a mensagem é aberta no WhatsApp do próprio cliente e enviada direto ao restaurante. O Pratô Cardápio não guarda esse pedido.</p>
+<p>Para ver o cardápio não é preciso criar conta. Não coletamos telefone nem localização de quem só olha o cardápio.</p>
+<ul>
+<li><b>Pedidos pelo cardápio:</b> quando o cliente faz um pedido na mesa ou no delivery, guardamos os itens, o valor, o número da mesa e, quando informados, o nome, o endereço de entrega e as observações. Esses dados são usados só para o restaurante preparar e entregar o pedido.</li>
+<li><b>Pedidos pelo WhatsApp:</b> a mensagem é aberta no WhatsApp do próprio cliente e enviada direto ao restaurante. O Pratô Cardápio não guarda esse pedido.</li>
+<li><b>Avaliações:</b> se o cliente avaliar o atendimento, a comida e o ambiente, guardamos as notas e o comentário, sem nome. A média aparece no cardápio.</li>
+<li><b>Pedrô, o garçom com IA:</b> as perguntas feitas ao Pedrô são enviadas à Anthropic (Claude) só para gerar a resposta, junto com o cardápio do restaurante. Não enviamos nome, telefone nem endereço.</li>
+</ul>
 <p>A função "Ver na minha mesa" usa a câmera do celular só no próprio aparelho, pelos recursos de realidade aumentada do Google ou da Apple. Nenhuma imagem da câmera é enviada para nós.</p>
 
-<h2>3. Onde os dados ficam e com quem são compartilhados</h2>
-<p>Os dados ficam armazenados no Supabase, nosso provedor de banco de dados e de arquivos. O site é hospedado no GitHub Pages. Quando você escolhe entrar com Google ou Facebook, esses serviços participam do login conforme as políticas deles. Não vendemos dados e não os compartilhamos para publicidade.</p>
+<h2 id="google">3. Login com o Google</h2>
+<p>Se você entra com a sua conta Google, o Pratô Cardápio recebe apenas o seu <b>nome, e-mail e foto de perfil</b> (escopos <i>openid</i>, <i>email</i> e <i>profile</i>). Usamos esses dados só para criar e identificar a sua conta no painel. Não acessamos Gmail, Drive, contatos nem qualquer outro dado da sua conta Google, não vendemos esses dados e não os usamos para publicidade. O uso das informações recebidas das APIs do Google segue a <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado.</p>
 
-<h2>4. Por quanto tempo guardamos</h2>
+<h2>4. Onde os dados ficam e com quem são compartilhados</h2>
+<p>Os dados ficam armazenados no Supabase, nosso provedor de banco de dados e de arquivos. O site é hospedado no GitHub Pages. As cobranças do plano são processadas pelo Asaas, as respostas do Pedrô pela Anthropic e os modelos 3D, quando gerados, pela Tripo, cada um só com o necessário para a sua função. Quando você escolhe entrar com Google ou Facebook, esses serviços participam do login conforme as políticas deles. Não vendemos dados e não os compartilhamos para publicidade.</p>
+
+<h2>5. Por quanto tempo guardamos</h2>
 <p>Guardamos os dados enquanto a conta estiver ativa. Se você pedir a exclusão, apagamos a conta, o restaurante e os arquivos enviados, exceto o que a lei nos obrigar a manter.</p>
 
-<h2>5. Seus direitos</h2>
+<h2>6. Seus direitos</h2>
 <p>Você pode pedir a qualquer momento para confirmar quais dados temos, corrigir, exportar ou apagar seus dados, e revogar o consentimento. Boa parte disso você mesmo faz no painel, editando ou excluindo pratos, fotos e informações do restaurante.</p>
 
-<h2 id="exclusao">6. Como pedir a exclusão dos seus dados</h2>
+<h2 id="exclusao">7. Como pedir a exclusão dos seus dados</h2>
 <div class="box">
 <p style="margin-top:0">Para apagar sua conta e todos os dados do seu restaurante, inclusive se você entrou com o Facebook ou o Google:</p>
 <ol>
@@ -56,10 +66,10 @@ a{color:#c2410c}
 <p style="margin-bottom:0">Se você entrou com o Facebook, também pode remover o acesso do Pratô Cardápio em <b>Configurações do Facebook → Segurança e login → Apps e sites</b>.</p>
 </div>
 
-<h2 id="contato">7. Contato</h2>
+<h2 id="contato">8. Contato</h2>
 <p id="contato-tx">Dúvidas sobre esta política ou pedidos sobre seus dados: fale com a equipe do Pratô Cardápio pelo e-mail <a id="email-suporte" href="mailto:kauapimentamkt@gmail.com"><b>kauapimentamkt@gmail.com</b></a>.</p>
 
-<p class="mute" style="margin-top:40px">Podemos atualizar esta política quando o serviço mudar. A data no topo mostra a versão mais recente.</p>
+<p class="mute" style="margin-top:40px">Veja também os <a href="termos.html">Termos de uso</a>. Podemos atualizar esta política quando o serviço mudar. A data no topo mostra a versão mais recente.</p>
 </main>
 </body>
 </html>
