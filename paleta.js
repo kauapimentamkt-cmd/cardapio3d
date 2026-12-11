@@ -32,7 +32,7 @@ function aplicar(p,el){
   const P={primaria:ok(p.primaria)?p.primaria:'#1c1917',destaque:ok(p.destaque)?p.destaque:'#d9480f',fundo:ok(p.fundo)?p.fundo:'#ffffff',texto:ok(p.texto)?p.texto:'#1c1917'};
   const escuro=lum(P.fundo)<.2;
   const v={'--bg':P.fundo,'--ink':P.texto,'--card':mix(P.fundo,P.texto,escuro?.07:.045),'--line':mix(P.fundo,P.texto,.13),'--mute':mix(P.texto,P.fundo,.42),
-    '--ac':P.destaque,'--onac':contraste(P.destaque),'--dark':P.primaria,'--ondark':contraste(P.primaria),'--dark2':mix(P.primaria,P.destaque,.55)};
+    '--ac':P.destaque,'--onac':contraste(P.destaque),'--dark':P.primaria,'--ondark':contraste(P.primaria),'--dark2':mix(P.primaria,P.destaque,hsl(P.destaque)[1]<.1?.12:.55)};
   for(const k in v)el.style.setProperty(k,v[k]);
   if(el===document.documentElement)el.style.colorScheme=escuro?'dark':'light';
   return v;
@@ -101,5 +101,11 @@ function tema(p,qual){
   const fundo='#ffffff';
   return{...p,primaria:lum(prim)<.2?prim:deHsl(Hp,Math.min(Sp,.5),.14),fundo,texto:deHsl(Hp,Math.min(Sp,.3),.1),destaque:legivel(dest,fundo,3)};
 }
-window.Paleta={PALETAS,aplicar,ok,contraste,paletasDaImagem,tema,ehEscuro};
+/* temas neutros (preto e branco, sem cor da marca) */
+const NEUTROS={
+  claro:{nome:'Claro',primaria:'#000000',destaque:'#141414',fundo:'#ffffff',texto:'#141414'},
+  escuro:{nome:'Escuro',primaria:'#000000',destaque:'#f5f5f5',fundo:'#0e0e0e',texto:'#f5f5f5'}
+};
+const neutroDe=p=>{for(const k in NEUTROS){const n=NEUTROS[k];if(['primaria','destaque','fundo','texto'].every(c=>String(p[c]||'').toLowerCase()===n[c]))return k;}return null;};
+window.Paleta={PALETAS,NEUTROS,neutroDe,aplicar,ok,contraste,paletasDaImagem,tema,ehEscuro};
 })();
