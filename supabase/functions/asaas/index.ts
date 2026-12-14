@@ -95,7 +95,10 @@ async function situacao(ctx: any) {
   if (!abertas[0] && vencido && ctx.customer_id) {
     const av = await asaas(`/payments?customer=${ctx.customer_id}&externalReference=${ctx.restaurante_id}&status=PENDING&limit=10`);
     const pend = (av?.data || []).filter((p: any) => !p.subscription && !p.deleted);
-    const p = pend[0] || await asaas("/payments", {
+    for (const x of pend.filter((x: any) => Number(x.value) !== Number(ctx.valor))) {
+      try { await asaas(`/payments/${x.id}`, { method: "DELETE" }); } catch (_) { /* segue */ }
+    }
+    const p = pend.find((x: any) => Number(x.value) === Number(ctx.valor)) || await asaas("/payments", {
       method: "POST",
       body: JSON.stringify({
         customer: ctx.customer_id,
@@ -108,9 +111,21 @@ async function situacao(ctx: any) {
     });
     abertas.push(p);
   }
+  // mudança de plano aguardando pagamento da diferença
+  let troca: any = null;
+  if (ctx.pend_plano) {
+    troca = { plano: ctx.pend_plano, nome: ctx.pend_nome, valor: Number(ctx.pend_valor), dias: ctx.pend_dias, junto: !ctx.pend_payment };
+    if (ctx.pend_payment) {
+      try {
+        const up = await asaas(`/payments/${ctx.pend_payment}`);
+        if (["PENDING", "OVERDUE"].includes(up.status) && !up.deleted) abertas.unshift({ ...up, _troca: true });
+        else troca = null;
+      } catch (_) { troca = null; }
+    }
+  }
   if (abertas[0]) {
     const p = abertas[0];
-    cobranca = { id: p.id, valor: p.value, vencimento: p.dueDate, status: p.status, forma: p.billingType, link: p.invoiceUrl };
+    cobranca = { id: p.id, valor: p.value, vencimento: p.dueDate, status: p.status, forma: p.billingType, link: p.invoiceUrl, troca: !!p._troca };
     if (p.billingType === "PIX") {
       try {
         const q = await asaas(`/payments/${p.id}/pixQrCode`);
@@ -129,6 +144,7 @@ async function situacao(ctx: any) {
     nome: ctx.nome_cobranca,
     cartao: sub.creditCard ? { final: sub.creditCard.creditCardNumber, bandeira: sub.creditCard.creditCardBrand } : null,
     cobranca,
+    troca,
     ultima_paga: pagas[0] ? { valor: pagas[0].value, data: pagas[0].paymentDate || pagas[0].confirmedDate, forma: pagas[0].billingType } : null,
   };
 }
@@ -212,6 +228,45 @@ Deno.serve(async (req) => {
       return json(req, await situacao({ ...ctx, customer_id: customer, subscription_id: sub, forma, doc, email, nome_cobranca: nome }));
     }
 
+
+    if (body.acao === "upgrade" || body.acao === "cancelar_troca") {
+      if (!ctx.subscription_id || !ctx.customer_id) return json(req, { erro: "Faça a assinatura primeiro.", sem_assinatura: true }, 400);
+      // desfaz uma mudança pendente anterior (cobrança avulsa ou valor da mensalidade)
+      if (ctx.pend_payment) { try { await asaas(`/payments/${ctx.pend_payment}`, { method: "DELETE" }); } catch (_) { /* já paga ou apagada */ } }
+      const base = { ...ctx, pend_plano: null, pend_nome: null, pend_valor: null, pend_payment: null, pend_dias: null, valor: Number(ctx.valor_atual) };
+      if (body.acao === "cancelar_troca") {
+        await admin.rpc("asaas_pendente", { p_rid: rid, p_plano: null, p_valor: null, p_payment: null, p_dias: null });
+        return json(req, await situacao(base));
+      }
+      const { data: pl } = await admin.from("planos").select("id,nome,valor,ordem,ativo").eq("id", String(body.plano || "")).maybeSingle();
+      const { data: at } = await admin.from("planos").select("id,nome,valor,ordem").eq("id", ctx.plano).maybeSingle();
+      if (!pl?.ativo) return json(req, { erro: "Plano inválido." }, 400);
+      if (at && pl.ordem <= at.ordem) return json(req, { erro: "Esse plano não é maior que o atual." }, 400);
+      const nome = pl.nome[0] + pl.nome.slice(1).toLowerCase();
+      const vence = ctx.vence_em ? new Date(ctx.vence_em).getTime() : 0;
+      if (!vence || vence < Date.now()) {
+        // plano vencido: a mensalidade em aberto já passa a ser do plano novo; libera quando pagar
+        await admin.rpc("asaas_pendente", { p_rid: rid, p_plano: pl.id, p_valor: Number(pl.valor), p_payment: null, p_dias: null });
+        await asaas(`/subscriptions/${ctx.subscription_id}`, { method: "PUT", body: JSON.stringify({ value: Number(pl.valor), updatePendingPayments: true }) });
+        return json(req, await situacao({ ...base, valor: Number(pl.valor), pend_plano: pl.id, pend_nome: pl.nome, pend_valor: Number(pl.valor) }));
+      }
+      // em dia: cobra só a diferença proporcional aos dias que faltam até o vencimento
+      const dias = Math.min(31, Math.max(1, Math.ceil((vence - Date.now()) / 864e5)));
+      const valor = Math.max(5, Math.round((Number(pl.valor) - Number(ctx.valor_atual)) * dias / 30 * 100) / 100);
+      const p = await asaas("/payments", {
+        method: "POST",
+        body: JSON.stringify({
+          customer: ctx.customer_id,
+          billingType: ctx.forma === "CREDIT_CARD" ? "CREDIT_CARD" : "PIX",
+          value: valor,
+          dueDate: hojeSP(),
+          description: `Pratô Cardápio — mudança para o plano ${nome} (diferença de ${dias} dias até o vencimento)`,
+          externalReference: `upg:${rid}:${pl.id}`,
+        }),
+      });
+      await admin.rpc("asaas_pendente", { p_rid: rid, p_plano: pl.id, p_valor: valor, p_payment: p.id, p_dias: dias });
+      return json(req, await situacao({ ...base, pend_plano: pl.id, pend_nome: pl.nome, pend_valor: valor, pend_payment: p.id, pend_dias: dias }));
+    }
     return json(req, { erro: "ação desconhecida" }, 400);
   } catch (e) {
     console.error("asaas:", (e as Error).message);
