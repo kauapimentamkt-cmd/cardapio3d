@@ -203,7 +203,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 12h20</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 12h35</span></div>
   </aside>
   <main class="main">
 <style>
@@ -2414,14 +2414,25 @@ function abreImpressao(){const c=impCfg();const o=document.createElement('div');
     <label class="sw"><input type="checkbox" id="impCoz" ${c.coz?'checked':''}> Via da cozinha (itens grandes e observações, sem preço)</label>
     <label class="sw"><input type="checkbox" id="impEnt" ${c.ent?'checked':''}> Via da entrega (cliente, endereço, telefone, pagamento e troco)</label>
     <div class="imp-dica" id="impQz"><b>Impressão direta (sem a janela "Imprimir")</b><p id="impQzSt" style="margin:6px 0 0">Procurando o programa de impressão…</p>
-      <ol><li>Baixe e instale o <b>QZ Tray</b> (gratuito) neste computador.</li><li>Baixe o <b>certificado do Pratô</b> e abra o arquivo. Ele pede permissão de administrador, instala e reinicia o QZ Tray.</li><li>Clique em <b>Testar conexão</b>.</li></ol>
-      <div class="imp-acoes"><a class="btn-pag sm" href="https://qz.io/download/" target="_blank" rel="noopener">Baixar QZ Tray</a><a class="btn-pag sm" id="impCert" download="Certificado Prato - impressao.bat">Baixar certificado do Pratô</a><button class="sm" type="button" id="impQzT">Testar conexão</button></div>
+      <ol><li>Clique em <b>Instalar impressão direta</b> e abra o arquivo baixado.</li><li>O Windows pede permissão: clique em <b>Sim</b>. Ele instala tudo sozinho (leva 1 a 2 minutos).</li><li>Volte aqui e clique em <b>Testar conexão</b>.</li></ol>
+      <div class="imp-acoes"><a class="pri btn-pag" id="impCert" download="Instalar impressao Prato.bat">Instalar impressão direta</a><button class="sm" type="button" id="impQzT">Testar conexão</button></div>
+      <p class="small mute" style="margin:8px 0 0">Se o Windows avisar "O Windows protegeu o computador", clique em <b>Mais informações → Executar assim mesmo</b>. Não instalou? <a href="https://qz.io/download/" target="_blank" rel="noopener">Baixe o QZ Tray aqui</a> e depois rode o instalador de novo.</p>
       <label for="impPr" style="margin-top:10px">Impressora</label><select id="impPr"><option value="">Padrão do Windows</option></select></div>
     <div class="imp-dica"><b>Sem instalar nada:</b> abra o painel pelo atalho abaixo. Aberto do jeito normal, o Chrome sempre mostra a janela "Imprimir".
       <ol><li>No Windows, deixe a impressora térmica como <b>impressora padrão</b>.</li><li>Feche o Chrome e abra o painel pelo atalho abaixo. Ele abre o Chrome no modo de impressão direta.</li><li>Na primeira impressão, se aparecer a janela, escolha a térmica e <b>Margens: nenhuma</b>.</li></ol>
       <div class="imp-acoes"><a class="btn-pag sm" id="impBat" download="Painel Prato - impressao automatica.bat">Baixar atalho do painel</a></div></div>
     <div class="imp-acoes"><button class="sm" type="button" id="impTeste">Imprimir teste</button><span style="flex:1"></span><button class="sm" type="button" id="impFecha">Fechar</button><button class="pri" type="button" id="impOk">Salvar</button></div></div>`;
-  const certBat='@echo off\r\nnet session >nul 2>&1 || (powershell -Command "Start-Process -FilePath \'%~f0\' -Verb RunAs" & exit /b)\r\nset "D=%ProgramFiles%\\QZ Tray"\r\nif not exist "%D%" (echo Instale o QZ Tray primeiro: https://qz.io/download & pause & exit /b)\r\n('+QZ_CERT.split('\n').map(l=>'echo '+l).join('\r\n')+') > "%D%\\override.crt"\r\ntaskkill /IM qz-tray.exe /F >nul 2>&1\r\ntimeout /t 2 >nul\r\nstart "" "%D%\\qz-tray.exe"\r\necho Pronto! Certificado do Prato instalado. Volte ao painel e clique em Testar conexao.\r\npause\r\n';
+  const L=x=>x+'\r\n',certBat=[
+    '@echo off','title Prato Cardapio - Impressao direta','chcp 65001 >nul',
+    'net session >nul 2>&1 || (powershell -NoProfile -Command "Start-Process -FilePath \'%~f0\' -Verb RunAs" & exit /b)',
+    'set "D=%ProgramFiles%\\QZ Tray"','if exist "%D%\\qz-tray.exe" goto CERT',
+    'echo Baixando o programa de impressao QZ Tray, aguarde...',
+    'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=\'Tls12\'; Invoke-WebRequest -UseBasicParsing \'https://github.com/qzind/tray/releases/download/v2.2.6/qz-tray-2.2.6-x86_64.exe\' -OutFile (Join-Path $env:TEMP \'qz-tray-setup.exe\')"',
+    'if not exist "%TEMP%\\qz-tray-setup.exe" goto FALHOU','echo Instalando...','start /wait "" "%TEMP%\\qz-tray-setup.exe" /S','if not exist "%D%\\qz-tray.exe" goto FALHOU',
+    ':CERT','echo Instalando o certificado do Prato...','('+QZ_CERT.trim().split('\n').map(l=>'echo '+l.trim()).join('\r\n')+') > "%D%\\override.crt"',
+    'taskkill /IM qz-tray.exe /F >nul 2>&1','timeout /t 2 >nul','start "" "%D%\\qz-tray.exe"',
+    'echo.','echo Pronto! Volte ao painel do Prato e clique em Testar conexao.','pause','exit /b',
+    ':FALHOU','echo Nao foi possivel instalar automaticamente.','echo Baixe o QZ Tray em https://qz.io/download , instale e rode este arquivo de novo.','pause'].map(L).join('');
   document.body.appendChild(o);o.querySelector('#impCert').href='data:application/octet-stream;charset=utf-8,'+encodeURIComponent(certBat);
   const qzSt=async()=>{const st=o.querySelector('#impQzSt');st.textContent='Procurando o programa de impressão…';
     if(await qzConecta(true)){let ps=[];try{ps=await qz.printers.find();}catch(e){}const sel=o.querySelector('#impPr'),cur=impCfg().impressora||'';
