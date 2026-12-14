@@ -815,11 +815,11 @@ function avisoPronto(k,titulo,texto){if(avisados().has(k))return;marcaAvisado(k)
 function checaProntoMesa(d){(d.pedidos||[]).forEach(p=>{if(p.status==='pronto')avisoPronto('m:'+comanda+':'+p.criado_em,'Seu pedido está pronto!',`Já está a caminho da mesa ${d.mesa}. Bom apetite!`);});}
 function checaProntoDel(d){if(d.status==='saiu')avisoPronto('d:'+pedAcomp+':saiu','Seu pedido saiu para entrega!',`O pedido nº ${d.numero} está pronto e já está a caminho. Fique de olho no interfone.`);
   else if(d.status==='pronto')avisoPronto('d:'+pedAcomp+':pronto','Seu pedido está pronto!',`O pedido nº ${d.numero} já pode ser retirado no balcão.`);}
-function mesaIni(){if(restaurante.modalidade==='delivery')return;if(mesaAtual&&mesaK){guarda.set('mesa',mesaAtual);guarda.set('mesak',mesaK);}else if(!mesaAtual){mesaAtual=guarda.get('mesa');mesaK=guarda.get('mesak');}else if(mesaAtual!==guarda.get('mesa')){mesaK='';guarda.set('mesa',mesaAtual);guarda.set('mesak','');}else mesaK=guarda.get('mesak');comanda=guarda.get('comanda');chamado=guarda.get('chamado');if(comanda)mesaAtualiza();else mesaBarra();if(chamado)chamadoVer();}
+function mesaIni(){if(restaurante.modalidade==='delivery')return;if(mesaAtual&&mesaK){guarda.set('mesa',mesaAtual);guarda.set('mesak',mesaK);}else if(!mesaAtual){mesaAtual=guarda.get('mesa');mesaK=guarda.get('mesak');}else if(mesaAtual!==guarda.get('mesa')){mesaK='';guarda.set('mesa',mesaAtual);guarda.set('mesak','');}else mesaK=guarda.get('mesak');comanda=guarda.get('comanda');chamado=guarda.get('chamado');if(comanda)mesaAtualiza();else mesaBarra();if(meusPeds.length)mpAtualiza();if(chamado)chamadoVer();}
 /* ===== Tempo real: quando o restaurante mexe na mesa ou no pedido, o celular atualiza na hora =====
    O aviso não traz dados; o cardápio só recarrega a própria mesa/pedido. A checagem a cada 10 s continua como reserva. */
 const RT={ws:null,ref:0,topicos:new Set(),hb:null,tenta:0};
-function rtTopicos(){const t=new Set();if(comanda)t.add('mesa:'+comanda);if(pedAcomp)t.add('ped:'+pedAcomp);return t;}
+function rtTopicos(){const t=new Set();if(comanda)t.add('mesa:'+comanda);if(pedAcomp)t.add('ped:'+pedAcomp);meusPeds.forEach(id=>t.add('ped:'+id));return t;}
 function rtManda(topic,event,payload){try{RT.ws.send(JSON.stringify({topic,event,payload,ref:String(++RT.ref)}));}catch(e){}}
 function rtSinc(){const quer=rtTopicos();
   quer.forEach(t=>{if(!RT.topicos.has(t)){rtManda('realtime:'+t,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}});RT.topicos.add(t);}});
@@ -833,6 +833,7 @@ function rtLiga(){if(!('WebSocket' in window))return;const quer=rtTopicos();
   RT.ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.event!=='broadcast')return;
     const tp=String(m.topic||'').replace(/^realtime:/,'');
     if(comanda&&tp==='mesa:'+comanda)mesaAtualiza();
+    else if(tp.startsWith('ped:')&&meusPeds.includes(tp.slice(4)))mpAtualiza();
     else if(pedAcomp&&tp==='ped:'+pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}};
   RT.ws.onclose=()=>{clearInterval(RT.hb);RT.topicos=new Set();RT.ws=null;if(rtTopicos().size)setTimeout(rtLiga,Math.min(30000,1000*2**RT.tenta++));};
   RT.ws.onerror=()=>{try{RT.ws&&RT.ws.close();}catch(e){}};}
@@ -846,15 +847,19 @@ async function mesaAtualiza(){
   mesaBarra();rtLiga();if(!$('#sheet').classList.contains('hide')&&$('#mesaSheet'))abrirMesa(true);
 }
 function mesaBarra(){
-  const b=$('#mesaBtn'),temCarrinho=carrinho.length>0,ativa=mesaInfo&&mesaInfo.status==='aberta';
+  const b=$('#mesaBtn'),temCarrinho=carrinho.length>0,ativa=mesaInfo&&mesaInfo.status==='aberta',soMeu=!ativa&&mpInfo.length>0;
   const menuOn=!restaurante.indisponivel&&!$('#v-menu').classList.contains('hide');
-  b.classList.toggle('hide',!ativa||!menuOn);
-  $('#barraBaixo').classList.toggle('so-mesa',ativa&&!temCarrinho);
+  b.classList.toggle('hide',!(ativa||soMeu)||!menuOn);
+  $('#barraBaixo').classList.toggle('so-mesa',(ativa||soMeu)&&!temCarrinho);
   const g=$('#garcomBtn'),mesaG=(ativa&&mesaInfo.mesa)||mesaAtual,gOn=!!chamado;
   g.classList.toggle('hide',LITE||!mesaG||!menuOn||restaurante.modalidade==='delivery'||(qrExigido()&&!mesaK&&!ativa));
   g.classList.toggle('so',!ativa&&!temCarrinho&&!$('#acompBtn').offsetParent);g.classList.toggle('on',gOn);
   g.innerHTML=`${SINO}<span class="gb-t">${gOn?'Garçom a caminho':'Chamar garçom'}<small>Mesa ${esc(mesaG||'')}</small></span>`;
   g.setAttribute('aria-label',gOn?`Garçom chamado para a mesa ${mesaG}`:`Chamar garçom na mesa ${mesaG}`);
+  if(soMeu){const ps=mpInfo.filter(x=>x.status!=='cancelado'),pr=ps.filter(x=>x.status==='pronto').length,prep=ps.filter(x=>x.status==='novo'||x.status==='preparo').length,tot=ps.reduce((a,d)=>a+ +d.total,0);
+    const st=pr?['pronto','Pedido a caminho da mesa']:prep?['prep',prep===1?'Pedido em preparo':`${prep} pedidos em preparo`]:['',ps.length?'Pedido entregue':'Pedido cancelado'];
+    b.innerHTML=`<span class="mb-n"><small>MESA</small><b>${esc(mpInfo[0].mesa)}</b></span><span class="mb-t"><b>${mpInfo.length>1?'Meus pedidos':'Meu pedido'}</b><span><i class="${st[0]}"></i>${st[1]}</span></span><span class="mb-v">${brl(tot)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>`;
+    b.setAttribute('aria-label',`Meu pedido na mesa ${mpInfo[0].mesa}: ${st[1]}`);}
   if(ativa){const ps=(mesaInfo.pedidos||[]).filter(x=>x.status!=='cancelado'),prep=ps.filter(x=>x.status==='novo'||x.status==='preparo').length;
     const pr=ps.filter(x=>x.status==='pronto').length;
     const st=mesaInfo.conta_pedida?['conta','Conta pedida']:pr?['pronto',pr===1?'Pedido a caminho da mesa':`${pr} pedidos a caminho`]:prep?['prep',prep===1?'1 pedido em preparo':`${prep} pedidos em preparo`]:ps.length?['',ps.length===1?'1 pedido entregue':`${ps.length} pedidos entregues`]:['','Nenhum pedido ainda'];
@@ -892,6 +897,28 @@ function mesaEncerra(){clearInterval(timerCham);comanda='';mesaInfo=null;chamado
   mesaAtual='';mesaK='';['mesa','mesak'].forEach(k=>guarda.set(k,''));
   try{const u=new URL(location.href);if(u.searchParams.has('mesa')||u.searchParams.has('k')){u.searchParams.delete('mesa');u.searchParams.delete('k');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch(e){}
   mesaBarra();rtLiga();}
+/* ===== Pedido com a mesa digitada (sem QR): o cliente acompanha só o PRÓPRIO pedido =====
+   Não vê a conta da mesa e não chama o garçom (isso exige o QR). Some quando a conta da mesa fecha. */
+let meusPeds=[],mpInfo=[];try{meusPeds=JSON.parse(guarda.get('meusped')||'[]').filter(x=>/^[0-9a-f-]{36}$/.test(x)).slice(-10);}catch(e){meusPeds=[];}
+function mpSalva(){guarda.set('meusped',meusPeds.length?JSON.stringify(meusPeds):'');}
+async function mpAtualiza(){if(!meusPeds.length){mpInfo=[];return mesaBarra();}
+  const alvo=meusPeds.slice(),r=await Promise.all(alvo.map(id=>rpc('meu_pedido_mesa',{p_pedido:id}).catch(()=>undefined)));
+  const vivos=[],info=[];let fechou=false;
+  r.forEach((d,i)=>{if(d===undefined){vivos.push(alvo[i]);return;}if(!d)return;if(d.conta_fechada){fechou=true;return;}vivos.push(alvo[i]);info.push(d);});
+  meusPeds=meusPeds.filter(id=>vivos.includes(id)||!alvo.includes(id));mpSalva();mpInfo=info;
+  info.forEach(d=>{if(d.status==='pronto')avisoPronto('p:'+d.id,'Seu pedido está pronto!',`Já está a caminho da mesa ${d.mesa}. Bom apetite!`);});
+  const aberto=!$('#sheet').classList.contains('hide')&&$('#mpSheet');
+  mesaBarra();rtLiga();
+  if(aberto){if(info.length)abrirMeusPeds();else if(fechou)contaFechadaSheet({});}}
+function abrirMeusPeds(){if(!mpInfo.length)return;const tot=mpInfo.filter(d=>d.status!=='cancelado').reduce((a,d)=>a+ +d.total,0);
+  abrirSheet(`<div id="mpSheet"><div class="x"><button data-close>Fechar</button></div>
+    <h2 style="margin:4px 0 2px">${mpInfo.length>1?'Meus pedidos':'Meu pedido'}</h2><p class="sample" style="margin:0 0 10px">Mesa ${esc(mpInfo[0].mesa)}</p>
+    <div class="aviso-mesa">Você digitou a mesa, então o garçom vai confirmar com você. Para chamar o garçom e pedir a conta pelo celular, escaneie o QR code da mesa.</div>
+    ${mpInfo.map(p=>`<div class="mp ${p.status}"><div class="mp-h"><span>${new Date(p.criado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><span class="mp-st">${STC[p.status]||''}</span></div>
+      ${p.itens.map(i=>`<div class="line"><div>${i.qtd}× ${esc(i.nome)}${i.obs?`<small>${esc(i.obs)}</small>`:''}</div><div style="white-space:nowrap">${brl(i.qtd*i.preco)}</div></div>`).join('')}</div>`).join('')}
+    <div class="line" style="border:0"><b>Total dos seus pedidos</b><b>${brl(tot)}</b></div>
+    <div style="display:grid;gap:8px;margin-top:12px"><button class="pri" id="mpMais" type="button">Pedir mais coisas</button></div></div>`,true);
+  $('#mpMais').onclick=()=>{fecharSheet();if(carrinho.length)abrirCarrinho();else window.scrollTo({top:$('.bar').offsetTop,behavior:'smooth'});};}
 function contaFechadaSheet(d){abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Conta fechada</h2><p>Obrigado pela visita${d.total_fechado?` · total ${brl(+d.total_fechado)}`:''}!</p><button class="pri" data-close style="width:100%">Voltar ao cardápio</button></div>`,true);}
 function abrirMesa(reaproveita){
   const d=mesaInfo;if(!d)return;
@@ -916,7 +943,7 @@ async function pedirConta(){
   try{await rpc('pedir_conta_comanda',{p_comanda:comanda});await mesaAtualiza();abrirMesa();}
   catch(e){if(b){b.disabled=false;b.textContent='Pedir a conta';}alert('Não deu para pedir a conta agora. Chame o garçom, por favor.');}
 }
-$('#mesaBtn').addEventListener('click',()=>{abrirMesa();mesaAtualiza();});
+$('#mesaBtn').addEventListener('click',()=>{if(mesaInfo&&mesaInfo.status==='aberta'){abrirMesa();mesaAtualiza();}else if(mpInfo.length){abrirMeusPeds();mpAtualiza();}});
 /* ===== Chamar garçom ===== */
 const MOTIVOS=[['atendimento','🙋','Atendimento'],['talheres','🍴','Talheres e guardanapos'],['bebida','🥤','Pedir bebida'],['cardapio','📖','Dúvida no cardápio']];
 const mesaG=()=>(mesaInfo&&mesaInfo.status==='aberta'&&mesaInfo.mesa)||mesaAtual;
@@ -1056,9 +1083,10 @@ function abrirCarrinho(){
       bt.disabled=true;bt.textContent='Enviando…';
       let resp;try{resp=await rpc('fazer_pedido',{p_slug:restaurante.slug,p_tipo:'mesa',p_itens:itensP,p_mesa:mesa,p_chave:mesa===mesaAtual?mesaK:'',p_nome:nomeMesa($('#mNome')?.value)});}
       catch(e){bt.disabled=false;bt.textContent='Enviar pedido para a cozinha';falha(/indispon/.test(e.message)?'Algum item ficou indisponível agora. Revise o pedido.':/qr da mesa/i.test(e.message)?'Escaneie de novo o QR code da sua mesa para pedir.':/muitos pedidos/.test(e.message)?'Muitos pedidos seguidos nesta mesa. Chame o garçom, por favor.':'Não conseguimos enviar. Tente de novo ou chame o garçom.');return;}
-      if(resp?.confirmar_mesa){carrinho=[];atualizaBarra();
-        abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Seu pedido chegou na cozinha para a <b>Mesa ${esc(mesa)}</b>. Como foi sem o QR code, a equipe vai confirmar a mesa com você rapidinho.</p><p class="sample" style="margin-top:-4px">Dica: escaneando o QR code da mesa você acompanha os pedidos e chama o garçom pelo celular.</p>
-          <button class="pri" data-close style="width:100%">Continuar no cardápio</button></div>`,true);return;}
+      if(resp?.confirmar_mesa){carrinho=[];atualizaBarra();if(resp.pedido_id){meusPeds=meusPeds.filter(x=>x!==resp.pedido_id).concat(resp.pedido_id).slice(-10);mpSalva();mpAtualiza();}
+        abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Seu pedido chegou na cozinha para a <b>Mesa ${esc(mesa)}</b>. Como foi sem o QR code, a equipe vai confirmar a mesa com você rapidinho.</p><p class="sample" style="margin-top:-4px">Acompanhe o pedido em <b>Meu pedido</b>, aqui embaixo. Para chamar o garçom e pedir a conta pelo celular, escaneie o QR code da mesa.</p>
+          <button class="pri" data-close style="width:100%">Continuar no cardápio</button>${resp.pedido_id?'<button id="okMeu" style="width:100%;margin-top:8px">Acompanhar meu pedido</button>':''}</div>`,true);
+        if($('#okMeu'))$('#okMeu').onclick=async()=>{await mpAtualiza();if(mpInfo.length)abrirMeusPeds();};return;}
       if(mesa!==mesaAtual){mesaAtual=mesa;mesaK='';}guarda.set('mesa',mesa);guarda.set('mesak',mesaK);if(resp?.comanda){comanda=resp.comanda;guarda.set('comanda',comanda);}
       carrinho=[];atualizaBarra();mesaAtualiza();
       abrirSheet(`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">✓</div><h2>Pedido enviado!</h2><p>Já chegou na cozinha da <b>Mesa ${esc(mesa)}</b>. Acompanhe tudo em <b>Minha mesa</b>, peça mais quando quiser e peça a conta por lá.</p>${blocoAviso(comanda?'m:'+comanda:'')}
@@ -1142,9 +1170,9 @@ window.addEventListener('hashchange',rota);
 let iniciou=false;
 const tiraCarga=()=>{const c=$('#carga');if(c){c.classList.add('sai');setTimeout(()=>c.remove(),300);}};
 function iniciar(){iniciou=true;try{$('#mTit').content=restaurante.nome||'Cardápio';if(restaurante.logo_url)$('#mIco').href=restaurante.logo_url;}catch(e){}tiraCarga();if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();gvLiga();planoCarrega();if(pedAcomp)acompanhar(pedAcomp,false);
-  timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},10000);
+  timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(meusPeds.length)mpAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},10000);
   rtLiga();
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;rtLiga();if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;rtLiga();if(comanda)mesaAtualiza();if(meusPeds.length)mpAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}
 /* ===== Garçom virtual (IA): tira dúvidas e anota o pedido no carrinho; o cliente confirma em "Ver pedido" ===== */
 const GV={msgs:[],ocupado:false,aberto:false};
 const gvChave=()=>'prato:garcom:'+slugAtual();
