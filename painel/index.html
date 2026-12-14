@@ -203,7 +203,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 11h00</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 11h20</span></div>
   </aside>
   <main class="main">
 <style>
@@ -618,6 +618,21 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
   .ped-cols:not(:has(> .hide)) .pc-tag{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:3px 8px;border-radius:6px;background:#1c1917;color:#fff;margin-right:10px;vertical-align:3px}
   .ped-cols:not(:has(> .hide)) .pc-deliv .pc-tag{background:var(--ac)}
 }
+.ped-abas{display:inline-flex;gap:4px;padding:4px;margin:4px 0 16px;background:#ebe7e2;border-radius:14px;max-width:100%;overflow-x:auto}
+.ped-abas button{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border:0;border-radius:11px;background:transparent;color:#57534e;font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer}
+.ped-abas button[aria-selected=true]{background:#fff;color:#1c1917;box-shadow:0 1px 3px rgb(0 0 0/.1)}
+.pa-bs{display:inline-flex;gap:4px}.pa-b{font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--ac);color:#fff}.pa-b.cz{background:#a8a29e}.pa-b.ct{background:#7c2d12}
+.pk2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.pk2-col{background:#efece8;border-radius:18px;padding:12px 12px 4px;min-width:0}
+.pk2-col .sec{margin:2px 4px 12px;display:flex;align-items:center;gap:8px}
+.pk2-col .mesas{grid-template-columns:1fr!important}
+.pk2-n{margin-left:auto;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.pk2-dot{width:10px;height:10px;border-radius:50%;background:var(--ac)}.pk2-dot.az{background:#2563eb}
+.pk2-vazio{color:var(--mute);font-size:14px;padding:6px 6px 14px}
+.feitos-h{display:flex;align-items:center;gap:10px;margin:6px 4px 8px;color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.feitos-h::after{content:"";flex:1;height:1px;background:#d6d3d1}
+.feito-r{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px;color:#57534e}
+.feito-r b{color:#1c1917}.feito-r .st-e{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:#dcfce7;color:#166534}.feito-r .st-e.x{background:#fee2e2;color:#b91c1c}
+@media(max-width:900px){.pk2{grid-template-columns:1fr}}
 .mesa{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .mesa.conta{border:2px solid var(--ac);box-shadow:0 0 0 4px #ffedd5}
 .mesa-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:14px 16px 10px}
@@ -674,9 +689,17 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 <section id="t-pedidos" class="hide">
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
     <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Alarme de chamados e pedidos</label><label class="sw hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
+  <div class="ped-abas hide" id="pAbas" role="tablist" aria-label="Salão ou delivery">
+    <button type="button" role="tab" data-pa="salao">Salão <span class="pa-bs" id="paS"></span></button>
+    <button type="button" role="tab" data-pa="delivery">Delivery <span class="pa-bs" id="paD"></span></button>
+  </div>
   <div class="ped-cols">
-    <div class="sec-salao pc-mesas"><h2 class="sec"><span class="pc-tag">Salão</span>Mesas abertas</h2><div class="chamados" id="pChamados"></div><div class="mesas" id="pMesas"></div></div>
-    <div class="sec-delivery pc-deliv"><h2 class="sec"><span class="pc-tag">Delivery</span>Pedidos (últimas 24 h)</h2><div class="mesas" id="pEntregas"></div></div>
+    <div class="sec-salao pc-mesas"><div class="chamados" id="pChamados"></div>
+      <div class="pk2"><div class="pk2-col"><h2 class="sec">Mesas com novidade <span class="pk2-n" id="pMesasNovN"></span></h2><div class="mesas" id="pMesasNov"></div></div>
+      <div class="pk2-col"><h2 class="sec">Demais mesas abertas <span class="pk2-n" id="pMesasN"></span></h2><div class="mesas" id="pMesas"></div></div></div></div>
+    <div class="sec-delivery pc-deliv"><div class="pk2">
+      <div class="pk2-col"><h2 class="sec"><i class="pk2-dot"></i>Na cozinha <span class="pk2-n" id="pEntregasN"></span></h2><div class="mesas" id="pEntregas"></div></div>
+      <div class="pk2-col"><h2 class="sec"><i class="pk2-dot az"></i>Saiu para entrega <span class="pk2-n" id="pRuaN"></span></h2><div class="mesas" id="pRua"></div><div id="pFeitos"></div></div></div></div>
     <div class="sec-salao pc-fech"><h2 class="sec">Contas fechadas hoje</h2><div id="pFechadas"></div></div>
   </div>
 </section>
@@ -2132,31 +2155,54 @@ function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefo
   ${x.tipo==='entrega'&&x.subtotal!=null?`<div class="tots"><span>Subtotal ${brl(x.subtotal)}</span><span>Entrega ${+x.taxa_entrega?brl(x.taxa_entrega):'grátis'}</span></div>`:''}
   ${pixApp(x)&&!x.pago_em&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-pixok="${x.id}">✓ Confirmar Pix recebido</button></div>`:''}
   ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${btnTx(x,px)}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
+/* abas Salão · Delivery (restaurante que atende os dois) */
+function pedAba(){try{return localStorage.getItem('prato:pedAba')==='delivery'?'delivery':'salao';}catch(e){return'salao';}}
+function pedAbaMuda(a){try{localStorage.setItem('prato:pedAba',a);}catch(e){}pedRender(true);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(b)return pedAbaMuda(b.dataset.pa);
+  if(e.target.closest('#alarme')&&(R?.modalidade||'ambos')==='ambos'){const p=pendencias()[0]||'';pedAbaMuda(/delivery/i.test(p)?'delivery':'salao');}});
+function pedAbaBadges(){if(!$('#paS'))return;const b=(n,t,c)=>n?`<span class="pa-b ${c||''}">${n} ${t}</span>`:'';
+  const nm=pedidos.filter(x=>x.status==='novo'&&x.tipo!=='entrega'&&comandas.some(c=>c.id===x.comanda_id&&c.status==='aberta')).length;
+  $('#paS').innerHTML=b(nm,nm>1?'novos':'novo')+b(contasPedidas().length,contasPedidas().length>1?'contas':'conta','ct')+b(chamados.length,chamados.length>1?'chamados':'chamado','ct');
+  const nd=pedidos.filter(x=>x.tipo==='entrega'&&x.status==='novo').length,rd=pedidos.filter(x=>x.tipo==='entrega'&&x.status==='saiu').length;
+  $('#paD').innerHTML=b(nd,nd>1?'novos':'novo')+b(rd,'a caminho','cz');}
 function pedRender(soDados){
   {const t=$('#t-pedidos');let lc=$('#pedLite');if(ehLite()){if(!lc){lc=document.createElement('div');lc.id='pedLite';t.prepend(lc);}
     lc.innerHTML=liteCard('No plano Lite, os pedidos chegam no seu WhatsApp','O cliente monta o pedido no cardápio e ele chega pronto numa mensagem pro WhatsApp do restaurante. Para receber os pedidos aqui no painel, com alarme, mesas, delivery e Pix, suba para o plano <b>Start</b>.');
     [...t.children].forEach(c=>c.classList.toggle('hide',c!==lc));return;}
    else if(lc){lc.remove();[...t.children].forEach(c=>c.classList.remove('hide'));}}
   if(!soDados)pedCarrega();
-  const md=R?.modalidade||'ambos';document.querySelectorAll('.sec-salao').forEach(e=>e.classList.toggle('hide',md==='delivery'));document.querySelectorAll('.sec-delivery').forEach(e=>e.classList.toggle('hide',md==='salao'));
+  const md=R?.modalidade||'ambos',abas=md==='ambos',pa=abas?pedAba():null;
+  $('#pAbas').classList.toggle('hide',!abas);document.querySelectorAll('[data-pa]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pa===pa));
+  document.querySelectorAll('.sec-salao').forEach(e=>e.classList.toggle('hide',md==='delivery'||pa==='delivery'));document.querySelectorAll('.sec-delivery').forEach(e=>e.classList.toggle('hide',md==='salao'||pa==='salao'));
   // mesa com movimento mais recente (pedido novo ou conta pedida) fica em cima
   const ultimo=c=>Math.max(new Date(c.aberta_em).getTime(),c.conta_pedida_em?new Date(c.conta_pedida_em).getTime():0,...pedsDaComanda(c.id).map(x=>new Date(x.criado_em).getTime()));
   const ab=comandas.filter(c=>c.status==='aberta').sort((a,b)=>ultimo(b)-ultimo(a));
   $('#pChamados').innerHTML=chamados.map(c=>`<div class="chamado"><span class="ch-ic">${SINO}</span><span class="ch-t"><b>Mesa ${esc(c.mesa)} chamou</b><small>${esc(MOTG[c.motivo]||MOTG.atendimento)} · ${minAtras(c.criado_em)}</small></span><button class="sm pri" data-atender="${c.id}">Atendido</button></div>`).join('');
   const chMesa=new Set(chamados.map(c=>c.mesa));
-  $('#pMesas').innerHTML=ab.length?ab.map(c=>`<div class="mesa ${c.conta_pedida_em?'conta':''} ${c.conta_pedida_em&&contaOk(c)?'conta-ok':''}">${c.conta_pedida_em?`<div class="aviso-conta"><span>Pediu a conta ${minAtras(c.conta_pedida_em)}</span>${contaOk(c)?'<span class="ac-ok">✓ Levando a conta</span>':`<button type="button" class="ac-btn" data-contaok="${c.id}">Levando a conta</button>`}</div>`:''}
+  const novidade=c=>pedsDaComanda(c.id).some(x=>x.status==='novo')||(c.conta_pedida_em&&!contaOk(c))||chMesa.has(c.mesa);
+  const mesaHtml=c=>`<div class="mesa ${c.conta_pedida_em?'conta':''} ${c.conta_pedida_em&&contaOk(c)?'conta-ok':''}">${c.conta_pedida_em?`<div class="aviso-conta"><span>Pediu a conta ${minAtras(c.conta_pedida_em)}</span>${contaOk(c)?'<span class="ac-ok">✓ Levando a conta</span>':`<button type="button" class="ac-btn" data-contaok="${c.id}">Levando a conta</button>`}</div>`:''}
     <div class="mesa-h"><div><b>Mesa ${esc(c.mesa)}${c.cliente_nome?`<span class="cli-nome"> · ${esc(c.cliente_nome)}</span>`:''}</b>${chMesa.has(c.mesa)?'<span class="ch-tag">● Chamando · </span>':''}<small>Comanda nº ${c.numero} · aberta ${minAtras(c.aberta_em)}</small></div></div>
     ${Date.now()-new Date(c.aberta_em)>12*36e5?'<div class="velha">⚠ Esta conta está aberta há mais de 12 horas. Se os clientes já foram embora, feche a conta para a mesa começar uma conta nova.</div>':''}
     ${pedsDaComanda(c.id).slice().reverse().map(pedHtml).join('')}
-    <div class="mesa-f"><span><small class="mute">Parcial</small><br><b>${brl(subtotal(c.id))}</b></span><button class="pri" data-fechar="${c.id}">Fechar conta</button></div></div>`).join(''):'<div class="vazio">Nenhuma mesa aberta agora. Quando um cliente pedir pelo cardápio, a mesa aparece aqui.</div>';
+    <div class="mesa-f"><span><small class="mute">Parcial</small><br><b>${brl(subtotal(c.id))}</b></span><button class="pri" data-fechar="${c.id}">Fechar conta</button></div></div>`;
+  const abN=ab.filter(novidade),abD=ab.filter(c=>!novidade(c));
+  $('#pMesasNov').innerHTML=abN.length?abN.map(mesaHtml).join(''):'<div class="pk2-vazio">Nada novo agora. Pedido novo, conta pedida ou garçom chamado aparece aqui.</div>';
+  $('#pMesasNovN').textContent=abN.length;$('#pMesasN').textContent=abD.length;
+  $('#pMesas').innerHTML=abD.length?abD.map(mesaHtml).join(''):ab.length?'<div class="pk2-vazio">Nenhuma outra mesa aberta.</div>':'<div class="vazio">Nenhuma mesa aberta agora. Quando um cliente pedir pelo cardápio, a mesa aparece aqui.</div>';
   const ent=pedidos.filter(x=>x.tipo==='entrega').sort((a,b)=>new Date(b.criado_em)-new Date(a.criado_em));
   // mais novos em cima; os já entregues/cancelados descem para o fim
   const fim=x=>x.status==='entregue'||x.status==='cancelado'?1:0;ent.sort((a,b)=>fim(a)-fim(b)||new Date(b.criado_em)-new Date(a.criado_em));
-  $('#pEntregas').innerHTML=ent.length?ent.map(x=>`<div class="mesa ${x.status==='novo'?'conta':''}">${pedHtml(x)}<div class="mesa-f"><span><small class="mute">Total${x.pagamento?' · '+esc(PAGS[x.pagamento]||x.pagamento):''}</small><br><b>${brl(x.total??totalPed(x.id))}</b></span></div></div>`).join(''):'<div class="vazio">Nenhum pedido de delivery nas últimas 24 horas.</div>';
+  const entCard=x=>`<div class="mesa ${x.status==='novo'?'conta':''}">${pedHtml(x)}<div class="mesa-f"><span><small class="mute">Total${x.pagamento?' · '+esc(PAGS[x.pagamento]||x.pagamento):''}</small><br><b>${brl(x.total??totalPed(x.id))}</b></span></div></div>`;
+  const coz=ent.filter(x=>['novo','preparo','pronto'].includes(x.status)),rua=ent.filter(x=>x.status==='saiu'),feitos=ent.filter(x=>x.status==='entregue'||x.status==='cancelado');
+  $('#pEntregas').innerHTML=coz.length?coz.map(entCard).join(''):'<div class="pk2-vazio">Nenhum delivery na cozinha agora.</div>';
+  $('#pRua').innerHTML=rua.length?rua.map(entCard).join(''):'<div class="pk2-vazio">Nenhum pedido a caminho.</div>';
+  $('#pEntregasN').textContent=coz.length;$('#pRuaN').textContent=rua.length;
+  $('#pFeitos').innerHTML=feitos.length?`<div class="feitos-h">Entregues e cancelados · ${feitos.length}</div>${feitos.map(x=>`<div class="feito-r"><span><b>nº ${x.numero||''}</b> · ${hora(x.criado_em)}${x.cliente_nome?' · '+esc(x.cliente_nome):''} · ${brl(x.total??totalPed(x.id))}</span><span style="display:flex;gap:6px;align-items:center"><span class="st-e ${x.status==='cancelado'?'x':''}">${x.status==='cancelado'?'Cancelado':'Entregue'}</span><button class="sm" data-imp="${x.id}">Imprimir</button></span></div>`).join('')}`:'';
   const hoje=new Date();hoje.setHours(0,0,0,0);
   const fe=comandas.filter(c=>c.status==='fechada'&&new Date(c.fechada_em)>=hoje).sort((a,b)=>new Date(b.fechada_em)-new Date(a.fechada_em));
   const somaDia=fe.reduce((s,c)=>s+(+c.total||0),0);
   $('#pFechadas').innerHTML=fe.length?`<div class="hist">${fe.map(c=>`<div class="hist-r"><span><b>Mesa ${esc(c.mesa)}</b>${c.cliente_nome?' · '+esc(c.cliente_nome):''} · comanda nº ${c.numero}<small>${hora(c.fechada_em)}${c.forma_pagamento?' · '+esc(c.forma_pagamento):''}</small></span><b>${brl(c.total)}</b><button class="sm" data-reimp="${c.id}">Reimprimir</button></div>`).join('')}<div class="hist-r" style="background:#faf9f7"><b>Total do dia</b><b>${brl(somaDia)}</b><span></span></div></div>`:'<div class="vazio">Nenhuma conta fechada hoje.</div>';
+  pedAbaBadges();
 }
 $('#pAtualizar').onclick=()=>pedCarrega();
 $('#pSom').onchange=()=>alarmeChecar();
