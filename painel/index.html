@@ -203,7 +203,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 11/12 · 20h20</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 09h00</span></div>
   </aside>
   <main class="main">
 <style>
@@ -267,6 +267,10 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
 .pk-grade .pk-tag{left:26px;transform:none;top:16px}
 .pk-grade .pk-st,.pk-grade .pk-cod{text-align:center}
 .pk-grade .pk-cod{align-self:center}
+.pk-solo{grid-template-columns:1fr!important;max-width:380px;margin:0 auto}
+.pk-troca-tx{margin:0 0 16px;font:400 13.5px/1.5 Inter,sans-serif;color:#a8a29e;text-align:left}.pk-troca-tx b{color:#fff;font-weight:600}
+.pk-nao{align-self:center;margin-top:10px;font-size:13.5px;color:#d6d3d1}.pk-nao:hover{color:#fff}
+.plpop-tit-ok i{display:none}
 .pk-nome{margin:20px 0 2px;font-size:22px;font-weight:700;letter-spacing:.01em}
 .pk-sub{margin:0;font-size:15px;color:#d6d3d1}
 .pk-preco{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:20px 0 22px}
@@ -1461,12 +1465,30 @@ function plGradeRender(){const g=$('#plGrade'),hero=$('#plHero');if(!g||!hero)re
     g.appendChild(c);});}
 $('#plGrade').addEventListener('click',async e=>{const b=e.target.closest('[data-trocar]');if(!b)return;const id=b.dataset.trocar,p=PLANOS[id];
   if(trancado()){abreDestrava('plano');return;}
-  const nm=p.nome[0]+p.nome.slice(1).toLowerCase();
-  if(!confirm(`Mudar para o plano ${nm} por ${brl(p.valor)}/mês?\n\nA mensalidade passa a ser ${brl(p.valor)} a partir de agora, inclusive na cobrança em aberto.`))return;
-  b.disabled=true;b.textContent='Mudando…';
-  const{data,error}=await sb.rpc('trocar_plano',{p_rid:R.id,p_plano:id});
-  if(error){b.disabled=false;plGradeRender();return falhou(error);}
-  ASS={...ASS,...data};planoRender();toast(`Pronto! Agora você está no plano ${nm}.`);pgCarrega(true);});
+  plTrocaAbre(id,b.closest('.pk'));});
+
+/* pop-up de troca de plano: mostra o cartão escolhido e leva direto pro pagamento */
+function plTrocaAbre(id,cartao){const p=PLANOS[id];if(!p||$('#plTroca'))return;
+  const nm=p.nome[0]+p.nome.slice(1).toLowerCase(),atual=PLANOS[planoAtual()],sobe=ORDEM_PL.indexOf(id)>ORDEM_PL.indexOf(planoAtual());
+  const c=cartao.cloneNode(true);c.querySelectorAll('.pk-tag').forEach(n=>n.remove());c.classList.add('dest');
+  const btn=c.querySelector('.pk-btn');btn.classList.remove('sec');btn.removeAttribute('data-trocar');btn.textContent='Prosseguir para o pagamento';
+  const info=document.createElement('p');info.className='pk-troca-tx';
+  info.innerHTML=`Você sai do <b>${esc(atual?.nome[0]+atual?.nome.slice(1).toLowerCase())}</b> (${brl(atual?.valor)}) e ${sobe?'libera tudo do':'passa para o'} <b>${esc(nm)}</b>. A mensalidade passa a ser <b>${brl(p.valor)}</b>, já na próxima cobrança.`;
+  btn.before(info);
+  const nao=document.createElement('button');nao.type='button';nao.className='pk-cod pk-nao';nao.textContent='Agora não';btn.after(nao);
+  const tit=`Mudar para o plano ${nm}`;
+  const o=document.createElement('div');o.className='plpop';o.id='plTroca';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',tit);
+  o.innerHTML=`<div class="plpop-in"><p class="plpop-tit plpop-tit-ok">${esc(tit)}</p><button type="button" class="plpop-x" aria-label="Fechar">×</button><div class="pk-grade pk-solo"></div></div>`;
+  o.querySelector('.pk-solo').appendChild(c);document.body.appendChild(o);
+  const fecha=()=>{o.remove();document.removeEventListener('keydown',tecla);};const tecla=e=>{if(e.key==='Escape')fecha();};document.addEventListener('keydown',tecla);
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.plpop-x')||e.target.closest('.pk-nao'))fecha();});
+  btn.onclick=async()=>{btn.disabled=true;btn.textContent='Preparando o pagamento…';
+    const{data,error}=await sb.rpc('trocar_plano',{p_rid:R.id,p_plano:id});
+    if(error){btn.disabled=false;btn.textContent='Prosseguir para o pagamento';return falhou(error);}
+    ASS={...ASS,...data};planoRender();fecha();mostraAba('plano');pgCarrega(true);
+    setTimeout(()=>$('#plPagBox')?.scrollIntoView({behavior:'smooth',block:'start'}),250);};
+  setTimeout(()=>btn.focus(),300);}
+
 
 
 /* ---------- LITE: pedidos vão pelo WhatsApp; recursos do Start em diante ficam travados ---------- */
