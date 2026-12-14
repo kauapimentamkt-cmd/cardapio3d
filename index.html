@@ -821,24 +821,31 @@ function checaProntoDel(d){if(d.status==='saiu')avisoPronto('d:'+pedAcomp+':saiu
 function mesaIni(){if(restaurante.modalidade==='delivery')return;if(mesaAtual&&mesaK){guarda.set('mesa',mesaAtual);guarda.set('mesak',mesaK);}else if(!mesaAtual){mesaAtual=guarda.get('mesa');mesaK=guarda.get('mesak');}else if(mesaAtual!==guarda.get('mesa')){mesaK='';guarda.set('mesa',mesaAtual);guarda.set('mesak','');}else mesaK=guarda.get('mesak');comanda=guarda.get('comanda');chamado=guarda.get('chamado');if(comanda)mesaAtualiza();else mesaBarra();if(meusPeds.length)mpAtualiza();if(chamado)chamadoVer();}
 /* ===== Tempo real: quando o restaurante mexe na mesa ou no pedido, o celular atualiza na hora =====
    O aviso não traz dados; o cardápio só recarrega a própria mesa/pedido. A checagem a cada 10 s continua como reserva. */
-const RT={ws:null,ref:0,topicos:new Set(),hb:null,tenta:0};
+const RT={ws:null,ref:0,topicos:new Set(),hb:null,tenta:0,ok:new Set(),ultimo:0,log:[]};
+const RT_DEBUG=/[?&]rtdebug=1/.test(location.search);
+function rtDbg(t){if(!RT_DEBUG)return;RT.log.unshift(new Date().toLocaleTimeString('pt-BR')+' '+t);RT.log.length=Math.min(RT.log.length,8);
+  let el=document.getElementById('rtDbg');if(!el){el=document.createElement('pre');el.id='rtDbg';el.style.cssText='position:fixed;left:6px;top:6px;z-index:9999;max-width:80vw;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.8);color:#7CFC9A;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none';document.body.appendChild(el);}
+  el.textContent=`tempo real: ${RT.ws?.readyState===1?'conectado':'desconectado'} · canais ${[...RT.ok].length}/${rtTopicos().size}\n`+RT.log.join('\n');}
 function rtTopicos(){const t=new Set();if(comanda)t.add('mesa:'+comanda);if(pedAcomp)t.add('ped:'+pedAcomp);meusPeds.forEach(id=>t.add('ped:'+id));return t;}
 function rtManda(topic,event,payload){try{RT.ws.send(JSON.stringify({topic,event,payload,ref:String(++RT.ref)}));}catch(e){}}
 function rtSinc(){const quer=rtTopicos();
-  quer.forEach(t=>{if(!RT.topicos.has(t)){rtManda('realtime:'+t,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}});RT.topicos.add(t);}});
-  [...RT.topicos].forEach(t=>{if(!quer.has(t)){rtManda('realtime:'+t,'phx_leave',{});RT.topicos.delete(t);}});}
+  quer.forEach(t=>{if(!RT.topicos.has(t)){rtDbg('entrando '+t.slice(0,12));rtManda('realtime:'+t,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}});RT.topicos.add(t);}});
+  [...RT.topicos].forEach(t=>{if(!quer.has(t)){rtManda('realtime:'+t,'phx_leave',{});RT.topicos.delete(t);RT.ok.delete(t);}});}
 function rtLiga(){if(!('WebSocket' in window))return;const quer=rtTopicos();
   if(!quer.size){if(RT.ws&&RT.ws.readyState===1&&RT.topicos.size)rtSinc();return;}
   if(RT.ws&&RT.ws.readyState<=1){if(RT.ws.readyState===1)rtSinc();return;}
   try{RT.ws=new WebSocket(`${SB_URL.replace(/^https/,'wss')}/realtime/v1/websocket?apikey=${encodeURIComponent(SB_KEY)}&vsn=1.0.0`);}catch(e){return;}
   RT.topicos=new Set();
-  RT.ws.onopen=()=>{RT.tenta=0;rtSinc();clearInterval(RT.hb);RT.hb=setInterval(()=>rtManda('phoenix','heartbeat',{}),25000);};
-  RT.ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.event!=='broadcast')return;
+  RT.ws.onopen=()=>{RT.tenta=0;rtDbg('conectou');rtSinc();clearInterval(RT.hb);RT.hb=setInterval(()=>rtManda('phoenix','heartbeat',{}),25000);};
+  RT.ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}
     const tp=String(m.topic||'').replace(/^realtime:/,'');
+    if(m.event==='phx_reply'&&tp!=='phoenix'){if(m.payload?.status==='ok')RT.ok.add(tp);else{RT.ok.delete(tp);RT.topicos.delete(tp);}rtDbg('entrada '+tp.slice(0,12)+': '+(m.payload?.status||'?'));return;}
+    if(m.event==='phx_error'||m.event==='phx_close'){RT.ok.delete(tp);RT.topicos.delete(tp);rtDbg('canal caiu '+tp.slice(0,12));setTimeout(rtLiga,1000);return;}
+    if(m.event!=='broadcast')return;RT.ultimo=Date.now();rtDbg('AVISO '+tp.slice(0,12));
     if(comanda&&tp==='mesa:'+comanda)mesaAtualiza();
     else if(tp.startsWith('ped:')&&meusPeds.includes(tp.slice(4)))mpAtualiza();
     else if(pedAcomp&&tp==='ped:'+pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}};
-  RT.ws.onclose=()=>{clearInterval(RT.hb);RT.topicos=new Set();RT.ws=null;if(rtTopicos().size)setTimeout(rtLiga,Math.min(30000,1000*2**RT.tenta++));};
+  RT.ws.onclose=()=>{clearInterval(RT.hb);RT.topicos=new Set();RT.ok=new Set();RT.ws=null;rtDbg('desconectou');if(rtTopicos().size)setTimeout(rtLiga,Math.min(30000,1000*2**RT.tenta++));};
   RT.ws.onerror=()=>{try{RT.ws&&RT.ws.close();}catch(e){}};}
 async function mesaAtualiza(){
   if(!comanda){mesaInfo=null;return mesaBarra();}
@@ -1192,6 +1199,8 @@ window.addEventListener('hashchange',rota);
 let iniciou=false;
 const tiraCarga=()=>{const c=$('#carga');if(c){c.classList.add('sai');setTimeout(()=>c.remove(),300);}};
 function iniciar(){iniciou=true;try{$('#mTit').content=restaurante.nome||'Cardápio';if(restaurante.logo_url)$('#mIco').href=restaurante.logo_url;}catch(e){}tiraCarga();if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();gvLiga();planoCarrega();if(pedAcomp)acompanhar(pedAcomp,false);
+  setInterval(()=>{if(document.hidden)return;const precisa=[...rtTopicos()].some(t=>!RT.ok.has(t));if(!precisa)return;rtLiga();
+    if(comanda)mesaAtualiza();if(meusPeds.length)mpAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},3000);
   timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(meusPeds.length)mpAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},10000);
   rtLiga();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;rtLiga();if(comanda)mesaAtualiza();if(meusPeds.length)mpAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}
