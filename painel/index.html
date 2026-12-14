@@ -203,7 +203,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 13h00</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 13h10</span></div>
   </aside>
   <main class="main">
 <style>
@@ -1021,6 +1021,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .ip-seg input,.ip-vias input{margin:2px 0 0;accent-color:var(--ac);width:16px;height:16px;flex:none}
 .ip-seg b,.ip-vias b{display:block;font-size:14px}.ip-seg small,.ip-vias small{display:block;color:var(--mute);font-size:12px;margin-top:2px;line-height:1.35}
 .ip-vias{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ip-vias.um{grid-template-columns:1fr}
+.ip-corte{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:8px;padding:12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}.ip-corte b{display:block;font-size:14px}.ip-corte small{display:block;color:var(--mute);font-size:12px;margin-top:2px;line-height:1.35}
 .ip-gr+.ip-gr{margin-top:12px}.ip-gl{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px 2px}
 .ip-rod{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;position:sticky;bottom:0;background:#fff;border-radius:0 0 18px 18px}
 @media(max-width:560px){.ip-passos,.ip-seg,.ip-vias{grid-template-columns:1fr}}
@@ -2408,17 +2409,22 @@ async function qzConecta(silencioso){if(QZ.ok&&window.qz?.websocket.isActive())r
     QZ.impressora=impCfg().impressora||await qz.printers.getDefault();QZ.ok=true;return true;}
   catch(e){QZ.ok=false;if(!silencioso)console.warn('QZ Tray',e);return false;}finally{QZ.ligando=null;}})();return QZ.ligando;}
 function qzCss(){let t='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules;}catch(e){continue;}for(const r of rs){const c=r.cssText||'';if(/\.recibo|\.peq|\.cabit/.test(c)&&!/^@media/.test(c))t+=c+'\n';}}return t;}
-async function qzImprime(partes){const pr=QZ.impressora||await qz.printers.getDefault();const cfg=qz.configs.create(pr,{units:'mm',size:{width:80},margins:0,colorType:'grayscale',scaleContent:true,rasterize:true});
-  const css=qzCss();for(const h of partes){await qz.print(cfg,[{type:'pixel',format:'html',flavor:'plain',options:{pageWidth:80},
+// impressora térmica (cupom)? Em PDF/XPS/fax/laser não mandamos o comando de corte
+const impTermica=n=>!/pdf|xps|onenote|fax|laserjet|deskjet|officejet|ink|tank|ecotank|laser|mfc|dcp|smart tank/i.test(String(n||''));
+async function qzImprime(partes,corte){const pr=QZ.impressora||await qz.printers.getDefault();const cfg=qz.configs.create(pr,{units:'mm',size:{width:80},margins:0,colorType:'grayscale',scaleContent:true,rasterize:true});
+  const css=qzCss(),cortar=corte&&partes.length>1&&impTermica(pr);for(const[k,h]of partes.entries()){
+    if(k>0&&cortar){try{await qz.print(qz.configs.create(pr),[{type:'raw',format:'command',flavor:'plain',data:'\x1B\x64\x04\x1D\x56\x42\x00'}]);}catch(e){console.warn('corte',e);}}
+    await qz.print(cfg,[{type:'pixel',format:'html',flavor:'plain',options:{pageWidth:80},
     data:`<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}${css}.recibo{width:80mm;box-shadow:none}</style></head><body>${h}</body></html>`}]);}}
-const IMP_PADRAO={on:false,coz:true,ent:true,sal:true,desde:0,quando:'confirmar'};
+const IMP_PADRAO={on:false,coz:true,ent:true,sal:true,corte:true,desde:0,quando:'confirmar'};
 const impQuer=(x,c)=>x.tipo==='entrega'?(c.coz!==false||c.ent!==false):c.sal!==false;
 function impCfg(){try{return{...IMP_PADRAO,...JSON.parse(localStorage.getItem('prato:autoimp')||'{}')};}catch(e){return{...IMP_PADRAO};}}
 function impSalva(c){try{localStorage.setItem('prato:autoimp',JSON.stringify(c));}catch(e){}impSinal();}
 function impSinal(){const e=$('#pImpSt');if(e)e.innerHTML=impCfg().on?'<span class="on">LIGADA</span>':'';}
 async function imprimeEntrega(x,vias){if(!x)return;await prepLogo();const c=vias||impCfg();
-  const partes=[];if(x.tipo!=='entrega')partes.push(viaCozinha(x));else{if(c.coz!==false)partes.push(viaCozinha(x));if(c.ent!==false)partes.push(viaEntrega(x));if(!partes.length)partes.push(viaEntrega(x));}
-  if(await qzConecta(true)){try{await qzImprime(partes);return;}catch(e){console.warn('QZ Tray',e);toast('Não deu para imprimir direto: '+(e.message||e),true);}}
+  // ordem: via do CLIENTE (entrega) primeiro, depois a da COZINHA — com corte entre elas nas impressoras com guilhotina
+  const partes=[];if(x.tipo!=='entrega')partes.push(viaCozinha(x));else{if(c.ent!==false)partes.push(viaEntrega(x));if(c.coz!==false)partes.push(viaCozinha(x));if(!partes.length)partes.push(viaEntrega(x));}
+  if(await qzConecta(true)){try{await qzImprime(partes,c.corte!==false);return;}catch(e){console.warn('QZ Tray',e);toast('Não deu para imprimir direto: '+(e.message||e),true);}}
   const z=$('#impressao');z.innerHTML=partes.map((h,k)=>k<partes.length-1?`<div class="quebra">${h}</div>`:h).join('');
   ajustaLogo(z);const st=document.createElement('style');st.id='pgsz';st.textContent='@page{size:80mm auto;margin:0}';$('#pgsz')?.remove();document.head.appendChild(st);
   const ims=[...z.querySelectorAll('img')].filter(im=>!im.complete);await Promise.all(ims.map(im=>new Promise(ok=>{im.onload=im.onerror=ok;})));
@@ -2455,7 +2461,8 @@ function abreImpressao(){const c=impCfg(),md=R?.modalidade||'ambos';const o=docu
         <div class="ip-vias um"><label><input type="checkbox" id="impSal" ${c.sal!==false?'checked':''}><span><b>Via da cozinha da mesa</b><small>Número da mesa em destaque, itens e observações, sem preço</small></span></label></div></div>
       <div class="ip-gr${md==='salao'?' hide':''}"><span class="ip-gl">Delivery</span>
         <div class="ip-vias"><label><input type="checkbox" id="impCoz" ${c.coz?'checked':''}><span><b>Via da cozinha</b><small>Itens grandes e observações, sem preço</small></span></label>
-        <label><input type="checkbox" id="impEnt" ${c.ent?'checked':''}><span><b>Via da entrega</b><small>Cliente, endereço, pagamento e troco</small></span></label></div></div></section>
+        <label><input type="checkbox" id="impEnt" ${c.ent?'checked':''}><span><b>Via do cliente</b><small>Cliente, endereço, itens, pagamento e troco</small></span></label></div>
+        <label class="ip-corte"><span><b>Cortar o papel entre as vias</b><small>Sai a via do cliente, a impressora corta e logo abaixo sai a da cozinha. Só funciona em impressora térmica com guilhotina; nas outras sai normal, uma via embaixo da outra.</small></span><span class="sw ip-sw"><input type="checkbox" id="impCorte" ${c.corte!==false?'checked':''}><span class="vh">Cortar</span></span></label></div></section>
 
     <div class="ip-rod"><button class="sm" type="button" id="impCancela">Cancelar</button><button class="pri" type="button" id="impOk">Salvar</button></div></div>`;
   const L=x=>x+'\r\n',certBat=[
@@ -2480,7 +2487,7 @@ function abreImpressao(){const c=impCfg(),md=R?.modalidade||'ambos';const o=docu
   o.querySelector('#impBat').href='data:application/octet-stream;charset=utf-8,'+encodeURIComponent(bat);
   const fecha=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)fecha();});o.querySelector('#impFecha').onclick=fecha;o.querySelector('#impCancela').onclick=fecha;
   const vSeg=()=>o.querySelector('.ip-seg').classList.toggle('off',!o.querySelector('#impOn').checked);o.querySelector('#impOn').onchange=vSeg;vSeg();
-  const le=()=>({impressora:o.querySelector('#impPr')?.value||'',on:o.querySelector('#impOn').checked,coz:md!=='salao'&&o.querySelector('#impCoz').checked,ent:md!=='salao'&&o.querySelector('#impEnt').checked,sal:md!=='delivery'&&o.querySelector('#impSal').checked,quando:o.querySelector('input[name=impQuando]:checked')?.value||'confirmar'});
+  const le=()=>({impressora:o.querySelector('#impPr')?.value||'',on:o.querySelector('#impOn').checked,coz:md!=='salao'&&o.querySelector('#impCoz').checked,ent:md!=='salao'&&o.querySelector('#impEnt').checked,sal:md!=='delivery'&&o.querySelector('#impSal').checked,corte:o.querySelector('#impCorte').checked,quando:o.querySelector('input[name=impQuando]:checked')?.value||'confirmar'});
   o.querySelector('#impOk').onclick=()=>{const n=le(),a=impCfg();if(!n.coz&&!n.ent&&!n.sal){toast('Escolha pelo menos uma via',true);return;}
     impSalva({...n,desde:n.on&&!a.on?Date.now():a.desde});if(QZ.ok)QZ.impressora=n.impressora||'';fecha();toast(n.on?'Impressão automática ligada neste computador':'Impressão automática desligada');};
   o.querySelector('#impTeste').onclick=()=>{const n=le();if(md==='salao')return imprimeEntrega({id:'teste',tipo:'mesa',numero:0,criado_em:new Date().toISOString(),cliente_nome:'Cliente teste',_mesa:7,_its:[{nome:'Prato de teste',qtd:1,preco_unit:59.9,obs:'Ao ponto'}]},n);
