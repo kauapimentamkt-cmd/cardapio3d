@@ -203,7 +203,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 10h40</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 11h00</span></div>
   </aside>
   <main class="main">
 <style>
@@ -1571,18 +1571,21 @@ $('#t-resumo').addEventListener('click',e=>{const x=e.target.closest('[data-rs]'
 /* ---------- AVALIAÇÕES (salão) ---------- */
 const AVP={dias:30,lista:null};
 const estrelas=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
-function navAval(){const b=$('#navAval');if(b)b.classList.toggle('hide',R?.modalidade==='delivery'||ehLite());}
+function navAval(){const b=$('#navAval');if(b)b.classList.toggle('hide',ehLite());}
 async function avCarrega(){let q=sb.from('avaliacoes').select('*').eq('restaurante_id',R.id).order('criado_em',{ascending:false}).limit(300);
   if(AVP.dias)q=q.gte('criado_em',new Date(Date.now()-AVP.dias*864e5).toISOString());
   const{data,error}=await q;AVP.lista=error?[]:(data||[]);avDesenha();}
 function avDesenha(){const el=$('#avCorpo'),L=AVP.lista;document.querySelectorAll('[data-avp]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.avp===AVP.dias));
   if(!L){el.innerHTML='<p class="mute">Carregando…</p>';return;}
-  if(!L.length){el.innerHTML=`<div class="rs-box rs-vazio">Nenhuma avaliação ${AVP.dias?'nos últimos 30 dias':'ainda'}.<br><span class="small">Quando a conta de uma mesa é fechada, o cliente recebe no celular um convite para avaliar atendimento, comida e ambiente.</span></div>`;return;}
-  const md=k=>L.reduce((a,x)=>a+x[k],0)/L.length,ma=md('atendimento'),mc=md('comida'),mb=md('ambiente'),g=(ma+mc+mb)/3,f=n=>n.toFixed(1).replace('.',',');
+  if(!L.length){el.innerHTML=`<div class="rs-box rs-vazio">Nenhuma avaliação ${AVP.dias?'nos últimos 30 dias':'ainda'}.<br><span class="small">Quando a conta de uma mesa é fechada, ou um delivery é entregue, o cliente recebe no celular um convite para avaliar.</span></div>`;return;}
+  const f=n=>n.toFixed(1).replace('.',','),terc=x=>x.ambiente??x.entrega,med=x=>(x.atendimento+x.comida+terc(x))/3;
+  const md=(k,arr)=>{const v=arr.map(x=>x[k]).filter(n=>n!=null);return v.length?v.reduce((a,n)=>a+n,0)/v.length:null;};
+  const g=L.reduce((a,x)=>a+med(x),0)/L.length,ma=md('atendimento',L),mc=md('comida',L),mb=md('ambiente',L),me=md('entrega',L);
+  const notas=[['Atendimento',ma],['Comida',mc],['Ambiente',mb],['Entrega',me]].filter(x=>x[1]!=null);
   el.innerHTML=`<div class="av-top"><div class="av-geral"><small>Nota geral</small><b>${f(g)}</b><span class="st">${estrelas(g)}</span><span>${L.length} avaliaç${L.length>1?'ões':'ão'}</span></div>
-    <div class="av-notas">${[['Atendimento',ma],['Comida',mc],['Ambiente',mb]].map(([t,v])=>`<div class="av-n"><span>${t}</span><span class="bar"><i style="width:${v/5*100}%"></i></span><b>${f(v)}</b></div>`).join('')}</div></div>
-    <div class="av-lista">${L.map(x=>{const m=(x.atendimento+x.comida+x.ambiente)/3;return`<div class="av-it${m<3?' baixa':''}"><div class="av-it-h"><span><b>Mesa ${esc(x.mesa||'—')}</b> · ${new Date(x.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><span>Média <b>${f(m)}</b></span></div>
-      <div class="av-it-n"><span>Atendimento <i>${estrelas(x.atendimento)}</i></span><span>Comida <i>${estrelas(x.comida)}</i></span><span>Ambiente <i>${estrelas(x.ambiente)}</i></span></div>${x.comentario?`<p>“${esc(x.comentario)}”</p>`:''}</div>`;}).join('')}</div>`;}
+    <div class="av-notas">${notas.map(([t,v])=>`<div class="av-n"><span>${t}</span><span class="bar"><i style="width:${v/5*100}%"></i></span><b>${f(v)}</b></div>`).join('')}</div></div>
+    <div class="av-lista">${L.map(x=>{const m=med(x),del=x.tipo==='delivery';return`<div class="av-it${m<3?' baixa':''}"><div class="av-it-h"><span><b>${del?'Delivery':'Mesa '+esc(x.mesa||'—')}</b> · ${new Date(x.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><span>Média <b>${f(m)}</b></span></div>
+      <div class="av-it-n"><span>Atendimento <i>${estrelas(x.atendimento)}</i></span><span>Comida <i>${estrelas(x.comida)}</i></span><span>${del?'Entrega':'Ambiente'} <i>${estrelas(terc(x))}</i></span></div>${x.comentario?`<p>“${esc(x.comentario)}”</p>`:''}</div>`;}).join('')}</div>`;}
 function avRender(){navAval();AVP.lista=null;avDesenha();avCarrega();}
 $('#t-avaliacoes').addEventListener('click',e=>{const b=e.target.closest('[data-avp]');if(b){AVP.dias=+b.dataset.avp;AVP.lista=null;avDesenha();avCarrega();}});
 /* aviso que salta na tela quando o plano venceu */

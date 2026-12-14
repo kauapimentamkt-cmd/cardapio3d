@@ -538,12 +538,12 @@ document.addEventListener('click',e=>{if(e.target.closest('#promoFaixa'))promoPo
 let NOTA=null,notaSlug='';
 const nf=v=>(+v).toFixed(1).replace('.',',');
 function notaChip(){if(!NOTA||!NOTA.n)return'';return`<button type="button" class="h-nota" id="hNota" aria-label="Nota ${nf(NOTA.geral)} de 5, ${NOTA.n} avaliações. Ver detalhes"><b class="st">★</b>${nf(NOTA.geral)}<small>(${NOTA.n})</small></button>`;}
-function notaCarrega(){const sl=slugAtual();if(!sl||notaSlug===sl||restaurante.modalidade==='delivery')return;notaSlug=sl;
+function notaCarrega(){const sl=slugAtual();if(!sl||notaSlug===sl)return;notaSlug=sl;
   rpc('nota_restaurante',{p_slug:sl}).then(n=>{NOTA=n||null;if(NOTA&&!$('#hNota'))$('#hMeta').insertAdjacentHTML('afterbegin',notaChip());}).catch(()=>{});}
 function notaAbre(){if(!NOTA)return;const lin=(t,v)=>`<div class="nt-l"><span>${t}</span><span class="nt-b"><i style="width:${v/5*100}%"></i></span><b>${nf(v)}</b></div>`;
-  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="nt"><div class="nt-g"><b>${nf(NOTA.geral)}</b><span class="nt-s">${'★'.repeat(Math.round(NOTA.geral))}${'☆'.repeat(5-Math.round(NOTA.geral))}</span><small>${NOTA.n} avaliaç${NOTA.n>1?'ões':'ão'} de clientes do salão</small></div>
-    ${lin('Atendimento',NOTA.atendimento)}${lin('Comida',NOTA.comida)}${lin('Ambiente',NOTA.ambiente)}
-    <p class="sample" style="margin:14px 0 0;text-align:center">As notas vêm de clientes que fizeram pedido pelo cardápio e avaliaram depois de fechar a conta.</p></div>`,true);}
+  abrirSheet(`<div class="x"><button data-close>Fechar</button></div><div class="nt"><div class="nt-g"><b>${nf(NOTA.geral)}</b><span class="nt-s">${'★'.repeat(Math.round(NOTA.geral))}${'☆'.repeat(5-Math.round(NOTA.geral))}</span><small>${NOTA.n} avaliaç${NOTA.n>1?'ões':'ão'} de clientes</small></div>
+    ${lin('Atendimento',NOTA.atendimento)}${lin('Comida',NOTA.comida)}${NOTA.ambiente!=null?lin('Ambiente',NOTA.ambiente):''}${NOTA.entrega!=null?lin('Entrega',NOTA.entrega):''}
+    <p class="sample" style="margin:14px 0 0;text-align:center">As notas vêm de clientes que fizeram pedido pelo cardápio e avaliaram depois de fechar a conta ou receber o delivery.</p></div>`,true);}
 document.addEventListener('click',e=>{if(e.target.closest('#hNota'))notaAbre();});
 
 /* ===== Plano Lite: cardápio de vitrine, o pedido vai pronto para o WhatsApp do restaurante ===== */
@@ -871,13 +871,15 @@ function mesaBarra(){
 }
 
 /* ===== Avaliação da visita (salão), depois que a conta fecha ===== */
-const AV_ITENS=[['atendimento','Atendimento'],['comida','Comida'],['ambiente','Ambiente']];
+const AV_SALAO=[['atendimento','Atendimento'],['comida','Comida'],['ambiente','Ambiente']],AV_DEL=[['comida','Comida'],['atendimento','Atendimento'],['entrega','Entrega']];
 const AV_TX=['','Ruim','Regular','Bom','Muito bom','Excelente'];
 function avalPode(id,d){if(!id||!d||d.avaliada||restaurante.modalidade==='delivery')return false;try{return!localStorage.getItem('prato:aval:'+id);}catch(e){return true;}}
-function abrirAvaliacao(id,d){try{localStorage.setItem('prato:aval:'+id,'1');}catch(e){}
+// modo: 'comanda' (mesa com QR) · 'pedido' (mesa digitada) · 'delivery'
+function avalJaPediu(id){try{return!!localStorage.getItem('prato:aval:'+id);}catch(e){return false;}}
+function abrirAvaliacao(id,d,modo){modo=modo||'comanda';const AV_ITENS=modo==='delivery'?AV_DEL:AV_SALAO;try{localStorage.setItem('prato:aval:'+id,'1');}catch(e){}
   const nota={};const est=k=>`<div class="av-row" data-av="${k}"><span class="av-l">${AV_ITENS.find(x=>x[0]===k)[1]}</span><span class="av-st" role="radiogroup" aria-label="${AV_ITENS.find(x=>x[0]===k)[1]}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="false" data-n="${n}" aria-label="${n} de 5 — ${AV_TX[n]}">★</button>`).join('')}</span><small class="av-tx"></small></div>`;
   abrirSheet(`<div class="av"><div class="x"><button data-close>Agora não</button></div>
-    <div class="av-cab"><div class="av-ic" aria-hidden="true">✓</div><h2>Conta fechada. Obrigado pela visita!</h2><p>${d.total_fechado?`Total ${brl(+d.total_fechado)} · `:''}Conta pra gente como foi sua experiência no <b>${esc(restaurante.nome||'restaurante')}</b>.</p></div>
+    <div class="av-cab"><div class="av-ic" aria-hidden="true">✓</div><h2>${modo==='delivery'?'Pedido entregue. Bom apetite!':'Conta fechada. Obrigado pela visita!'}</h2><p>${d.total_fechado?`Total ${brl(+d.total_fechado)} · `:''}Conta pra gente como foi ${modo==='delivery'?'seu pedido':'sua experiência'} no <b>${esc(restaurante.nome||'restaurante')}</b>.</p></div>
     ${AV_ITENS.map(x=>est(x[0])).join('')}
     <label for="avCom" class="av-cl">Quer deixar um comentário? <span>(opcional)</span></label>
     <textarea id="avCom" maxlength="500" rows="3" placeholder="Ex.: o garçom foi super atencioso, a picanha estava no ponto certo…"></textarea>
@@ -887,10 +889,13 @@ function abrirAvaliacao(id,d){try{localStorage.setItem('prato:aval:'+id,'1');}ca
   $('#panel').onclick=async e=>{const b=e.target.closest('.av-st button');
     if(b){const row=b.closest('[data-av]'),k=row.dataset.av,n=+b.dataset.n;nota[k]=n;row.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.n<=n);x.setAttribute('aria-checked',+x.dataset.n===n);});row.querySelector('.av-tx').textContent=AV_TX[n];pronto();return;}
     if(e.target.closest('#avEnv')){const bt=$('#avEnv');bt.disabled=true;bt.textContent='Enviando…';
-      try{await rpc('avaliar_conta',{p_comanda:id,p_atendimento:nota.atendimento,p_comida:nota.comida,p_ambiente:nota.ambiente,p_comentario:$('#avCom').value.trim()||null});
-        const m=Math.round((nota.atendimento+nota.comida+nota.ambiente)/3);
+      const terc=modo==='delivery'?nota.entrega:nota.ambiente,com=$('#avCom').value.trim()||null;
+      try{if(modo==='comanda')await rpc('avaliar_conta',{p_comanda:id,p_atendimento:nota.atendimento,p_comida:nota.comida,p_ambiente:nota.ambiente,p_comentario:com});
+        else await rpc('avaliar_pedido',{p_pedido:id,p_atendimento:nota.atendimento,p_comida:nota.comida,p_terceira:terc,p_comentario:com});
+        if(infoPed&&id===pedAcomp)infoPed.avaliada=true;
+        const m=Math.round((nota.atendimento+nota.comida+terc)/3);
         $('#panel').innerHTML=`<div class="ok-ped"><div class="ok-ic" aria-hidden="true">♥</div><h2>Valeu pela avaliação!</h2><p>${m>=4?'Que bom que você curtiu. Volte sempre!':'Obrigado pela sinceridade. A equipe vai usar sua opinião para melhorar.'}</p><button class="pri" data-close style="width:100%">Voltar ao cardápio</button></div>`;}
-      catch(er){bt.disabled=false;bt.textContent='Enviar avaliação';const x=$('#avErr');x.textContent=/já foi avaliada/.test(er.message)?'Esta conta já foi avaliada. Obrigado!':'Não deu para enviar agora. Tente de novo.';x.classList.remove('hide');}}};}
+      catch(er){bt.disabled=false;bt.textContent='Enviar avaliação';const x=$('#avErr');x.textContent=/já foi avaliada/.test(er.message)?(modo==='delivery'?'Este pedido já foi avaliado. Obrigado!':'Esta conta já foi avaliada. Obrigado!'):'Não deu para enviar agora. Tente de novo.';x.classList.remove('hide');}}};}
 const STC={novo:'Recebido',preparo:'Em preparo',pronto:'A caminho',entregue:'Entregue',cancelado:'Cancelado'};
 /* conta fechada: o celular sai da mesa (some "Minha mesa" e "Chamar garçom · Mesa X") e tira a mesa do link */
 // mesaLinkFresco: a página abriu agora por um QR da mesa e a comanda guardada é de uma visita antiga → mantém a mesa nova
@@ -907,11 +912,12 @@ function mpSalva(){guarda.set('meusped',meusPeds.length?JSON.stringify(meusPeds)
 async function mpAtualiza(){if(!meusPeds.length){mpInfo=[];return mesaBarra();}
   const alvo=meusPeds.slice(),r=await Promise.all(alvo.map(id=>rpc('meu_pedido_mesa',{p_pedido:id}).catch(()=>undefined)));
   const vivos=[],info=[];let fechou=false;
-  r.forEach((d,i)=>{if(d===undefined){vivos.push(alvo[i]);return;}if(!d)return;if(d.conta_fechada){fechou=true;return;}vivos.push(alvo[i]);info.push(d);});
+  let aval=null;r.forEach((d,i)=>{if(d===undefined){vivos.push(alvo[i]);return;}if(!d)return;if(d.conta_fechada){fechou=true;if(!d.avaliada&&!aval&&!avalJaPediu(alvo[i]))aval=[alvo[i],d];return;}vivos.push(alvo[i]);info.push(d);});
   meusPeds=meusPeds.filter(id=>vivos.includes(id)||!alvo.includes(id));mpSalva();mpInfo=info;
   info.forEach(d=>{if(d.status==='pronto')avisoPronto('p:'+d.id,'Seu pedido está pronto!',`Já está a caminho da mesa ${d.mesa}. Bom apetite!`);});
   const aberto=!$('#sheet').classList.contains('hide')&&$('#mpSheet');
   mesaBarra();rtLiga();
+  if(aval&&!info.length&&restaurante.modalidade!=='delivery')return abrirAvaliacao(aval[0],aval[1],'pedido');
   if(aberto){if(info.length)abrirMeusPeds();else if(fechou)contaFechadaSheet({});}}
 function abrirMeusPeds(){if(!mpInfo.length)return;const tot=mpInfo.filter(d=>d.status!=='cancelado').reduce((a,d)=>a+ +d.total,0);
   abrirSheet(`<div id="mpSheet"><div class="x mp-x"><button type="button" class="mp-qr" id="mpQr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Escanear QR para confirmar sua mesa</button><button data-close>Fechar</button></div>
@@ -1124,7 +1130,10 @@ let infoPed=null;
 async function acompanhar(id,novo){
   try{infoPed=await rpc('acompanhar_pedido',{p_pedido:id});}catch(e){infoPed=null;}
   if(!infoPed){pedAcomp='';return pedBarra();}
-  pedBarra();checaProntoDel(infoPed);if(novo===false)return;
+  pedBarra();checaProntoDel(infoPed);
+  const podeAval=infoPed.status==='entregue'&&!infoPed.avaliada;
+  if(podeAval&&!avalJaPediu(id)&&novo!==true)return abrirAvaliacao(id,{total_fechado:infoPed.total},'delivery');
+  if(novo===false)return;
   const d=infoPed,et=ETAPAS[d.modo]||ETAPAS.entrega,idx=d.status==='cancelado'?-1:et.findIndex(x=>x[0]===d.status);
   const prev=new Date(new Date(d.criado_em).getTime()+(d.tempo_max||50)*6e4).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const msg=msgPedidoWa(d);
@@ -1140,8 +1149,10 @@ async function acompanhar(id,novo){
       <div class="line" style="border:0"><b>Total</b><b>${brl(+d.total)}</b></div>
       <p class="sample" style="margin:0">Pagamento: ${PAGS[d.pagamento]||esc(d.pagamento)}${d.troco_para?` · troco para ${brl(+d.troco_para)}`:''}</p></div>
     ${blocoPix(d)}
+    ${d.status==='entregue'&&!d.avaliada?`<button class="pri" id="avDel" type="button" style="width:100%;margin-bottom:8px">Avaliar o pedido</button>`:''}
     ${d.whatsapp&&!novo?`<a class="wa" href="https://wa.me/${esc(String(d.whatsapp).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Falar com o restaurante no WhatsApp</a>`:''}</div>`,true);
   pixLigar(d);
+  if($('#avDel'))$('#avDel').onclick=()=>abrirAvaliacao(id,{total_fechado:d.total},'delivery');
 }
 function msgPedidoWa(d){const v=x=>brl(x).replace(/ /g,' '),L=[],ret=d.modo==='retirada';
   L.push(`Olá, *${d.restaurante}*! 😃 Acabei de fazer um pedido pelo cardápio.`,'',`🧾 *Pedido nº ${d.numero}* · ${ret?'Retirada no local':'Entrega'}`,'');
