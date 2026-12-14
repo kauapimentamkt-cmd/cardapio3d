@@ -203,7 +203,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 12h50</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 13h00</span></div>
   </aside>
   <main class="main">
 <style>
@@ -688,7 +688,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 </style>
 <section id="t-pedidos" class="hide">
   <div class="cab"><div><h1>Pedidos</h1><p class="mute" style="margin:0">Pedidos feitos pelo cardápio chegam aqui na hora. Feche a conta da mesa e imprima com a sua marca.</p></div>
-    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Alarme de chamados e pedidos</label><label class="sw hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm sec-delivery" id="pImpBtn" type="button">🖨 Impressão automática<span id="pImpSt"></span></button><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
+    <div class="ped-top"><span class="aovivo" id="pAoVivo">Conectando…</span><label class="sw"><input type="checkbox" id="pSom" checked> Alarme de chamados e pedidos</label><label class="sw hide" id="pAvisoWaL" title="Ao avançar o status de um delivery, abre o WhatsApp com a mensagem pronta para o cliente"><input type="checkbox" id="pAvisoWa"> Avisar cliente no WhatsApp</label><button class="sm" id="pImpBtn" type="button">🖨 Impressão automática<span id="pImpSt"></span></button><button class="sm" id="pAtualizar" type="button">Atualizar</button></div></div>
   <div class="ped-abas hide" id="pAbas" role="tablist" aria-label="Salão ou delivery">
     <button type="button" role="tab" data-pa="salao">Salão <span class="pa-bs" id="paS"></span></button>
     <button type="button" role="tab" data-pa="delivery">Delivery <span class="pa-bs" id="paD"></span></button>
@@ -992,7 +992,7 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 #impressao{display:none}
 #impressao .quebra{break-after:page;page-break-after:always}
 .recibo.coz{font-size:14px}.recibo.coz .cz-cab{text-align:center;border:2px solid #111;border-radius:2mm;padding:2mm;margin-bottom:3mm}
-.recibo.coz .cz-cab b{display:block;font-size:20px;letter-spacing:.04em}.recibo.coz .cz-cab span{font-size:12px}
+.recibo.coz .cz-cab b{display:block;font-size:20px;letter-spacing:.04em}.recibo.coz .cz-cab span{display:block;font-size:12px}
 .recibo.coz .cz-it{display:flex;gap:3mm;align-items:flex-start;padding:2mm 0;border-bottom:1px dashed #999;font-size:15px;font-weight:700}
 .recibo.coz .cz-it .q{min-width:9mm;font-size:18px}.recibo.coz .cz-it small{display:block;font-weight:800;font-size:13px;margin-top:1mm;padding:1mm 2mm;border:1.5px solid #111;border-radius:1.5mm}
 .recibo.coz .cz-obs{margin-top:3mm;padding:2mm;border:2px solid #111;border-radius:2mm;font-weight:700}
@@ -1020,7 +1020,8 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .ip-seg label:has(input:checked),.ip-vias label:has(input:checked){border-color:var(--ac);background:#fff7f2}
 .ip-seg input,.ip-vias input{margin:2px 0 0;accent-color:var(--ac);width:16px;height:16px;flex:none}
 .ip-seg b,.ip-vias b{display:block;font-size:14px}.ip-seg small,.ip-vias small{display:block;color:var(--mute);font-size:12px;margin-top:2px;line-height:1.35}
-.ip-vias{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ip-vias{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ip-vias.um{grid-template-columns:1fr}
+.ip-gr+.ip-gr{margin-top:12px}.ip-gl{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px 2px}
 .ip-rod{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;position:sticky;bottom:0;background:#fff;border-radius:0 0 18px 18px}
 @media(max-width:560px){.ip-passos,.ip-seg,.ip-vias{grid-template-columns:1fr}}
 .imp-in{background:#fff;border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px 22px 18px;box-shadow:0 30px 60px -20px rgb(0 0 0/.5)}
@@ -2191,7 +2192,7 @@ function pedHtml(x){const its=itensDe(x.id),px=proxStatus(x),tel=String(x.telefo
   <ul>${its.map(i=>`<li><span>${i.qtd}× ${esc(i.nome)}${i.obs?obsHtml(i.obs):''}</span><span>${brl(i.qtd*i.preco_unit)}</span></li>`).join('')}</ul>
   ${x.tipo==='entrega'&&x.subtotal!=null?`<div class="tots"><span>Subtotal ${brl(x.subtotal)}</span><span>Entrega ${+x.taxa_entrega?brl(x.taxa_entrega):'grátis'}</span></div>`:''}
   ${pixApp(x)&&!x.pago_em&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-pixok="${x.id}">✓ Confirmar Pix recebido</button></div>`:''}
-  ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${btnTx(x,px)}</button>${x.tipo==='entrega'?`<button class="sm" data-imp="${x.id}">Imprimir</button>`:''}${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.tipo==='entrega'&&x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
+  ${px?`<div class="acoes" style="margin-top:8px"><button class="sm${x.status==='novo'?' pri':''}" data-pst="${x.id}" data-v="${px}">${btnTx(x,px)}</button><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener" title="Mandar o status atual para o cliente">WhatsApp</a>`:''}<button class="sm del" data-pst="${x.id}" data-v="cancelado">Cancelar</button></div>`:x.status!=='cancelado'?`<div class="acoes" style="margin-top:8px"><button class="sm" data-imp="${x.id}">Imprimir</button>${WA_REST&&x.tipo==='entrega'&&waNum(x.telefone)?`<a class="sm wa-b" href="${waLink(x,x.status)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`;}
 /* abas Salão · Delivery (restaurante que atende os dois) */
 function pedAba(){try{return localStorage.getItem('prato:pedAba')==='delivery'?'delivery':'salao';}catch(e){return'salao';}}
 function pedAbaMuda(a){try{localStorage.setItem('prato:pedAba',a);}catch(e){}pedRender(true);}
@@ -2251,7 +2252,7 @@ $('#t-pedidos').addEventListener('click',async e=>{const b=e.target.closest('but
   if(b.dataset.pst){const xp=pedidos.find(x=>x.id===b.dataset.pst);
     if(xp&&xp.tipo==='entrega'&&b.dataset.v!=='cancelado'&&avisoAuto()&&waNum(xp.telefone))window.open(waLink(xp,b.dataset.v),'_blank','noopener');
     if(b.dataset.v==='cancelado'&&!await confirma('Cancelar este pedido? Ele sai da conta da mesa.'))return;
-    const ic=impCfg(),imprimeAgora=ic.on&&ic.quando!=='chegar'&&xp&&xp.tipo==='entrega'&&xp.status==='novo'&&b.dataset.v!=='cancelado'&&impMarca(xp.id);
+    const ic=impCfg(),imprimeAgora=ic.on&&ic.quando!=='chegar'&&xp&&impQuer(xp,ic)&&xp.status==='novo'&&b.dataset.v!=='cancelado'&&impMarca(xp.id);
     b.disabled=true;const{error}=await sb.from('pedidos').update({status:b.dataset.v}).eq('id',b.dataset.pst);if(error)return falhou(error);
     if(imprimeAgora)impFila=impFila.then(()=>imprimeEntrega(xp,ic)).catch(()=>{});
     pedidos.find(x=>x.id===b.dataset.pst).status=b.dataset.v;pedCarrega();}
@@ -2351,8 +2352,8 @@ $('#ccReceber').onclick=e=>ocupado(e.target,async()=>{const c=ccAtual.c,k=contaC
   await Promise.all(pedsDaComanda(c.id).filter(x=>x.status!=='cancelado'&&x.status!=='entregue').map(x=>sb.from('pedidos').update({status:'entregue'}).eq('id',x.id)));
   fechaCc();toast(`Mesa ${c.mesa} fechada · ${brl(k.total)}`);pedCarrega();});
 /* ===== Impressão do delivery: via da COZINHA (o que preparar) + via da ENTREGA (cliente, endereço, pagamento) ===== */
-function viaCozinha(x){const its=x._its||itensDe(x.id),q=new Date(x.criado_em);
-  return `<div class="recibo coz"><div class="cz-cab"><b>COZINHA · Nº ${x.numero||''}</b><span>${x.modo==='retirada'?'RETIRADA NO BALCÃO':'DELIVERY'} · ${dtBR(q)} ${hrBR(q)}${x.cliente_nome?' · '+esc(x.cliente_nome):''}</span></div>
+function viaCozinha(x){const its=x._its||itensDe(x.id),q=new Date(x.criado_em),sal=x.tipo!=='entrega',mesa=x._mesa??comandas.find(c=>c.id===x.comanda_id)?.mesa;
+  return `<div class="recibo coz"><div class="cz-cab">${sal?`<b>MESA ${esc(String(mesa??'?'))}</b><span>COZINHA · SALÃO${x.numero?' · Nº '+x.numero:''} · ${dtBR(q)} ${hrBR(q)}${x.cliente_nome?' · '+esc(x.cliente_nome):''}</span>${x.sem_qr?'<span>(mesa digitada pelo cliente)</span>':''}`:`<b>COZINHA · Nº ${x.numero||''}</b><span>${x.modo==='retirada'?'RETIRADA NO BALCÃO':'DELIVERY'} · ${dtBR(q)} ${hrBR(q)}${x.cliente_nome?' · '+esc(x.cliente_nome):''}</span>`}</div>
     ${its.map(i=>`<div class="cz-it"><span class="q">${i.qtd}×</span><span>${esc(i.nome)}${i.obs?`<small>${esc(i.obs)}</small>`:''}</span></div>`).join('')}
     ${x.observacao?`<div class="cz-obs">OBS.: ${esc(x.observacao)}</div>`:''}
     <div class="peq" style="text-align:center;margin-top:3mm">${its.reduce((s,i)=>s+i.qtd,0)} itens</div></div>`;}
@@ -2410,12 +2411,13 @@ function qzCss(){let t='';for(const sh of document.styleSheets){let rs;try{rs=sh
 async function qzImprime(partes){const pr=QZ.impressora||await qz.printers.getDefault();const cfg=qz.configs.create(pr,{units:'mm',size:{width:80},margins:0,colorType:'grayscale',scaleContent:true,rasterize:true});
   const css=qzCss();for(const h of partes){await qz.print(cfg,[{type:'pixel',format:'html',flavor:'plain',options:{pageWidth:80},
     data:`<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}${css}.recibo{width:80mm;box-shadow:none}</style></head><body>${h}</body></html>`}]);}}
-const IMP_PADRAO={on:false,coz:true,ent:true,desde:0,quando:'confirmar'};
+const IMP_PADRAO={on:false,coz:true,ent:true,sal:true,desde:0,quando:'confirmar'};
+const impQuer=(x,c)=>x.tipo==='entrega'?(c.coz!==false||c.ent!==false):c.sal!==false;
 function impCfg(){try{return{...IMP_PADRAO,...JSON.parse(localStorage.getItem('prato:autoimp')||'{}')};}catch(e){return{...IMP_PADRAO};}}
 function impSalva(c){try{localStorage.setItem('prato:autoimp',JSON.stringify(c));}catch(e){}impSinal();}
 function impSinal(){const e=$('#pImpSt');if(e)e.innerHTML=impCfg().on?'<span class="on">LIGADA</span>':'';}
 async function imprimeEntrega(x,vias){if(!x)return;await prepLogo();const c=vias||impCfg();
-  const partes=[];if(c.coz!==false)partes.push(viaCozinha(x));if(c.ent!==false)partes.push(viaEntrega(x));if(!partes.length)partes.push(viaEntrega(x));
+  const partes=[];if(x.tipo!=='entrega')partes.push(viaCozinha(x));else{if(c.coz!==false)partes.push(viaCozinha(x));if(c.ent!==false)partes.push(viaEntrega(x));if(!partes.length)partes.push(viaEntrega(x));}
   if(await qzConecta(true)){try{await qzImprime(partes);return;}catch(e){console.warn('QZ Tray',e);toast('Não deu para imprimir direto: '+(e.message||e),true);}}
   const z=$('#impressao');z.innerHTML=partes.map((h,k)=>k<partes.length-1?`<div class="quebra">${h}</div>`:h).join('');
   ajustaLogo(z);const st=document.createElement('style');st.id='pgsz';st.textContent='@page{size:80mm auto;margin:0}';$('#pgsz')?.remove();document.head.appendChild(st);
@@ -2425,10 +2427,10 @@ async function imprimeEntrega(x,vias){if(!x)return;await prepLogo();const c=vias
 let impFila=Promise.resolve();
 function impMarca(id){let f=[];try{f=JSON.parse(localStorage.getItem('prato:impressos')||'[]');}catch(e){}if(f.includes(id))return false;f.push(id);try{localStorage.setItem('prato:impressos',JSON.stringify(f.slice(-300)));}catch(e){}return true;}
 function autoImprime(){const c=impCfg();if(!c.on||c.quando!=='chegar'||ehLite())return;let feitos=[];try{feitos=JSON.parse(localStorage.getItem('prato:impressos')||'[]');}catch(e){}
-  const novos=pedidos.filter(x=>x.tipo==='entrega'&&x.status!=='cancelado'&&new Date(x.criado_em).getTime()>=c.desde&&!feitos.includes(x.id)&&itensDe(x.id).length);
+  const novos=pedidos.filter(x=>impQuer(x,c)&&x.status!=='cancelado'&&new Date(x.criado_em).getTime()>=c.desde&&!feitos.includes(x.id)&&itensDe(x.id).length);
   if(!novos.length)return;feitos=feitos.concat(novos.map(x=>x.id)).slice(-300);try{localStorage.setItem('prato:impressos',JSON.stringify(feitos));}catch(e){}
   novos.sort((a,b)=>new Date(a.criado_em)-new Date(b.criado_em)).forEach(x=>{impFila=impFila.then(()=>imprimeEntrega(x,c)).catch(()=>{});});}
-function abreImpressao(){const c=impCfg();const o=document.createElement('div');o.className='imp-box';
+function abreImpressao(){const c=impCfg(),md=R?.modalidade||'ambos';const o=document.createElement('div');o.className='imp-box';
   const bat='@echo off\r\nset URL=https://painelpratocardapio.com.br\r\nif exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nif exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nif exist "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nstart "" msedge --kiosk-printing --new-window %URL%\r\n';
   const ico={pr:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>'};
   o.innerHTML=`<div class="imp-in" role="dialog" aria-modal="true" aria-label="Impressora">
@@ -2443,14 +2445,17 @@ function abreImpressao(){const c=impCfg();const o=document.createElement('div');
       <div id="impQzOn" class="hide"><label for="impPr" class="ip-lb">Imprimir em</label><div class="ip-linha"><select id="impPr"><option value="">Impressora padrão do Windows</option></select><button class="sm" type="button" id="impTeste">Imprimir teste</button></div></div>
     </section>
 
-    <section class="ip-sec"><div class="ip-h"><div><b>Impressão automática do delivery</b><small>Sem precisar clicar em Imprimir</small></div><label class="sw ip-sw"><input type="checkbox" id="impOn" ${c.on?'checked':''}><span class="vh">Ligar</span></label></div>
+    <section class="ip-sec"><div class="ip-h"><div><b>Impressão automática</b><small>Salão e delivery, sem precisar clicar em Imprimir</small></div><label class="sw ip-sw"><input type="checkbox" id="impOn" ${c.on?'checked':''}><span class="vh">Ligar</span></label></div>
       <div class="ip-seg" role="radiogroup" aria-label="Quando imprimir">
         <label><input type="radio" name="impQuando" value="confirmar" ${c.quando!=='chegar'?'checked':''}><span><b>Ao confirmar</b><small>Quando clicar em "Começar preparo"</small></span></label>
         <label><input type="radio" name="impQuando" value="chegar" ${c.quando==='chegar'?'checked':''}><span><b>Ao chegar</b><small>Assim que o pedido entra</small></span></label></div></section>
 
     <section class="ip-sec"><div class="ip-h"><b>O que imprimir</b></div>
-      <div class="ip-vias"><label><input type="checkbox" id="impCoz" ${c.coz?'checked':''}><span><b>Via da cozinha</b><small>Itens grandes e observações, sem preço</small></span></label>
-        <label><input type="checkbox" id="impEnt" ${c.ent?'checked':''}><span><b>Via da entrega</b><small>Cliente, endereço, pagamento e troco</small></span></label></div></section>
+      <div class="ip-gr${md==='delivery'?' hide':''}"><span class="ip-gl">Salão</span>
+        <div class="ip-vias um"><label><input type="checkbox" id="impSal" ${c.sal!==false?'checked':''}><span><b>Via da cozinha da mesa</b><small>Número da mesa em destaque, itens e observações, sem preço</small></span></label></div></div>
+      <div class="ip-gr${md==='salao'?' hide':''}"><span class="ip-gl">Delivery</span>
+        <div class="ip-vias"><label><input type="checkbox" id="impCoz" ${c.coz?'checked':''}><span><b>Via da cozinha</b><small>Itens grandes e observações, sem preço</small></span></label>
+        <label><input type="checkbox" id="impEnt" ${c.ent?'checked':''}><span><b>Via da entrega</b><small>Cliente, endereço, pagamento e troco</small></span></label></div></div></section>
 
     <div class="ip-rod"><button class="sm" type="button" id="impCancela">Cancelar</button><button class="pri" type="button" id="impOk">Salvar</button></div></div>`;
   const L=x=>x+'\r\n',certBat=[
@@ -2475,10 +2480,11 @@ function abreImpressao(){const c=impCfg();const o=document.createElement('div');
   o.querySelector('#impBat').href='data:application/octet-stream;charset=utf-8,'+encodeURIComponent(bat);
   const fecha=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)fecha();});o.querySelector('#impFecha').onclick=fecha;o.querySelector('#impCancela').onclick=fecha;
   const vSeg=()=>o.querySelector('.ip-seg').classList.toggle('off',!o.querySelector('#impOn').checked);o.querySelector('#impOn').onchange=vSeg;vSeg();
-  const le=()=>({impressora:o.querySelector('#impPr')?.value||'',on:o.querySelector('#impOn').checked,coz:o.querySelector('#impCoz').checked,ent:o.querySelector('#impEnt').checked,quando:o.querySelector('input[name=impQuando]:checked')?.value||'confirmar'});
-  o.querySelector('#impOk').onclick=()=>{const n=le(),a=impCfg();if(!n.coz&&!n.ent){toast('Escolha pelo menos uma via',true);return;}
+  const le=()=>({impressora:o.querySelector('#impPr')?.value||'',on:o.querySelector('#impOn').checked,coz:md!=='salao'&&o.querySelector('#impCoz').checked,ent:md!=='salao'&&o.querySelector('#impEnt').checked,sal:md!=='delivery'&&o.querySelector('#impSal').checked,quando:o.querySelector('input[name=impQuando]:checked')?.value||'confirmar'});
+  o.querySelector('#impOk').onclick=()=>{const n=le(),a=impCfg();if(!n.coz&&!n.ent&&!n.sal){toast('Escolha pelo menos uma via',true);return;}
     impSalva({...n,desde:n.on&&!a.on?Date.now():a.desde});if(QZ.ok)QZ.impressora=n.impressora||'';fecha();toast(n.on?'Impressão automática ligada neste computador':'Impressão automática desligada');};
-  o.querySelector('#impTeste').onclick=()=>{const n=le();const ex=pedidos.find(x=>x.tipo==='entrega'&&itensDe(x.id).length);
+  o.querySelector('#impTeste').onclick=()=>{const n=le();if(md==='salao')return imprimeEntrega({id:'teste',tipo:'mesa',numero:0,criado_em:new Date().toISOString(),cliente_nome:'Cliente teste',_mesa:7,_its:[{nome:'Prato de teste',qtd:1,preco_unit:59.9,obs:'Ao ponto'}]},n);
+    const ex=pedidos.find(x=>x.tipo==='entrega'&&itensDe(x.id).length);
     if(ex)return imprimeEntrega(ex,n);
     imprimeEntrega({id:'teste',numero:0,criado_em:new Date().toISOString(),modo:'entrega',cliente_nome:'Cliente teste',telefone:'24999999999',endereco:'Rua Exemplo, 123, Centro',referencia:'Portão azul',observacao:'Sem cebola',subtotal:59.9,taxa_entrega:0,total:59.9,pagamento:'dinheiro',troco_para:100,_its:[{nome:'Prato de teste',qtd:1,preco_unit:59.9,obs:'Ao ponto'}]},n);};}
 $('#pImpBtn').onclick=abreImpressao;impSinal();
