@@ -203,7 +203,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 11h45</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 11h55</span></div>
   </aside>
   <main class="main">
 <style>
@@ -2226,7 +2226,9 @@ $('#t-pedidos').addEventListener('click',async e=>{const b=e.target.closest('but
   if(b.dataset.pst){const xp=pedidos.find(x=>x.id===b.dataset.pst);
     if(xp&&xp.tipo==='entrega'&&b.dataset.v!=='cancelado'&&avisoAuto()&&waNum(xp.telefone))window.open(waLink(xp,b.dataset.v),'_blank','noopener');
     if(b.dataset.v==='cancelado'&&!await confirma('Cancelar este pedido? Ele sai da conta da mesa.'))return;
+    const ic=impCfg(),imprimeAgora=ic.on&&ic.quando!=='chegar'&&xp&&xp.tipo==='entrega'&&xp.status==='novo'&&b.dataset.v!=='cancelado'&&impMarca(xp.id);
     b.disabled=true;const{error}=await sb.from('pedidos').update({status:b.dataset.v}).eq('id',b.dataset.pst);if(error)return falhou(error);
+    if(imprimeAgora)impFila=impFila.then(()=>imprimeEntrega(xp,ic)).catch(()=>{});
     pedidos.find(x=>x.id===b.dataset.pst).status=b.dataset.v;pedCarrega();}
   if(b.dataset.imp)imprimeEntrega(pedidos.find(x=>x.id===b.dataset.imp));
   if(b.dataset.pixok){if(!await confirma('Confirmar que o Pix deste pedido caiu na sua conta?'))return;b.disabled=true;const agora=new Date().toISOString();
@@ -2342,7 +2344,7 @@ function viaEntrega(x){const its=x._its||itensDe(x.id),q=new Date(x.criado_em);
     <div class="tot"><span>TOTAL</span><span>${brl(x.total??totalPed(x.id))}</span></div>
     <div class="ln"><span>Pagamento</span><span><b>${esc(PAGS[x.pagamento]||x.pagamento||'')}${pixApp(x)?(x.pago_em?' · PAGO':' · a confirmar'):''}</b></span></div>${x.troco_para?`<div class="ln"><span>Troco para</span><span>${brl(x.troco_para)}</span></div><div class="ln"><span>Levar de troco</span><span><b>${brl(x.troco_para-(+x.total||0))}</b></span></div>`:''}
     ${rodapeRecibo('Obrigado pelo pedido!')}</div>`;}
-const IMP_PADRAO={on:false,coz:true,ent:true,desde:0};
+const IMP_PADRAO={on:false,coz:true,ent:true,desde:0,quando:'confirmar'};
 function impCfg(){try{return{...IMP_PADRAO,...JSON.parse(localStorage.getItem('prato:autoimp')||'{}')};}catch(e){return{...IMP_PADRAO};}}
 function impSalva(c){try{localStorage.setItem('prato:autoimp',JSON.stringify(c));}catch(e){}impSinal();}
 function impSinal(){const e=$('#pImpSt');if(e)e.innerHTML=impCfg().on?'<span class="on">LIGADA</span>':'';}
@@ -2354,24 +2356,28 @@ async function imprimeEntrega(x,vias){if(!x)return;await prepLogo();const c=vias
   await new Promise(ok=>setTimeout(ok,80));window.print();}
 // imprime sozinho cada delivery novo que chegar depois de ligar (uma vez por aparelho)
 let impFila=Promise.resolve();
-function autoImprime(){const c=impCfg();if(!c.on||ehLite())return;let feitos=[];try{feitos=JSON.parse(localStorage.getItem('prato:impressos')||'[]');}catch(e){}
+function impMarca(id){let f=[];try{f=JSON.parse(localStorage.getItem('prato:impressos')||'[]');}catch(e){}if(f.includes(id))return false;f.push(id);try{localStorage.setItem('prato:impressos',JSON.stringify(f.slice(-300)));}catch(e){}return true;}
+function autoImprime(){const c=impCfg();if(!c.on||c.quando!=='chegar'||ehLite())return;let feitos=[];try{feitos=JSON.parse(localStorage.getItem('prato:impressos')||'[]');}catch(e){}
   const novos=pedidos.filter(x=>x.tipo==='entrega'&&x.status!=='cancelado'&&new Date(x.criado_em).getTime()>=c.desde&&!feitos.includes(x.id)&&itensDe(x.id).length);
   if(!novos.length)return;feitos=feitos.concat(novos.map(x=>x.id)).slice(-300);try{localStorage.setItem('prato:impressos',JSON.stringify(feitos));}catch(e){}
   novos.sort((a,b)=>new Date(a.criado_em)-new Date(b.criado_em)).forEach(x=>{impFila=impFila.then(()=>imprimeEntrega(x,c)).catch(()=>{});});}
 function abreImpressao(){const c=impCfg();const o=document.createElement('div');o.className='imp-box';
   const bat='@echo off\r\nset URL=https://painelpratocardapio.com.br\r\nif exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nif exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nif exist "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nstart "" msedge --kiosk-printing --new-window %URL%\r\n';
   o.innerHTML=`<div class="imp-in" role="dialog" aria-modal="true" aria-label="Impressão automática"><h2>Impressão automática</h2>
-    <p class="mute" style="margin:0">Quando chegar um delivery, este computador imprime sozinho. Vale só para este aparelho.</p>
-    <label class="sw"><input type="checkbox" id="impOn" ${c.on?'checked':''}> Imprimir sozinho quando chegar delivery</label>
+    <p class="mute" style="margin:0">O delivery sai na impressora sem precisar clicar em Imprimir. Vale só para este computador.</p>
+    <label class="sw"><input type="checkbox" id="impOn" ${c.on?'checked':''}> Imprimir o delivery automaticamente</label>
+    <div class="mods" role="radiogroup" aria-label="Quando imprimir" style="margin-top:10px">
+      <label class="mod"><input type="radio" name="impQuando" value="confirmar" ${c.quando!=='chegar'?'checked':''}><span><b>Ao confirmar o pedido</b><small>Imprime quando a equipe clica em "Começar preparo".</small></span></label>
+      <label class="mod"><input type="radio" name="impQuando" value="chegar" ${c.quando==='chegar'?'checked':''}><span><b>Assim que o pedido chegar</b><small>Imprime sozinho, sem ninguém clicar.</small></span></label></div>
     <label class="sw"><input type="checkbox" id="impCoz" ${c.coz?'checked':''}> Via da cozinha (itens grandes e observações, sem preço)</label>
     <label class="sw"><input type="checkbox" id="impEnt" ${c.ent?'checked':''}> Via da entrega (cliente, endereço, telefone, pagamento e troco)</label>
-    <div class="imp-dica"><b>Para imprimir sem a janela de confirmação</b> (impressora térmica de 80 mm):
+    <div class="imp-dica"><b>Importante: para não aparecer a janela "Imprimir"</b>, o painel precisa ser aberto pelo atalho abaixo. Aberto do jeito normal, o Chrome sempre mostra a janela (é uma proteção do navegador).
       <ol><li>No Windows, deixe a impressora térmica como <b>impressora padrão</b>.</li><li>Feche o Chrome e abra o painel pelo atalho abaixo. Ele abre o Chrome no modo de impressão direta.</li><li>Na primeira impressão, se aparecer a janela, escolha a térmica e <b>Margens: nenhuma</b>.</li></ol>
       <div class="imp-acoes"><a class="btn-pag sm" id="impBat" download="Painel Prato - impressao automatica.bat">Baixar atalho do painel</a></div></div>
     <div class="imp-acoes"><button class="sm" type="button" id="impTeste">Imprimir teste</button><span style="flex:1"></span><button class="sm" type="button" id="impFecha">Fechar</button><button class="pri" type="button" id="impOk">Salvar</button></div></div>`;
   document.body.appendChild(o);o.querySelector('#impBat').href='data:application/octet-stream;charset=utf-8,'+encodeURIComponent(bat);
   const fecha=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)fecha();});o.querySelector('#impFecha').onclick=fecha;
-  const le=()=>({on:o.querySelector('#impOn').checked,coz:o.querySelector('#impCoz').checked,ent:o.querySelector('#impEnt').checked});
+  const le=()=>({on:o.querySelector('#impOn').checked,coz:o.querySelector('#impCoz').checked,ent:o.querySelector('#impEnt').checked,quando:o.querySelector('input[name=impQuando]:checked')?.value||'confirmar'});
   o.querySelector('#impOk').onclick=()=>{const n=le(),a=impCfg();if(!n.coz&&!n.ent){toast('Escolha pelo menos uma via',true);return;}
     impSalva({...n,desde:n.on&&!a.on?Date.now():a.desde});fecha();toast(n.on?'Impressão automática ligada neste computador':'Impressão automática desligada');};
   o.querySelector('#impTeste').onclick=()=>{const n=le();const ex=pedidos.find(x=>x.tipo==='entrega'&&itensDe(x.id).length);
