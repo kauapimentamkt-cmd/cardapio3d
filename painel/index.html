@@ -203,7 +203,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:14px 0 5px;font-weig
       <button data-aba="plano" aria-current="false">Meu plano <svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></button>
     </nav>
     <button type="button" class="trancar" id="bTrancar"><svg class="ic-lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg> Trancar área do responsável</button>
-    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 12h35</span></div>
+    <div class="pe"><a id="aAdmin" href="admin.html" class="hide">Admin ⚙</a><a id="aVer" target="_blank" rel="noopener">Ver cardápio ↗</a><button id="aSair">Sair</button><span class="versao">versão 14/12 · 12h50</span></div>
   </aside>
   <main class="main">
 <style>
@@ -998,6 +998,31 @@ h2.sec{font-size:18px;margin:26px 0 10px}
 .recibo.coz .cz-obs{margin-top:3mm;padding:2mm;border:2px solid #111;border-radius:2mm;font-weight:700}
 #pImpSt .on{margin-left:6px;font-size:11px;font-weight:700;background:#16a34a;color:#fff;border-radius:99px;padding:1px 7px}
 .imp-box{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgb(12 10 9/.5)}
+.imp-in{padding:0!important;max-width:540px!important}
+.ip-cab{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1;border-radius:18px 18px 0 0}
+.ip-cab h2{margin:0;font-size:19px}.ip-cab p{margin:1px 0 0;color:var(--mute);font-size:13px}.ip-cab>div{flex:1}
+.ip-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff1e8;color:var(--ac)}
+.ip-x{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer}
+.ip-sec{padding:16px 20px;border-bottom:1px solid var(--line)}
+.ip-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.ip-h b{font-size:15px}.ip-h small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}
+.ip-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:#f5f3f0;color:#57534e;white-space:nowrap}
+.ip-pill i{width:8px;height:8px;border-radius:50%;background:#a8a29e}.ip-pill.on{background:#dcfce7;color:#166534}.ip-pill.on i{background:#16a34a}.ip-pill.off{background:#fef3c7;color:#92400e}.ip-pill.off i{background:#f59e0b}
+.ip-tx{margin:0 0 10px;font-size:14px;color:#44403c}
+.imp-in .ip-passos{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ip-passos li{background:#faf9f7;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;line-height:1.35;color:#44403c}
+.ip-passos li span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;font-size:12px;margin-bottom:6px}
+.ip-bts{display:flex;gap:8px;align-items:center}.ip-bts .btn-pag{min-height:42px;display:inline-flex;align-items:center;padding:0 18px}
+.ip-ajuda{margin-top:12px;font-size:13px;color:var(--mute)}.ip-ajuda summary{cursor:pointer;font-weight:600}.ip-ajuda p{margin:6px 0 0}
+.ip-lb{margin:0 0 6px;font-size:13px}.ip-linha{display:flex;gap:8px}.ip-linha select{flex:1;margin:0}
+.ip-sw{margin:0!important}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ip-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;transition:opacity .15s}.ip-seg.off{opacity:.45;pointer-events:none}
+.ip-seg label,.ip-vias label{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin:0}
+.ip-seg label:has(input:checked),.ip-vias label:has(input:checked){border-color:var(--ac);background:#fff7f2}
+.ip-seg input,.ip-vias input{margin:2px 0 0;accent-color:var(--ac);width:16px;height:16px;flex:none}
+.ip-seg b,.ip-vias b{display:block;font-size:14px}.ip-seg small,.ip-vias small{display:block;color:var(--mute);font-size:12px;margin-top:2px;line-height:1.35}
+.ip-vias{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ip-rod{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;position:sticky;bottom:0;background:#fff;border-radius:0 0 18px 18px}
+@media(max-width:560px){.ip-passos,.ip-seg,.ip-vias{grid-template-columns:1fr}}
 .imp-in{background:#fff;border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px 22px 18px;box-shadow:0 30px 60px -20px rgb(0 0 0/.5)}
 .imp-in h2{margin:0 0 4px}.imp-in .sw{display:flex;margin:12px 0 0}.imp-in ol{padding-left:20px;margin:6px 0 0;font-size:14px;line-height:1.55}
 .imp-dica{margin-top:16px;padding:12px 14px;border-radius:12px;background:#f5f3f0;font-size:13.5px}
@@ -2405,23 +2430,29 @@ function autoImprime(){const c=impCfg();if(!c.on||c.quando!=='chegar'||ehLite())
   novos.sort((a,b)=>new Date(a.criado_em)-new Date(b.criado_em)).forEach(x=>{impFila=impFila.then(()=>imprimeEntrega(x,c)).catch(()=>{});});}
 function abreImpressao(){const c=impCfg();const o=document.createElement('div');o.className='imp-box';
   const bat='@echo off\r\nset URL=https://painelpratocardapio.com.br\r\nif exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nif exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nif exist "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" (start "" "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --new-window %URL% & exit)\r\nstart "" msedge --kiosk-printing --new-window %URL%\r\n';
-  o.innerHTML=`<div class="imp-in" role="dialog" aria-modal="true" aria-label="Impressão automática"><h2>Impressão automática</h2>
-    <p class="mute" style="margin:0">O delivery sai na impressora sem precisar clicar em Imprimir. Vale só para este computador.</p>
-    <label class="sw"><input type="checkbox" id="impOn" ${c.on?'checked':''}> Imprimir o delivery automaticamente</label>
-    <div class="mods" role="radiogroup" aria-label="Quando imprimir" style="margin-top:10px">
-      <label class="mod"><input type="radio" name="impQuando" value="confirmar" ${c.quando!=='chegar'?'checked':''}><span><b>Ao confirmar o pedido</b><small>Imprime quando a equipe clica em "Começar preparo".</small></span></label>
-      <label class="mod"><input type="radio" name="impQuando" value="chegar" ${c.quando==='chegar'?'checked':''}><span><b>Assim que o pedido chegar</b><small>Imprime sozinho, sem ninguém clicar.</small></span></label></div>
-    <label class="sw"><input type="checkbox" id="impCoz" ${c.coz?'checked':''}> Via da cozinha (itens grandes e observações, sem preço)</label>
-    <label class="sw"><input type="checkbox" id="impEnt" ${c.ent?'checked':''}> Via da entrega (cliente, endereço, telefone, pagamento e troco)</label>
-    <div class="imp-dica" id="impQz"><b>Impressão direta (sem a janela "Imprimir")</b><p id="impQzSt" style="margin:6px 0 0">Procurando o programa de impressão…</p>
-      <ol><li>Clique em <b>Instalar impressão direta</b> e abra o arquivo baixado.</li><li>O Windows pede permissão: clique em <b>Sim</b>. Ele instala tudo sozinho (leva 1 a 2 minutos).</li><li>Volte aqui e clique em <b>Testar conexão</b>.</li></ol>
-      <div class="imp-acoes"><a class="pri btn-pag" id="impCert" download="Instalar impressao Prato.bat">Instalar impressão direta</a><button class="sm" type="button" id="impQzT">Testar conexão</button></div>
-      <p class="small mute" style="margin:8px 0 0">Se o Windows avisar "O Windows protegeu o computador", clique em <b>Mais informações → Executar assim mesmo</b>. Não instalou? <a href="https://qz.io/download/" target="_blank" rel="noopener">Baixe o QZ Tray aqui</a> e depois rode o instalador de novo.</p>
-      <label for="impPr" style="margin-top:10px">Impressora</label><select id="impPr"><option value="">Padrão do Windows</option></select></div>
-    <div class="imp-dica"><b>Sem instalar nada:</b> abra o painel pelo atalho abaixo. Aberto do jeito normal, o Chrome sempre mostra a janela "Imprimir".
-      <ol><li>No Windows, deixe a impressora térmica como <b>impressora padrão</b>.</li><li>Feche o Chrome e abra o painel pelo atalho abaixo. Ele abre o Chrome no modo de impressão direta.</li><li>Na primeira impressão, se aparecer a janela, escolha a térmica e <b>Margens: nenhuma</b>.</li></ol>
-      <div class="imp-acoes"><a class="btn-pag sm" id="impBat" download="Painel Prato - impressao automatica.bat">Baixar atalho do painel</a></div></div>
-    <div class="imp-acoes"><button class="sm" type="button" id="impTeste">Imprimir teste</button><span style="flex:1"></span><button class="sm" type="button" id="impFecha">Fechar</button><button class="pri" type="button" id="impOk">Salvar</button></div></div>`;
+  const ico={pr:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>'};
+  o.innerHTML=`<div class="imp-in" role="dialog" aria-modal="true" aria-label="Impressora">
+    <div class="ip-cab"><span class="ip-ic">${ico.pr}</span><div><h2>Impressora</h2><p>Configuração deste computador</p></div><button type="button" class="ip-x" id="impFecha" aria-label="Fechar">×</button></div>
+
+    <section class="ip-sec"><div class="ip-h"><b>Conexão</b><span class="ip-pill" id="impPill"><i></i><span>Verificando…</span></span></div>
+      <div id="impQzOff" class="hide"><p class="ip-tx">Instale uma vez a <b>impressão direta</b> para os cupons saírem sem a janela "Imprimir" do Chrome.</p>
+        <ol class="ip-passos"><li><span>1</span>Baixe e abra o instalador</li><li><span>2</span>Clique em <b>Sim</b> no Windows</li><li><span>3</span>Volte e clique em <b>Testar</b></li></ol>
+        <div class="ip-bts"><a class="pri btn-pag" id="impCert" download="Instalar impressao Prato.bat">Baixar instalador</a><button class="sm" type="button" id="impQzT">Testar</button></div>
+        <details class="ip-ajuda"><summary>Problemas na instalação?</summary><p>Se aparecer "O Windows protegeu o computador", clique em <b>Mais informações → Executar assim mesmo</b>. Se não instalar, <a href="https://qz.io/download/" target="_blank" rel="noopener">baixe o QZ Tray aqui</a> e rode o instalador de novo.</p>
+          <p>Sem instalar nada: <a id="impBat" download="Painel Prato - impressao automatica.bat">baixe o atalho do painel</a>, feche o Chrome e abra o painel por ele (imprime na impressora padrão do Windows).</p></details></div>
+      <div id="impQzOn" class="hide"><label for="impPr" class="ip-lb">Imprimir em</label><div class="ip-linha"><select id="impPr"><option value="">Impressora padrão do Windows</option></select><button class="sm" type="button" id="impTeste">Imprimir teste</button></div></div>
+    </section>
+
+    <section class="ip-sec"><div class="ip-h"><div><b>Impressão automática do delivery</b><small>Sem precisar clicar em Imprimir</small></div><label class="sw ip-sw"><input type="checkbox" id="impOn" ${c.on?'checked':''}><span class="vh">Ligar</span></label></div>
+      <div class="ip-seg" role="radiogroup" aria-label="Quando imprimir">
+        <label><input type="radio" name="impQuando" value="confirmar" ${c.quando!=='chegar'?'checked':''}><span><b>Ao confirmar</b><small>Quando clicar em "Começar preparo"</small></span></label>
+        <label><input type="radio" name="impQuando" value="chegar" ${c.quando==='chegar'?'checked':''}><span><b>Ao chegar</b><small>Assim que o pedido entra</small></span></label></div></section>
+
+    <section class="ip-sec"><div class="ip-h"><b>O que imprimir</b></div>
+      <div class="ip-vias"><label><input type="checkbox" id="impCoz" ${c.coz?'checked':''}><span><b>Via da cozinha</b><small>Itens grandes e observações, sem preço</small></span></label>
+        <label><input type="checkbox" id="impEnt" ${c.ent?'checked':''}><span><b>Via da entrega</b><small>Cliente, endereço, pagamento e troco</small></span></label></div></section>
+
+    <div class="ip-rod"><button class="sm" type="button" id="impCancela">Cancelar</button><button class="pri" type="button" id="impOk">Salvar</button></div></div>`;
   const L=x=>x+'\r\n',certBat=[
     '@echo off','title Prato Cardapio - Impressao direta','chcp 65001 >nul',
     'net session >nul 2>&1 || (powershell -NoProfile -Command "Start-Process -FilePath \'%~f0\' -Verb RunAs" & exit /b)',
@@ -2434,14 +2465,16 @@ function abreImpressao(){const c=impCfg();const o=document.createElement('div');
     'echo.','echo Pronto! Volte ao painel do Prato e clique em Testar conexao.','pause','exit /b',
     ':FALHOU','echo Nao foi possivel instalar automaticamente.','echo Baixe o QZ Tray em https://qz.io/download , instale e rode este arquivo de novo.','pause'].map(L).join('');
   document.body.appendChild(o);o.querySelector('#impCert').href='data:application/octet-stream;charset=utf-8,'+encodeURIComponent(certBat);
-  const qzSt=async()=>{const st=o.querySelector('#impQzSt');st.textContent='Procurando o programa de impressão…';
-    if(await qzConecta(true)){let ps=[];try{ps=await qz.printers.find();}catch(e){}const sel=o.querySelector('#impPr'),cur=impCfg().impressora||'';
-      sel.innerHTML='<option value="">Padrão do Windows</option>'+ps.map(p=>`<option ${p===cur?'selected':''}>${esc(p)}</option>`).join('');
-      st.innerHTML=`<b style="color:#166534">✓ Conectado.</b> Os cupons vão direto para <b>${esc(cur||QZ.impressora||'a impressora padrão')}</b>.`;}
-    else st.innerHTML='<b style="color:#b45309">QZ Tray não encontrado.</b> Instale e deixe ele aberto (ícone perto do relógio do Windows).';};
+  const qzSt=async()=>{const pill=o.querySelector('#impPill');pill.className='ip-pill';pill.querySelector('span').textContent='Verificando…';
+    const ok=await qzConecta(true);o.querySelector('#impQzOn').classList.toggle('hide',!ok);o.querySelector('#impQzOff').classList.toggle('hide',ok);
+    if(ok){let ps=[];try{ps=await qz.printers.find();}catch(e){}const sel=o.querySelector('#impPr'),cur=impCfg().impressora||'';
+      sel.innerHTML='<option value="">Impressora padrão do Windows</option>'+ps.map(p=>`<option ${p===cur?'selected':''}>${esc(p)}</option>`).join('');
+      pill.className='ip-pill on';pill.querySelector('span').textContent='Impressão direta conectada';}
+    else{pill.className='ip-pill off';pill.querySelector('span').textContent='Impressão direta não instalada';}};
   o.querySelector('#impQzT').onclick=qzSt;qzSt();
   o.querySelector('#impBat').href='data:application/octet-stream;charset=utf-8,'+encodeURIComponent(bat);
-  const fecha=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)fecha();});o.querySelector('#impFecha').onclick=fecha;
+  const fecha=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)fecha();});o.querySelector('#impFecha').onclick=fecha;o.querySelector('#impCancela').onclick=fecha;
+  const vSeg=()=>o.querySelector('.ip-seg').classList.toggle('off',!o.querySelector('#impOn').checked);o.querySelector('#impOn').onchange=vSeg;vSeg();
   const le=()=>({impressora:o.querySelector('#impPr')?.value||'',on:o.querySelector('#impOn').checked,coz:o.querySelector('#impCoz').checked,ent:o.querySelector('#impEnt').checked,quando:o.querySelector('input[name=impQuando]:checked')?.value||'confirmar'});
   o.querySelector('#impOk').onclick=()=>{const n=le(),a=impCfg();if(!n.coz&&!n.ent){toast('Escolha pelo menos uma via',true);return;}
     impSalva({...n,desde:n.on&&!a.on?Date.now():a.desde});if(QZ.ok)QZ.impressora=n.impressora||'';fecha();toast(n.on?'Impressão automática ligada neste computador':'Impressão automática desligada');};
