@@ -816,12 +816,32 @@ function checaProntoMesa(d){(d.pedidos||[]).forEach(p=>{if(p.status==='pronto')a
 function checaProntoDel(d){if(d.status==='saiu')avisoPronto('d:'+pedAcomp+':saiu','Seu pedido saiu para entrega!',`O pedido nº ${d.numero} está pronto e já está a caminho. Fique de olho no interfone.`);
   else if(d.status==='pronto')avisoPronto('d:'+pedAcomp+':pronto','Seu pedido está pronto!',`O pedido nº ${d.numero} já pode ser retirado no balcão.`);}
 function mesaIni(){if(restaurante.modalidade==='delivery')return;if(mesaAtual&&mesaK){guarda.set('mesa',mesaAtual);guarda.set('mesak',mesaK);}else if(!mesaAtual){mesaAtual=guarda.get('mesa');mesaK=guarda.get('mesak');}else if(mesaAtual!==guarda.get('mesa')){mesaK='';guarda.set('mesa',mesaAtual);guarda.set('mesak','');}else mesaK=guarda.get('mesak');comanda=guarda.get('comanda');chamado=guarda.get('chamado');if(comanda)mesaAtualiza();else mesaBarra();if(chamado)chamadoVer();}
+/* ===== Tempo real: quando o restaurante mexe na mesa ou no pedido, o celular atualiza na hora =====
+   O aviso não traz dados; o cardápio só recarrega a própria mesa/pedido. A checagem a cada 10 s continua como reserva. */
+const RT={ws:null,ref:0,topicos:new Set(),hb:null,tenta:0};
+function rtTopicos(){const t=new Set();if(comanda)t.add('mesa:'+comanda);if(pedAcomp)t.add('ped:'+pedAcomp);return t;}
+function rtManda(topic,event,payload){try{RT.ws.send(JSON.stringify({topic,event,payload,ref:String(++RT.ref)}));}catch(e){}}
+function rtSinc(){const quer=rtTopicos();
+  quer.forEach(t=>{if(!RT.topicos.has(t)){rtManda('realtime:'+t,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}});RT.topicos.add(t);}});
+  [...RT.topicos].forEach(t=>{if(!quer.has(t)){rtManda('realtime:'+t,'phx_leave',{});RT.topicos.delete(t);}});}
+function rtLiga(){if(!('WebSocket' in window))return;const quer=rtTopicos();
+  if(!quer.size){if(RT.ws&&RT.ws.readyState===1&&RT.topicos.size)rtSinc();return;}
+  if(RT.ws&&RT.ws.readyState<=1){if(RT.ws.readyState===1)rtSinc();return;}
+  try{RT.ws=new WebSocket(`${SB_URL.replace(/^https/,'wss')}/realtime/v1/websocket?apikey=${encodeURIComponent(SB_KEY)}&vsn=1.0.0`);}catch(e){return;}
+  RT.topicos=new Set();
+  RT.ws.onopen=()=>{RT.tenta=0;rtSinc();clearInterval(RT.hb);RT.hb=setInterval(()=>rtManda('phoenix','heartbeat',{}),25000);};
+  RT.ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.event!=='broadcast')return;
+    const tp=String(m.topic||'').replace(/^realtime:/,'');
+    if(comanda&&tp==='mesa:'+comanda)mesaAtualiza();
+    else if(pedAcomp&&tp==='ped:'+pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}};
+  RT.ws.onclose=()=>{clearInterval(RT.hb);RT.topicos=new Set();RT.ws=null;if(rtTopicos().size)setTimeout(rtLiga,Math.min(30000,1000*2**RT.tenta++));};
+  RT.ws.onerror=()=>{try{RT.ws&&RT.ws.close();}catch(e){}};}
 async function mesaAtualiza(){
   if(!comanda){mesaInfo=null;return mesaBarra();}
   try{const d=await rpc('minha_mesa',{p_comanda:comanda});
     if(!d){comanda='';guarda.set('comanda','');mesaInfo=null;}else{mesaInfo=d;checaProntoMesa(d);
       if(d.status!=='aberta'&&avalPode(comanda,d)){const id=comanda;comanda='';guarda.set('comanda','');mesaInfo=null;mesaBarra();return abrirAvaliacao(id,d);}}}catch(e){}
-  mesaBarra();if(!$('#sheet').classList.contains('hide')&&$('#mesaSheet'))abrirMesa(true);
+  mesaBarra();rtLiga();if(!$('#sheet').classList.contains('hide')&&$('#mesaSheet'))abrirMesa(true);
 }
 function mesaBarra(){
   const b=$('#mesaBtn'),temCarrinho=carrinho.length>0,ativa=mesaInfo&&mesaInfo.status==='aberta';
@@ -1050,7 +1070,7 @@ function abrirCarrinho(){
 }
 /* ===== Acompanhar pedido de delivery ===== */
 let pedAcomp='';try{const x=JSON.parse(localStorage.getItem('prato:ped:'+(new URLSearchParams(location.search).get('r')||'exemplo'))||'null');if(x&&Date.now()-x.t<864e5)pedAcomp=x.id;}catch(e){}
-function guardaPedido(id){pedAcomp=id;try{localStorage.setItem('prato:ped:'+restaurante.slug,JSON.stringify({id,t:Date.now()}));}catch(e){}}
+function guardaPedido(id){pedAcomp=id;setTimeout(rtLiga,0);try{localStorage.setItem('prato:ped:'+restaurante.slug,JSON.stringify({id,t:Date.now()}));}catch(e){}}
 const ETAPAS={entrega:[['novo','Recebido'],['preparo','Em preparo'],['saiu','Saiu para entrega'],['entregue','Entregue']],retirada:[['novo','Recebido'],['preparo','Em preparo'],['pronto','Pronto para retirar'],['entregue','Retirado']]};
 let infoPed=null;
 async function acompanhar(id,novo){
@@ -1114,7 +1134,8 @@ let iniciou=false;
 const tiraCarga=()=>{const c=$('#carga');if(c){c.classList.add('sai');setTimeout(()=>c.remove(),300);}};
 function iniciar(){iniciou=true;try{$('#mTit').content=restaurante.nome||'Cardápio';if(restaurante.logo_url)$('#mIco').href=restaurante.logo_url;}catch(e){}tiraCarga();if(restaurante.indisponivel)return indisponivel();renderMenu();rota();mesaIni();gvLiga();planoCarrega();if(pedAcomp)acompanhar(pedAcomp,false);
   timerMesa=setInterval(()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}},10000);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}
+  rtLiga();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;rtLiga();if(comanda)mesaAtualiza();if(pedAcomp){const aberto=!$('#sheet').classList.contains('hide')&&$('#acompSheet');acompanhar(pedAcomp,aberto?undefined:false);}});}
 /* ===== Garçom virtual (IA): tira dúvidas e anota o pedido no carrinho; o cliente confirma em "Ver pedido" ===== */
 const GV={msgs:[],ocupado:false,aberto:false};
 const gvChave=()=>'prato:garcom:'+slugAtual();
