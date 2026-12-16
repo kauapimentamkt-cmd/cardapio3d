@@ -1340,6 +1340,52 @@ button.pri{transition:transform .12s,filter .15s}button.pri:active{transform:sca
   .panel{border-radius:26px 26px 0 0;animation-name:rfSobeM}
   @keyframes rfSobeM{from{transform:translateY(60px)}}
 }
+
+/* ===== nível 2 ===== */
+/* capa e logo maiores */
+.capa{height:clamp(190px,27vw,340px)}
+.avatar{width:clamp(104px,10vw,132px)}
+.hero h1{font-size:clamp(30px,3.6vw,46px);letter-spacing:-.025em}
+/* faixa de destaques */
+#secs:has(.rf-dest) .promo-faixa{display:none}
+.rf-dh{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px}
+.rf-dh h2{margin:0;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.02em}
+.rf-dh span{font-size:14px;font-weight:600;color:var(--mute)}
+.rf-dest{display:grid;grid-auto-flow:column;grid-auto-columns:min(80%,320px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 0 6px;padding-bottom:4px}
+.rf-dest::-webkit-scrollbar{display:none}
+.rf-dc{position:relative;height:210px;border-radius:22px;overflow:hidden;scroll-snap-align:start;padding:0;border:0;text-align:left;background:var(--dark);color:#fff;box-shadow:0 18px 34px -22px rgb(0 0 0/.55)}
+.rf-dc img,.rf-dc svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.rf-dc:hover img{transform:scale(1.05)}
+.rf-dc::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgb(0 0 0/.82) 0%,rgb(0 0 0/.15) 55%,transparent)}
+.rf-dc .rf-t{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;display:grid;gap:4px}
+.rf-dc b{font-size:18px;line-height:1.15;letter-spacing:-.01em}
+.rf-dc .rf-p{display:flex;gap:8px;align-items:baseline;font-weight:800;font-size:16px}
+.rf-dc .rf-p s{font-weight:500;font-size:13px;opacity:.7}
+.rf-dc .rf-pct{position:absolute;top:12px;left:12px;z-index:1;background:var(--ac);color:var(--onac);font-weight:800;font-size:12.5px;padding:4px 9px;border-radius:9px}
+/* celular: fotos grandes em cima, 2 colunas */
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .card{flex-direction:column;border-radius:18px}
+  .card .img{width:auto;height:auto;aspect-ratio:1;margin:6px 6px 0;border-radius:13px;align-self:stretch}
+  .card .tx{padding:10px 12px 12px;justify-content:flex-start;gap:3px}
+  .card h4{font-size:14.5px;line-height:1.25}
+  .card p{font-size:12.5px;line-height:1.4}
+  .card .pr{font-size:14.5px;padding-top:8px;white-space:normal}
+  .card .pr .pp-c{display:none}
+  .badge{top:8px;left:8px;font-size:10.5px;padding:3px 8px}
+  .badge.d3{top:auto;bottom:8px;left:8px;right:auto}
+  .rf-dc{height:190px}
+}
+/* tela do prato: foto ocupando o topo */
+@media(max-width:760px){
+  .panel{padding-top:0}
+  .panel .x{background:transparent;margin:0 -16px -60px;padding:12px 12px 0;pointer-events:none;position:sticky;top:0}
+  .panel .x button{pointer-events:auto;min-height:38px;padding:0 14px;border-radius:99px;border:0;background:rgb(255 255 255/.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 16px -8px rgb(0 0 0/.5);font-weight:600}
+  .dt>div:first-child>.seg{margin-top:56px!important}
+  .dt>div:first-child>#a-fotos .gal-w,.dt>div:first-child>.no3d{margin:0 -16px}
+  .dt>div:first-child>#a-fotos .gal{border-radius:0;aspect-ratio:1/1;max-height:58vh}
+  .dt>div:first-child>.no3d{border-radius:0}
+}
 @media (prefers-reduced-motion:reduce){.panel,#cartbar.rf-pulo,.card .img,.gal{animation:none}.card .img img{transition:none}}
 .rf-tag{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--line);padding:6px 10px;border-radius:99px;pointer-events:none;backdrop-filter:blur(8px)}
 </style>
@@ -1353,8 +1399,17 @@ button.pri{transition:transform .12s,filter .15s}button.pri:active{transform:sca
   const conta=()=>document.querySelectorAll('#secs .sec').forEach(s=>{const h=s.querySelector('h2');if(!h||h.querySelector('.rf-n'))return;const n=s.querySelectorAll('.card').length;if(n){const e=document.createElement('span');e.className='rf-n';e.textContent=n+(n>1?' opções':' opção');h.appendChild(e);}});
   // categoria marcada sozinha conforme rola
   let obs;const vigia=()=>{obs&&obs.disconnect();obs=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const id=e.target.id.replace('sec-','');const b=document.querySelector(`#cats [data-cat="${id}"]`);if(!b||b.getAttribute('aria-pressed')==='true')return;document.querySelectorAll('#cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));const c=document.getElementById('cats');c.scrollTo({left:b.offsetLeft-c.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});});},{rootMargin:'-35% 0px -60% 0px'});document.querySelectorAll('#secs .sec').forEach(s=>obs.observe(s));};
-  const tudo=()=>{varre(document);conta();};
-  new MutationObserver(ms=>{let novo=false;for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){varre(n.parentNode||n);if(m.target.id==='secs'||n.closest?.('#secs'))novo=true;}if(novo){conta();vigia();}}).observe(document.body,{childList:true,subtree:true});
+
+  // faixa de destaques (pratos em promoção; se não houver, os "Mais pedido")
+  const destaques=()=>{const secs=document.getElementById('secs');if(!secs||secs.querySelector('.rf-dest'))return;
+    let cs=[...secs.querySelectorAll('.card:not(.off)')].filter(c=>c.querySelector('.pp-c'));let tit='Promoções de hoje',sub='preço especial';
+    if(cs.length<2){cs=[...secs.querySelectorAll('.card:not(.off)')].filter(c=>c.querySelector('.badge:not(.d3)'));tit='Destaques';sub='os queridinhos da casa';}
+    cs=cs.filter(c=>c.querySelector('.img img')).slice(0,8);if(cs.length<2)return;
+    const w=document.createElement('div');w.innerHTML=`<div class="rf-dh"><h2>${tit}</h2><span>${sub}</span></div><div class="rf-dest">${cs.map(c=>{const im=c.querySelector('.img img').getAttribute('src');const n=c.querySelector('h4').textContent;const pn=c.querySelector('.pp-n')?.textContent||c.querySelector('.pr').textContent;const ps=c.querySelector('.pp-s')?.textContent||'';const pc=c.querySelector('.pp-c')?.textContent||'';return`<button type="button" class="rf-dc" data-rf="${c.dataset.item}"><img src="${im.replace(/"/g,'&quot;')}" alt="" loading="lazy">${pc?`<span class="rf-pct">${pc}</span>`:''}<span class="rf-t"><b></b><span class="rf-p"><span></span>${ps?'<s></s>':''}</span></span></button>`}).join('')}</div>`;
+    w.querySelectorAll('.rf-dc').forEach((b,k)=>{const c=cs[k];b.querySelector('b').textContent=c.querySelector('h4').textContent;b.querySelector('.rf-p>span').textContent=(c.querySelector('.pp-n')||c.querySelector('.pr')).textContent;const s_=b.querySelector('s');if(s_)s_.textContent=c.querySelector('.pp-s').textContent;b.onclick=()=>c.click();});
+    const ref=secs.querySelector('#promoFaixa');const alvo=ref?ref.nextSibling:secs.firstChild;[...w.childNodes].forEach(n=>secs.insertBefore(n,alvo));};
+  const tudo=()=>{varre(document);conta();destaques();};
+  new MutationObserver(ms=>{let novo=false;for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){varre(n.parentNode||n);if(m.target.id==='secs'||n.closest?.('#secs'))novo=true;}if(novo){conta();destaques();vigia();}}).observe(document.body,{childList:true,subtree:true});
   tudo();vigia();
   // sombra na barra quando ela gruda no topo
   const bar=document.querySelector('.bar');if(bar)addEventListener('scroll',()=>bar.classList.toggle('colada',bar.getBoundingClientRect().top<=0&&scrollY>40),{passive:true});
