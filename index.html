@@ -228,6 +228,7 @@ button.avatar{padding:0;min-height:0;cursor:default}button.avatar.tem{cursor:zoo
 .foot .legal{border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);padding-top:18px;opacity:.55;font-size:12.5px;margin:0;line-height:1.6}
 .foot .by{display:flex;width:fit-content;margin:22px auto 0;align-items:center;gap:7px;color:inherit;text-decoration:none;opacity:.55;font-size:11.5px;letter-spacing:.06em;padding:6px 8px;transition:opacity .2s}
 .foot .by:hover,.foot .by:focus-visible{opacity:.9}
+.foot .leg{text-align:center;margin:6px 0 0;font-size:11.5px;opacity:.45}.foot .leg a{color:inherit}
 .foot .by img{height:20px;width:auto;display:block}
 .foot.claro .by img{filter:invert(1)}
 .foot .legal{grid-column:1/-1;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding-top:16px;opacity:.7;font-size:13px;margin:0}
@@ -657,13 +658,13 @@ function rodape(){const R_=restaurante;
   const legal=[+R_.taxa_servico?`Taxa de serviço opcional de ${esc(String(+R_.taxa_servico).replace('.',','))}%.`:'',esc(R_.aviso_rodape||'')].filter(Boolean).join(' ');
   return `${cards.length?`<p class="f-tit">Informações</p><div class="f-grid">${cards.join('')}</div>`:''}
     ${legal?`<p class="legal">${legal}</p>`:''}
-    <a class="by" href="https://painelpratocardapio.com.br/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a>`;}
+    <a class="by" href="https://painelpratocardapio.com.br/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a><p class="leg"><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a></p>`;}
 /* ===== Plano pausado: cardápio fora do ar ===== */
 function indisponivel(){
   $('#logo').innerHTML=restaurante.logo_url?`<img src="${esc(restaurante.logo_url)}" alt="${esc(restaurante.nome)}">`:esc(restaurante.nome);$('#topSt').textContent='';
   document.querySelectorAll('.hero,.menus,.bar,.filt,#cartbar').forEach(e=>e.classList.add('hide'));
   $('#secs').innerHTML=`<div class="fora"><h1>${esc(restaurante.nome)}</h1><p>Este cardápio está temporariamente indisponível.</p><p class="sample">Para fazer seu pedido, fale com a equipe do restaurante.</p></div>`;
-  $('#foot').innerHTML=`<a class="by" href="https://painelpratocardapio.com.br/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a>`;
+  $('#foot').innerHTML=`<a class="by" href="https://painelpratocardapio.com.br/" aria-label="Cardápio feito com Pratô"><span>by</span><img src="marca/prato-logo-branca.png" alt="Pratô" width="1024" height="330"></a><p class="leg"><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a></p>`;
   document.title=restaurante.nome;
 }
 
